@@ -668,9 +668,11 @@
       return d.toISOString().split('T')[0];
     }
 
-    // Read live milestones directly from tasker's data structure
     function calculateProgressFromTask(task) {
+      // If the task is already approved, force 100%
+      if (task && task.status === 'approved') return 100;
       if (!task || !task.milestones) return 0;
+      
       const ms = task.milestones;
       let total = 0;
       let completed = 0;
@@ -704,14 +706,12 @@
       return map[status] || 'status-planning';
     }
 
-    // Get the most recent submission and automatically detect the link
     function getLatestSubmission(taskId) {
       if (!taskId) return null;
       const subs = allSubmissions[taskId] || {};
       const entries = Object.entries(subs).map(([id, s]) => ({ id, ...s }));
       if (!entries.length) return null;
       
-      // Sort by timestamp
       entries.sort((a, b) => (b.submittedAt || b.timestamp || 0) - (a.submittedAt || a.timestamp || 0));
       const latest = entries[0];
 
@@ -901,6 +901,10 @@
           html += `<div class="sub-links">
             <a href="${escapeHtml(linkUrl)}" target="_blank" class="sub-link"><i class="fas fa-external-link-alt"></i> View Deliverable</a>
           </div>`;
+        } else if (latest) {
+           html += `<div style="font-size:0.7rem; color:var(--warning); margin-bottom:0.6rem; font-weight:500;">
+            <i class="fas fa-exclamation-triangle"></i> Tasker submitted without an attached link.
+          </div>`;
         }
 
         // Show buttons if it's awaiting review
@@ -1012,10 +1016,10 @@
       }
     }
 
-    // ── APPROVAL ACTIONS ──
+    // ── APPROVAL ACTIONS (SYNCS EVERYTHING) ──
     async function approveFromProject(projectId, taskId, decision, notes = '') {
       if (decision === 'approved') {
-        if (!confirm('Approve this submission? The project will be marked complete.')) return;
+        if (!confirm('Approve this submission? The project will be marked complete and milestones finished.')) return;
       } else {
         if (!confirm('Request a revision on this submission?')) return;
       }
@@ -1026,6 +1030,7 @@
         const latestId = Object.keys(subs)
           .sort((a, b) => ((subs[b].submittedAt || subs[b].timestamp || 0) - (subs[a].submittedAt || subs[a].timestamp || 0)))[0];
 
+        // 1. Update the Submission
         if (latestId) {
           await database.ref(`ekazi_task_submissions/${taskId}/${latestId}`).update({
             status: decision,
@@ -1035,13 +1040,32 @@
           });
         }
 
-        await database.ref(`ekazi_assigned_tasks/${taskId}`).update({
+        // 2. Update the Task and force Milestones to complete if approved
+        const taskUpdate = {
           status: decision === 'approved' ? 'approved' : 'revision',
           lastReviewedAt: Date.now(),
           lastReviewedBy: (currentUser && currentUser.email) || 'brandinn-user',
           ...(decision === 'approved' ? { approvedAt: Date.now() } : {})
-        });
+        };
 
+        if (decision === 'approved') {
+          const taskSnap = await database.ref(`ekazi_assigned_tasks/${taskId}`).once('value');
+          const task = taskSnap.val() || {};
+          if (task.milestones) {
+            const ms = task.milestones;
+            const updatedMs = Array.isArray(ms) 
+              ? ms.map(m => ({ ...m, completed: true }))
+              : Object.keys(ms).reduce((acc, key) => {
+                  acc[key] = { ...ms[key], completed: true };
+                  return acc;
+                }, {});
+            taskUpdate.milestones = updatedMs;
+          }
+        }
+
+        await database.ref(`ekazi_assigned_tasks/${taskId}`).update(taskUpdate);
+
+        // 3. Update the Project
         if (decision === 'approved') {
           await database.ref(`brandinn_projects/${projectId}`).update({
             status: 'completed',
@@ -1055,6 +1079,7 @@
           });
         }
 
+        // 4. Log the action
         await writeAdminLog({
           action: decision === 'approved' ? 'approve_from_project' : 'revision_from_project',
           admin: (currentUser && currentUser.email) || 'brandinn-user',
