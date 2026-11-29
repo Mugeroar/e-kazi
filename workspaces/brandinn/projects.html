@@ -258,7 +258,7 @@
     .sub-meta { font-size: 0.65rem; color: var(--gray-500); margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
     .sub-content { font-size: 0.75rem; color: var(--gray-800); background: white; padding: 0.6rem; border-radius: 6px; border: 1px solid var(--gray-200); margin-bottom: 0.6rem; white-space: pre-wrap; }
     .sub-links { display: flex; gap: 0.5rem; margin-bottom: 0.8rem; }
-    .sub-link { font-size: 0.7rem; color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; background: var(--primary-bg); padding: 0.3rem 0.6rem; border-radius: 6px; }
+    .sub-link { font-size: 0.7rem; color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; background: var(--primary-bg); padding: 0.3rem 0.6rem; border-radius: 6px; word-break: break-all; }
     .sub-link:hover { background: var(--primary-light); color: white; }
     
     .approval-actions { display: flex; gap: 0.5rem; }
@@ -632,7 +632,7 @@
     let allProjects = {};
     let allTaskers = [];
     let allSubmissions = {};
-    let allTasks = {}; // Live tasks from database
+    let allTasks = {}; 
     let workspacePermissions = {};
     let currentFilter = 'all';
     let currentDispatchFilter = 'all';
@@ -668,14 +668,13 @@
       return d.toISOString().split('T')[0];
     }
 
-    // Read milestones directly from the live task payload
+    // Read live milestones directly from tasker's data structure
     function calculateProgressFromTask(task) {
       if (!task || !task.milestones) return 0;
       const ms = task.milestones;
       let total = 0;
       let completed = 0;
       
-      // Support both object-based and array-based milestones from the tasker
       if (Array.isArray(ms)) {
         total = ms.length;
         completed = ms.filter(m => m.completed || m.done).length;
@@ -705,14 +704,28 @@
       return map[status] || 'status-planning';
     }
 
-    // Get the most recent submission for the task
+    // Get the most recent submission and automatically detect the link
     function getLatestSubmission(taskId) {
       if (!taskId) return null;
       const subs = allSubmissions[taskId] || {};
       const entries = Object.entries(subs).map(([id, s]) => ({ id, ...s }));
       if (!entries.length) return null;
+      
+      // Sort by timestamp
       entries.sort((a, b) => (b.submittedAt || b.timestamp || 0) - (a.submittedAt || a.timestamp || 0));
-      return entries[0];
+      const latest = entries[0];
+
+      // Brute-force scan properties to find the URL if it's named something unexpected
+      if (!latest.linkUrl && !latest.fileUrl && !latest.link && !latest.deliverableUrl && !latest.url) {
+        for (const key in latest) {
+          if (typeof latest[key] === 'string' && latest[key].startsWith('http')) {
+            latest.linkUrl = latest[key];
+            break;
+          }
+        }
+      }
+
+      return latest;
     }
 
     function isAwaitingReview(project) {
@@ -868,8 +881,8 @@
           }
           if (latest.submittedBy) submitter = latest.submittedBy;
           
-          // Look for the exact properties your admin page uses for the link
-          linkUrl = latest.fileUrl || latest.link || latest.deliverableUrl || latest.jobLink || latest.url || latest.submissionLink;
+          // Use the brute-force detected link
+          linkUrl = latest.linkUrl || latest.fileUrl || latest.link || latest.deliverableUrl || latest.jobLink || latest.url || latest.submissionLink;
           notes = latest.notes || latest.description || latest.feedback;
         }
 
@@ -1056,7 +1069,6 @@
           'success'
         );
 
-        // The boot() listeners will auto-update the UI, but we close the modal if approved
         if (decision === 'approved') {
           closeModal();
         }
@@ -1076,7 +1088,7 @@
       await approveFromProject(projectId, taskId, 'revision', notes.trim());
     }
 
-    // ── SAVE PROJECT (No Pay Rate, No Manual Milestones) ──
+    // ── SAVE PROJECT ──
     async function saveProject() {
       const btn = document.getElementById('saveProjectBtn');
       const editId = document.getElementById('editProjectId').value;
@@ -1358,7 +1370,7 @@
       }
 
       grid.innerHTML = projects.map(p => {
-        // Read milestones directly from the task payload
+        // Read milestones directly from the live task
         const linkedTask = p.dispatch && p.dispatch.linkedTaskId ? allTasks[p.dispatch.linkedTaskId] : null;
         const progress = calculateProgressFromTask(linkedTask);
         const milestones = getMilestonesArray(linkedTask);
@@ -1521,15 +1533,16 @@
         renderProjects();
       });
 
-      // Listen to live tasks to keep progress and milestones perfectly synced
+      // Live listener for tasks and milestones
       database.ref('ekazi_assigned_tasks').on('value', s => {
         allTasks = s.val() || {};
-        renderProjects(); // Updates cards (progress bar & milestone counts)
+        renderProjects();
         if (currentProjectId && allProjects[currentProjectId]) {
-          renderModalProgress(allProjects[currentProjectId]); // Updates the modal live
+          renderModalProgress(allProjects[currentProjectId]);
         }
       });
 
+      // Live listener for submissions (finds the link and updates status)
       database.ref('ekazi_task_submissions').on('value', s => {
         allSubmissions = s.val() || {};
         renderProjects();
