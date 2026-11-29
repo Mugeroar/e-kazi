@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Heritage Interiors | Products</title>
+  <title>Heritage Interiors · Products</title>
   
   <meta name="theme-color" content="#b45309">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
   
   <style>
+    /* ----- GLOBAL SHELL RESET ----- */
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
@@ -30,56 +31,85 @@
       --warning: #f59e0b;
       --danger: #ef4444;
       --info: #3b82f6;
+      --shell-bg: #ffffff;
+      --shell-shadow: 0 8px 30px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(180, 83, 9, 0.08);
     }
+
+    html, body { height: 100%; width: 100%; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(145deg, #fffbeb 0%, #ffffff 100%);
+      background: #fefcf5;
       color: var(--text-primary);
       line-height: 1.4;
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
+      min-height: 100vh;
+      padding: 0.6rem;
     }
 
+    /* ----- APP SHELL (full page, rounded) ----- */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: var(--shell-shadow), 0 0 0 1px rgba(180, 83, 9, 0.12);
+      overflow: hidden;
+      border: 1px solid rgba(253, 230, 138, 0.6);
+      transition: all 0.2s;
+      max-width: 100%;
+    }
+
+    /* ----- NAVBAR (inside shell) ----- */
     .navbar {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(16px);
-      padding: 0.5rem 2%;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      padding: 0.6rem 1.2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid rgba(180, 83, 9, 0.3);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      border-bottom: 2px solid rgba(180, 83, 9, 0.2);
       flex-wrap: wrap;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .logo-img { height: 34px; width: 34px; border-radius: 10px; object-fit: contain; background: white; box-shadow: 0 4px 12px rgba(180, 83, 9, 0.2); }
+    .logo-img { height: 36px; width: 36px; border-radius: 12px; object-fit: contain; background: white; box-shadow: 0 4px 12px rgba(180, 83, 9, 0.15); }
     .logo-text {
       font-weight: 800; font-size: 1.1rem;
       background: linear-gradient(145deg, #f59e0b, #b45309);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.3px;
     }
     .logo-text span { font-weight: 600; font-size: 0.7rem; background: #78350f; -webkit-text-fill-color: #78350f; margin-left: 3px; }
 
-    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .nav-btn {
-      background: rgba(180, 83, 9, 0.08); border: 1px solid rgba(180, 83, 9, 0.2);
-      padding: 0.4rem 0.8rem; border-radius: 25px; color: var(--amber-dark);
-      font-weight: 600; font-size: 0.7rem; cursor: pointer; display: inline-flex;
-      align-items: center; gap: 5px; text-decoration: none; transition: all 0.2s;
+      background: rgba(180, 83, 9, 0.06);
+      border: 1px solid rgba(180, 83, 9, 0.15);
+      padding: 0.4rem 0.9rem;
+      border-radius: 30px;
+      color: var(--amber-dark);
+      font-weight: 600;
+      font-size: 0.7rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: all 0.2s;
+      white-space: nowrap;
     }
-    .nav-btn:hover { background: var(--amber); color: white; }
+    .nav-btn:hover { background: var(--amber); color: white; border-color: var(--amber); }
     .nav-btn.active { background: var(--amber); color: white; border-color: var(--amber-dark); }
 
     .user-badge {
       display: flex; align-items: center; gap: 6px; background: #fffbeb;
       padding: 0.2rem 0.7rem 0.2rem 0.5rem; border-radius: 30px; font-size: 0.7rem;
-      color: var(--text-muted); border: 1px solid #fde68a;
+      color: var(--text-muted); border: 1px solid #fde68a; white-space: nowrap;
     }
     .user-avatar {
       width: 30px; height: 30px; background: linear-gradient(145deg, #b45309, #78350f);
@@ -87,20 +117,31 @@
       font-weight: 700; font-size: 0.7rem; color: white;
     }
 
-    .container { padding: 1.2rem 2%; flex: 1; max-width: 1400px; margin: 0 auto; width: 100%; }
+    /* ----- MAIN CONTAINER (fills shell) ----- */
+    .container {
+      padding: 1.2rem 1.5rem;
+      flex: 1;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
 
+    /* ----- PAGE HEADER ----- */
     .page-header {
       display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem;
+      flex-shrink: 0;
     }
     .page-header h1 {
-      font-size: 1.3rem; font-weight: 800; color: #0f172a;
-      display: flex; align-items: center; gap: 10px;
+      font-size: 1.4rem; font-weight: 800; color: #0f172a;
+      display: flex; align-items: center; gap: 12px; letter-spacing: -0.3px;
     }
-    .page-header h1 i { color: var(--amber-dark); background: white; padding: 8px; border-radius: 12px; box-shadow: 0 6px 14px rgba(180,83,9,0.08); font-size: 1rem; }
-    .page-header p { color: #64748b; font-size: 0.8rem; }
+    .page-header h1 i { color: var(--amber-dark); background: white; padding: 8px 10px; border-radius: 14px; box-shadow: 0 6px 14px rgba(180,83,9,0.08); font-size: 1rem; }
+    .page-header p { color: #64748b; font-size: 0.8rem; max-width: 400px; }
 
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
     .btn {
       padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 600; font-size: 0.75rem;
@@ -117,14 +158,16 @@
     .btn-success:hover { background: #059669; }
     .btn-sm { padding: 0.25rem 0.7rem; font-size: 0.65rem; }
 
+    /* ----- FILTER BAR ----- */
     .filter-bar {
       display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.2rem;
-      background: white; padding: 0.8rem 1.2rem; border-radius: 14px;
-      border: 1px solid #fde68a; align-items: center;
+      background: white; padding: 0.8rem 1.2rem; border-radius: 16px;
+      border: 1px solid #fde68a; align-items: center; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
     }
     .filter-bar label { font-size: 0.7rem; font-weight: 600; color: #64748b; }
     .filter-bar select, .filter-bar input {
-      padding: 0.3rem 0.8rem; border-radius: 20px; border: 1px solid #e2e8f0;
+      padding: 0.35rem 0.9rem; border-radius: 20px; border: 1px solid #e2e8f0;
       font-size: 0.7rem; background: white; font-family: inherit;
     }
     .filter-bar select:focus, .filter-bar input:focus { outline: none; border-color: var(--amber); }
@@ -133,36 +176,46 @@
     .view-toggle .btn { padding: 0.3rem 0.8rem; border-radius: 8px; font-size: 0.7rem; background: transparent; border: none; cursor: pointer; color: #64748b; }
     .view-toggle .btn.active { background: white; color: var(--text-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 
-    /* Product Grid */
+    /* ----- PRODUCT GRID (performance-focused) ----- */
     .product-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1.2rem; margin-bottom: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 1.2rem;
+      flex: 1;
     }
     .product-grid.hidden { display: none; }
 
     .product-card {
-      background: white; border-radius: 16px; border: 1px solid #fde68a;
-      overflow: hidden; transition: all 0.3s;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      background: white; border-radius: 18px; border: 1px solid #fde68a;
+      overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
     }
     .product-card:hover {
-      transform: translateY(-4px); box-shadow: 0 12px 30px rgba(180,83,9,0.1);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(180,83,9,0.12);
+      border-color: #fcd34d;
     }
     .product-card .image-wrap {
-      height: 180px; background: #fef3c7; overflow: hidden;
+      height: 160px; background: #fef3c7; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      position: relative;
+      position: relative; flex-shrink: 0;
     }
     .product-card .image-wrap img {
       width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.3s;
     }
+    .product-card:hover .image-wrap img { transform: scale(1.04); }
     .product-card .image-wrap .placeholder {
-      color: #94a3b8; font-size: 2.5rem; opacity: 0.3;
+      color: #94a3b8; font-size: 2.5rem; opacity: 0.25;
     }
     .product-card .image-wrap .stock-badge {
       position: absolute; bottom: 8px; right: 8px;
-      padding: 0.15rem 0.6rem; border-radius: 12px;
-      font-size: 0.55rem; font-weight: 700;
+      padding: 0.15rem 0.7rem; border-radius: 20px;
+      font-size: 0.55rem; font-weight: 700; backdrop-filter: blur(4px);
     }
     .stock-badge.in-stock { background: #d1fae5; color: #065f46; }
     .stock-badge.low-stock { background: #fef3c7; color: #92400e; }
@@ -170,33 +223,37 @@
     .stock-badge.discontinued { background: #e2e8f0; color: #475569; }
 
     .product-card .info {
-      padding: 0.8rem 1rem;
-    }
-    .product-card .info h3 {
-      font-size: 0.85rem; font-weight: 700; margin-bottom: 0.2rem;
-    }
-    .product-card .info .price {
-      font-size: 0.9rem; font-weight: 800; color: var(--amber-dark);
+      padding: 0.8rem 1rem 0.6rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
     }
     .product-card .info .category {
-      font-size: 0.6rem; color: #94a3b8; text-transform: uppercase;
-      letter-spacing: 0.3px;
+      font-size: 0.55rem; color: #94a3b8; text-transform: uppercase;
+      letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;
+    }
+    .product-card .info h3 {
+      font-size: 0.85rem; font-weight: 700; margin-bottom: 0.1rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .product-card .info .price {
+      font-size: 0.95rem; font-weight: 800; color: var(--amber-dark);
     }
     .product-card .info .meta {
       display: flex; justify-content: space-between; align-items: center;
       margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #fef3c7;
-      font-size: 0.65rem; color: #94a3b8;
+      font-size: 0.6rem; color: #94a3b8;
     }
     .product-card .info .actions {
-      display: flex; gap: 4px; margin-top: 0.5rem;
+      display: flex; gap: 4px; margin-top: 0.6rem;
     }
-    .product-card .info .actions .btn { padding: 0.2rem 0.6rem; font-size: 0.6rem; }
+    .product-card .info .actions .btn { padding: 0.2rem 0.5rem; font-size: 0.6rem; flex: 1; justify-content: center; }
 
-    /* Product List (Table View) */
+    /* ----- PRODUCT LIST (table) ----- */
     .product-list-wrap {
       background: white; border-radius: 16px; border: 1px solid #fde68a;
-      overflow-x: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.02);
-      display: none;
+      overflow-x: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      display: none; flex: 1;
     }
     .product-list-wrap.visible { display: block; }
 
@@ -205,6 +262,7 @@
       text-align: left; padding: 0.8rem 1rem; background: #fffbeb;
       font-weight: 700; font-size: 0.65rem; text-transform: uppercase;
       letter-spacing: 0.3px; color: #64748b; border-bottom: 2px solid #fde68a;
+      position: sticky; top: 0;
     }
     td { padding: 0.7rem 1rem; border-bottom: 1px solid #fef3c7; vertical-align: middle; }
     tr:hover td { background: #fffbeb; }
@@ -220,20 +278,24 @@
     .action-btns { display: flex; gap: 4px; flex-wrap: wrap; }
     .action-btns .btn { padding: 0.2rem 0.5rem; font-size: 0.6rem; }
 
+    /* ----- MODALS (shared) ----- */
     .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-      backdrop-filter: blur(4px); z-index: 1000; justify-content: center;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px); z-index: 1000; justify-content: center;
       align-items: center; padding: 1rem;
     }
     .modal-overlay.show { display: flex; }
     .modal {
-      background: white; border-radius: 20px; max-width: 540px; width: 100%;
+      background: white; border-radius: 24px; max-width: 560px; width: 100%;
       padding: 1.8rem; max-height: 90vh; overflow-y: auto;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+      animation: fadeIn 0.2s ease;
     }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
     .modal-header h2 { font-size: 1.1rem; font-weight: 800; }
-    .modal-close { background: none; border: none; font-size: 1.3rem; color: #94a3b8; cursor: pointer; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; color: #94a3b8; cursor: pointer; }
     .modal-close:hover { color: var(--text-primary); }
 
     .form-group { margin-bottom: 1rem; }
@@ -259,11 +321,26 @@
     }
     .image-preview img { max-width: 100%; max-height: 150px; object-fit: contain; }
 
-    .order-modal .modal { max-width: 500px; }
+    /* ----- PRODUCT DETAIL MODAL (new, optimized) ----- */
+    .detail-modal .modal { max-width: 700px; }
+    .detail-body { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .detail-image {
+      flex: 0 0 220px; height: 220px; background: #fef3c7; border-radius: 16px;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .detail-image img { width: 100%; height: 100%; object-fit: cover; }
+    .detail-image .placeholder { font-size: 3rem; color: #94a3b8; opacity: 0.25; }
+    .detail-info { flex: 1; min-width: 200px; }
+    .detail-info .category { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; font-weight: 600; }
+    .detail-info h2 { font-size: 1.3rem; font-weight: 800; margin: 0.1rem 0 0.3rem; }
+    .detail-info .price { font-size: 1.4rem; font-weight: 800; color: var(--amber-dark); margin-bottom: 0.5rem; }
+    .detail-info .stock-line { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; margin-bottom: 0.8rem; }
+    .detail-info .description { font-size: 0.8rem; color: #475569; margin-bottom: 1rem; line-height: 1.5; }
+    .detail-info .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1rem; font-size: 0.75rem; }
+    .detail-info .meta-grid .label { color: #94a3b8; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.3px; }
+    .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.5rem; }
 
-    .empty-state { text-align: center; padding: 3rem; color: #94a3b8; }
-    .empty-state i { font-size: 2.5rem; display: block; margin-bottom: 1rem; opacity: 0.3; }
-
+    /* ----- TOAST ----- */
     .toast {
       position: fixed; bottom: 2rem; right: 2rem; background: #0f172a;
       color: white; padding: 0.8rem 1.5rem; border-radius: 12px;
@@ -273,104 +350,141 @@
     }
     .toast.show { transform: translateY(0); opacity: 1; }
 
-    .footer { text-align: center; padding: 1rem; color: #94a3b8; font-size: 0.7rem; border-top: 1px solid #fde68a; margin-top: 1.5rem; }
-
-    @media (max-width: 768px) {
-      .form-row { grid-template-columns: 1fr; }
-      .container { padding: 0.8rem; }
-      .page-header h1 { font-size: 1.1rem; }
-      .modal { padding: 1.2rem; margin: 0.5rem; }
-      .filter-bar { flex-direction: column; align-items: stretch; }
-      .product-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    /* ----- FOOTER ----- */
+    .footer {
+      text-align: center; padding: 0.9rem 1.5rem; color: #94a3b8; font-size: 0.7rem;
+      border-top: 1px solid #fde68a; background: rgba(255, 251, 235, 0.4);
+      flex-shrink: 0; letter-spacing: 0.2px;
     }
+
+    /* ----- RESPONSIVE ----- */
+    @media (max-width: 900px) {
+      .product-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      body { padding: 0.4rem; }
+      .app-shell { border-radius: 20px; }
+      .container { padding: 1rem; }
+      .navbar { padding: 0.5rem 1rem; }
+      .page-header h1 { font-size: 1.1rem; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .form-row { grid-template-columns: 1fr; }
+      .modal { padding: 1.2rem; margin: 0.5rem; }
+      .detail-body { flex-direction: column; }
+      .detail-image { flex: 0 0 180px; width: 100%; }
+    }
+    @media (max-width: 500px) {
+      .product-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .product-card .image-wrap { height: 120px; }
+      .product-card .info h3 { font-size: 0.75rem; }
+      .product-card .info .price { font-size: 0.8rem; }
+    }
+
+    /* ----- SCROLLBAR ----- */
+    .modal::-webkit-scrollbar, .product-list-wrap::-webkit-scrollbar { width: 5px; height: 5px; }
+    .modal::-webkit-scrollbar-track, .product-list-wrap::-webkit-scrollbar-track { background: #fef3c7; border-radius: 10px; }
+    .modal::-webkit-scrollbar-thumb, .product-list-wrap::-webkit-scrollbar-thumb { background: #d97706; border-radius: 10px; }
   </style>
 </head>
 <body>
 
-  <nav class="navbar">
-    <div class="logo" onclick="window.location.href='dashboard.html'">
-      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="Heritage Interiors Logo" class="logo-img">
-      <span class="logo-text" id="businessName">Heritage<span>Interiors</span></span>
-    </div>
-    <div class="nav-right">
-      <a href="dashboard.html" class="nav-btn"><i class="fas fa-chart-pie"></i> Dashboard</a>
-      <a href="bookings.html" class="nav-btn"><i class="fas fa-calendar-check"></i> Bookings</a>
-      <a href="orders.html" class="nav-btn"><i class="fas fa-shopping-cart"></i> Orders</a>
-      <a href="production.html" class="nav-btn"><i class="fas fa-industry"></i> Production</a>
-      <a href="customers.html" class="nav-btn"><i class="fas fa-users"></i> Customers</a>
-      <a href="inventory.html" class="nav-btn"><i class="fas fa-cubes"></i> Inventory</a>
-      <a href="products.html" class="nav-btn active"><i class="fas fa-tag"></i> Products</a>
-      <a href="gallery.html" class="nav-btn"><i class="fas fa-images"></i> Gallery</a>
-      <div class="user-badge">
-        <div class="user-avatar" id="userAvatar">HI</div>
-        <span id="userName">Interior Manager</span>
-      </div>
-    </div>
-  </nav>
+  <!-- FULL PAGE SHELL -->
+  <div class="app-shell">
 
-  <div class="container">
-    <div class="page-header">
-      <div>
-        <h1><i class="fas fa-tag"></i> Products</h1>
-        <p>Manage ready-made items, furniture, decor & accessories for sale.</p>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="logo" onclick="window.location.href='dashboard.html'">
+        <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="Heritage Interiors Logo" class="logo-img">
+        <span class="logo-text" id="businessName">Heritage<span>Interiors</span></span>
       </div>
-      <div class="header-actions">
-        <div class="view-toggle">
-          <button class="btn active" data-view="grid" onclick="setView('grid')"><i class="fas fa-th"></i></button>
-          <button class="btn" data-view="list" onclick="setView('list')"><i class="fas fa-list"></i></button>
+      <div class="nav-right">
+        <a href="dashboard.html" class="nav-btn"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a href="bookings.html" class="nav-btn"><i class="fas fa-calendar-check"></i> Bookings</a>
+        <a href="orders.html" class="nav-btn"><i class="fas fa-shopping-cart"></i> Orders</a>
+        <a href="production.html" class="nav-btn"><i class="fas fa-industry"></i> Production</a>
+        <a href="customers.html" class="nav-btn"><i class="fas fa-users"></i> Customers</a>
+        <a href="inventory.html" class="nav-btn"><i class="fas fa-cubes"></i> Inventory</a>
+        <a href="products.html" class="nav-btn active"><i class="fas fa-tag"></i> Products</a>
+        <a href="gallery.html" class="nav-btn"><i class="fas fa-images"></i> Gallery</a>
+        <div class="user-badge">
+          <div class="user-avatar" id="userAvatar">HI</div>
+          <span id="userName">Interior Manager</span>
         </div>
-        <button class="btn btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Add Product</button>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <h1><i class="fas fa-tag"></i> Products</h1>
+          <p>Manage ready-made items, furniture, decor & accessories for sale.</p>
+        </div>
+        <div class="header-actions">
+          <div class="view-toggle">
+            <button class="btn active" data-view="grid" onclick="setView('grid')"><i class="fas fa-th"></i></button>
+            <button class="btn" data-view="list" onclick="setView('list')"><i class="fas fa-list"></i></button>
+          </div>
+          <button class="btn btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Add Product</button>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar">
+        <label>Filter:</label>
+        <select id="filterCategory" onchange="applyFilters()">
+          <option value="all">All Categories</option>
+          <option value="furniture">Furniture</option>
+          <option value="lighting">Lighting</option>
+          <option value="decor">Decor</option>
+          <option value="textiles">Textiles</option>
+          <option value="kitchen">Kitchen & Dining</option>
+          <option value="outdoor">Outdoor</option>
+          <option value="accessories">Accessories</option>
+          <option value="art">Art</option>
+          <option value="other">Other</option>
+        </select>
+        <select id="filterStatus" onchange="applyFilters()">
+          <option value="all">All Stock</option>
+          <option value="in-stock">In Stock</option>
+          <option value="low-stock">Low Stock</option>
+          <option value="out-of-stock">Out of Stock</option>
+          <option value="discontinued">Discontinued</option>
+        </select>
+        <input type="text" id="filterSearch" placeholder="Search products..." oninput="applyFilters()" style="max-width:200px;">
+        <span style="font-size:0.7rem;color:#94a3b8;margin-left:auto;" id="productCount">0 products</span>
+      </div>
+
+      <!-- PRODUCT GRID -->
+      <div class="product-grid" id="productGrid"></div>
+
+      <!-- PRODUCT LIST (TABLE) -->
+      <div class="product-list-wrap" id="productListWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th style="text-align:center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productListBody"></tbody>
+        </table>
       </div>
     </div>
 
-    <!-- Filter Bar -->
-    <div class="filter-bar">
-      <label>Filter:</label>
-      <select id="filterCategory" onchange="applyFilters()">
-        <option value="all">All Categories</option>
-        <option value="furniture">Furniture</option>
-        <option value="lighting">Lighting</option>
-        <option value="decor">Decor</option>
-        <option value="textiles">Textiles</option>
-        <option value="kitchen">Kitchen & Dining</option>
-        <option value="outdoor">Outdoor</option>
-        <option value="accessories">Accessories</option>
-        <option value="art">Art</option>
-        <option value="other">Other</option>
-      </select>
-      <select id="filterStatus" onchange="applyFilters()">
-        <option value="all">All Stock</option>
-        <option value="in-stock">In Stock</option>
-        <option value="low-stock">Low Stock</option>
-        <option value="out-of-stock">Out of Stock</option>
-        <option value="discontinued">Discontinued</option>
-      </select>
-      <input type="text" id="filterSearch" placeholder="Search products..." oninput="applyFilters()" style="max-width:200px;">
-      <span style="font-size:0.7rem;color:#94a3b8;margin-left:auto;" id="productCount">0 products</span>
+    <!-- FOOTER -->
+    <div class="footer">
+      <i class="far fa-copyright"></i> 2026 Heritage Interiors · Powered by KazInni · <span id="footerStats">0 products</span>
     </div>
 
-    <!-- Product Grid -->
-    <div class="product-grid" id="productGrid"></div>
-
-    <!-- Product List (Table View) -->
-    <div class="product-list-wrap" id="productListWrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Category</th>
-            <th>Price</th>
-            <th>Stock</th>
-            <th>Status</th>
-            <th style="text-align:center;">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="productListBody"></tbody>
-      </table>
-    </div>
   </div>
+  <!-- END APP SHELL -->
 
-  <!-- Add/Edit Product Modal -->
+  <!-- ADD/EDIT PRODUCT MODAL -->
   <div class="modal-overlay" id="productModal">
     <div class="modal">
       <div class="modal-header">
@@ -458,7 +572,25 @@
     </div>
   </div>
 
-  <!-- Order Modal -->
+  <!-- PRODUCT DETAIL MODAL (new, fast) -->
+  <div class="modal-overlay detail-modal" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Product Details</h2>
+        <button class="modal-close" onclick="closeDetailModal()">&times;</button>
+      </div>
+      <div class="detail-body" id="detailBody">
+        <!-- filled by JS -->
+      </div>
+      <div class="modal-footer" style="margin-top:1.2rem;">
+        <button type="button" class="btn btn-outline" onclick="closeDetailModal()">Close</button>
+        <button type="button" class="btn btn-success" id="detailOrderBtn"><i class="fas fa-shopping-cart"></i> Order Now</button>
+        <button type="button" class="btn btn-primary" id="detailEditBtn"><i class="fas fa-edit"></i> Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER MODAL -->
   <div class="modal-overlay order-modal" id="orderModal">
     <div class="modal">
       <div class="modal-header">
@@ -520,12 +652,8 @@
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- TOAST -->
   <div class="toast" id="toast"></div>
-
-  <div class="footer">
-    <i class="far fa-copyright"></i> 2026 Heritage Interiors · Powered by KazInni · <span id="footerStats">0 products</span>
-  </div>
 
   <script type="importmap">
     {
@@ -560,9 +688,11 @@
     let filteredProducts = {};
     let currentView = 'grid';
     let currentUser = null;
+    let activeDetailId = null;
     const PRODUCTS_PATH = 'heritage_interiors_products';
     const ORDERS_PATH = 'heritage_interiors_orders';
 
+    // ---- UTILITIES ----
     function getInitials(name) {
       if (!name) return 'HI';
       return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
@@ -602,6 +732,7 @@
       return map[status] || 'in-stock';
     }
 
+    // ---- RENDER (optimized, uses DocumentFragment for grid) ----
     function renderProducts() {
       const grid = document.getElementById('productGrid');
       const listBody = document.getElementById('productListBody');
@@ -626,32 +757,38 @@
       if (filteredProducts.length === 0) {
         grid.innerHTML = `<div class="empty-state"><i class="fas fa-tag"></i>${Object.keys(allProducts).length ? 'No products match your filters.' : 'No products yet. Click "Add Product" to get started.'}</div>`;
       } else {
-        grid.innerHTML = filteredProducts.map(([id, p]) => {
+        const fragment = document.createDocumentFragment();
+        filteredProducts.forEach(([id, p]) => {
           const status = p.status || 'in-stock';
-          return `
-            <div class="product-card">
-              <div class="image-wrap">
-                ${p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
-                <div class="placeholder" ${p.imageUrl ? 'style="display:none;"' : ''}><i class="fas fa-image"></i></div>
-                <span class="stock-badge ${getStockBadge(status)}">${status.replace('-', ' ')}</span>
+          const card = document.createElement('div');
+          card.className = 'product-card';
+          card.dataset.id = id;
+          card.innerHTML = `
+            <div class="image-wrap">
+              ${p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
+              <div class="placeholder" ${p.imageUrl ? 'style="display:none;"' : ''}><i class="fas fa-image"></i></div>
+              <span class="stock-badge ${getStockBadge(status)}">${status.replace('-', ' ')}</span>
+            </div>
+            <div class="info">
+              <div class="category">${escapeHtml(p.category || 'other')}</div>
+              <h3>${escapeHtml(p.name || 'Unnamed')}</h3>
+              <div class="price">KES ${(p.price || 0).toLocaleString()}</div>
+              <div class="meta">
+                <span>${p.stock || 0} in stock</span>
+                <span>${p.sku || ''}</span>
               </div>
-              <div class="info">
-                <div class="category">${escapeHtml(p.category || 'other')}</div>
-                <h3>${escapeHtml(p.name || 'Unnamed')}</h3>
-                <div class="price">KES ${(p.price || 0).toLocaleString()}</div>
-                <div class="meta">
-                  <span>${p.stock || 0} in stock</span>
-                  <span>${p.sku || ''}</span>
-                </div>
-                <div class="actions">
-                  <button class="btn btn-outline btn-sm" onclick="editProduct('${id}')"><i class="fas fa-edit"></i></button>
-                  <button class="btn btn-success btn-sm" onclick="openOrderModal('${id}')"><i class="fas fa-shopping-cart"></i> Order</button>
-                  <button class="btn btn-danger btn-sm" onclick="deleteProduct('${id}')"><i class="fas fa-trash"></i></button>
-                </div>
+              <div class="actions">
+                <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();editProduct('${id}')"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-success btn-sm" onclick="event.stopPropagation();openOrderModal('${id}')"><i class="fas fa-shopping-cart"></i> Order</button>
+                <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteProduct('${id}')"><i class="fas fa-trash"></i></button>
               </div>
             </div>
           `;
-        }).join('');
+          card.addEventListener('click', () => openDetailModal(id));
+          fragment.appendChild(card);
+        });
+        grid.innerHTML = '';
+        grid.appendChild(fragment);
       }
 
       // List view
@@ -696,6 +833,54 @@
       }
     }
 
+    // ---- PRODUCT DETAIL MODAL ----
+    function openDetailModal(id) {
+      const p = allProducts[id];
+      if (!p) return;
+      activeDetailId = id;
+      const status = p.status || 'in-stock';
+      const body = document.getElementById('detailBody');
+      body.innerHTML = `
+        <div class="detail-image">
+          ${p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
+          <div class="placeholder" ${p.imageUrl ? 'style="display:none;"' : ''}><i class="fas fa-image"></i></div>
+        </div>
+        <div class="detail-info">
+          <div class="category">${escapeHtml(p.category || 'other')}</div>
+          <h2>${escapeHtml(p.name || 'Unnamed')}</h2>
+          <div class="price">KES ${(p.price || 0).toLocaleString()}</div>
+          <div class="stock-line">
+            <span class="status-tag ${getStockClass(status)}">${status.replace('-', ' ')}</span>
+            <span style="color:#64748b;font-size:0.75rem;">${p.stock || 0} in stock</span>
+          </div>
+          <div class="description">${p.description ? escapeHtml(p.description) : 'No description provided.'}</div>
+          <div class="meta-grid">
+            <div><div class="label">SKU</div><div>${escapeHtml(p.sku || '—')}</div></div>
+            <div><div class="label">Category</div><div style="text-transform:capitalize;">${escapeHtml(p.category || 'other')}</div></div>
+            <div><div class="label">Featured</div><div>${p.featured === 'yes' ? 'Yes' : 'No'}</div></div>
+            <div><div class="label">Updated</div><div>${p.updatedAt ? new Date(p.updatedAt).toLocaleDateString() : '—'}</div></div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-success btn-sm" onclick="openOrderModal('${id}')"><i class="fas fa-shopping-cart"></i> Order</button>
+            <button class="btn btn-primary btn-sm" onclick="editProduct('${id}')"><i class="fas fa-edit"></i> Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${id}');closeDetailModal();"><i class="fas fa-trash"></i> Delete</button>
+          </div>
+        </div>
+      `;
+      // Wire footer buttons
+      document.getElementById('detailOrderBtn').onclick = () => { closeDetailModal(); openOrderModal(id); };
+      document.getElementById('detailEditBtn').onclick = () => { closeDetailModal(); editProduct(id); };
+      document.getElementById('detailModal').classList.add('show');
+    }
+    window.openDetailModal = openDetailModal;
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.remove('show');
+      activeDetailId = null;
+    }
+    window.closeDetailModal = closeDetailModal;
+
+    // ---- VIEW TOGGLE ----
     function setView(view) {
       currentView = view;
       renderProducts();
@@ -707,6 +892,7 @@
     }
     window.applyFilters = applyFilters;
 
+    // ---- ADD/EDIT MODAL ----
     function openModal(data = null) {
       const modal = document.getElementById('productModal');
       document.getElementById('productForm').reset();
@@ -745,6 +931,7 @@
     }
     window.closeModal = closeModal;
 
+    // ---- ORDER MODAL ----
     function openOrderModal(productId) {
       const product = allProducts[productId];
       if (!product) return;
@@ -769,7 +956,6 @@
     }
     window.closeOrderModal = closeOrderModal;
 
-    // Update total when quantity changes
     document.getElementById('orderQuantity').addEventListener('input', function() {
       const productId = document.getElementById('orderProductId').value;
       const product = allProducts[productId];
@@ -822,6 +1008,7 @@
     }
     window.placeOrder = placeOrder;
 
+    // ---- SAVE PRODUCT ----
     async function saveProduct(e) {
       e.preventDefault();
       const id = document.getElementById('editId').value;
@@ -861,6 +1048,7 @@
     }
     window.saveProduct = saveProduct;
 
+    // ---- EDIT / DELETE ----
     window.editProduct = function(id) {
       const data = allProducts[id];
       if (data) openModal({ id, ...data });
@@ -876,10 +1064,17 @@
       }
     };
 
+    // ---- AUTH & LISTENERS ----
     function setupListeners() {
       onValue(ref(db, PRODUCTS_PATH), (snapshot) => {
         allProducts = snapshot.val() || {};
         renderProducts();
+        // If detail modal is open, refresh it
+        if (activeDetailId && allProducts[activeDetailId]) {
+          openDetailModal(activeDetailId);
+        } else if (activeDetailId && !allProducts[activeDetailId]) {
+          closeDetailModal();
+        }
       });
     }
 
