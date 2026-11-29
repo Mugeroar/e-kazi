@@ -186,6 +186,26 @@
       display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--gray-500);
     }
 
+    .review-block {
+      margin-top: 0.6rem; padding: 0.55rem 0.7rem;
+      background: var(--primary-bg); border: 1px solid var(--border-light);
+      border-radius: 10px;
+    }
+    .review-block-title {
+      font-size: 0.68rem; font-weight: 700; color: var(--primary-dark);
+      display: flex; align-items: center; gap: 5px; margin-bottom: 0.4rem;
+    }
+    .review-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .review-btn {
+      border: none; padding: 0.3rem 0.75rem; border-radius: 20px;
+      font-size: 0.65rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s;
+    }
+    .review-btn.approve { background: var(--success); color: white; }
+    .review-btn.approve:hover { background: #059669; }
+    .review-btn.revision { background: var(--danger); color: white; }
+    .review-btn.revision:hover { background: #dc2626; }
+
     .empty-state { text-align: center; padding: 2rem; color: var(--gray-400); font-size: 0.8rem; }
 
     .modal-overlay {
@@ -368,7 +388,7 @@
     <div class="page-header">
       <div>
         <h1><i class="fas fa-project-diagram"></i> Project Management</h1>
-        <p>Track progress, milestones, and dispatch work to FlexiKazi or Kasikazi</p>
+        <p>Track progress, milestones, and review task submissions</p>
       </div>
       <button class="btn-create" id="createProjectBtn"><i class="fas fa-plus"></i> New Project</button>
     </div>
@@ -409,6 +429,7 @@
           <option value="none">Not dispatched</option>
           <option value="flexikazi">FlexiKazi</option>
           <option value="kasikazi">Kasikazi</option>
+          <option value="awaiting">Awaiting review</option>
         </select>
       </div>
       <div class="search-box">
@@ -592,6 +613,7 @@
 
     let allProjects = {};
     let allTaskers = [];
+    let allSubmissions = {};          // ekazi_task_submissions
     let workspacePermissions = {};
     let currentFilter = 'all';
     let currentDispatchFilter = 'all';
@@ -641,6 +663,25 @@
     function getStatusClass(status) {
       const map = { 'planning': 'status-planning', 'in-progress': 'status-in-progress', 'review': 'status-review', 'completed': 'status-completed', 'on-hold': 'status-on-hold' };
       return map[status] || 'status-planning';
+    }
+
+    // Latest submission for a linked task, or null
+    function getLatestSubmission(taskId) {
+      if (!taskId) return null;
+      const subs = allSubmissions[taskId] || {};
+      const entries = Object.entries(subs).map(([id, s]) => ({ id, ...s }));
+      if (!entries.length) return null;
+      entries.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+      return entries[0];
+    }
+
+    function isAwaitingReview(project) {
+      const d = project.dispatch;
+      if (!d || !d.linkedTaskId) return false;
+      const latest = getLatestSubmission(d.linkedTaskId);
+      if (!latest) return false;
+      const s = (latest.status || '').toLowerCase();
+      return s === 'pending' || s === 'review' || s === 'submitted';
     }
 
     async function loadTaskers() {
@@ -832,8 +873,6 @@
     }
 
     // ── Safe admin log helper ─────────────────────────────────
-    // Writes the audit log, but never lets a permission failure
-    // on the log node break the main save.
     async function writeAdminLog(payload) {
       try {
         const logId = database.ref('admin_logs').push().key;
@@ -844,6 +883,81 @@
       } catch (e) {
         console.warn('Admin log write skipped:', e.message);
       }
+    }
+
+    // ── Approval actions ──────────────────────────────────────
+    async function approveFromProject(projectId, taskId, decision, notes = '') {
+      if (decision === 'approved') {
+        if (!confirm('Approve this submission? The project will be marked complete.')) return;
+      } else {
+        if (!confirm('Request a revision on this submission?')) return;
+      }
+
+      try {
+        const subsSnap = await database.ref(`ekazi_task_submissions/${taskId}`).once('value');
+        const subs = subsSnap.val() || {};
+        const latestId = Object.keys(subs)
+          .sort((a, b) => (subs[b].submittedAt || 0) - (subs[a].submittedAt || 0))[0];
+
+        if (!latestId) { showToast('No submission found for this task', 'error'); return; }
+
+        // 1. Update the submission
+        await database.ref(`ekazi_task_submissions/${taskId}/${latestId}`).update({
+          status: decision,
+          reviewedAt: Date.now(),
+          reviewedBy: (currentUser && currentUser.email) || 'brandinn-user',
+          reviewerNotes: notes || ''
+        });
+
+        // 2. Mirror status on the task
+        await database.ref(`ekazi_assigned_tasks/${taskId}`).update({
+          status: decision === 'approved' ? 'approved' : 'revision',
+          lastReviewedAt: Date.now(),
+          lastReviewedBy: (currentUser && currentUser.email) || 'brandinn-user',
+          ...(decision === 'approved' ? { approvedAt: Date.now() } : {})
+        });
+
+        // 3. Project status follows approval
+        if (decision === 'approved') {
+          await database.ref(`brandinn_projects/${projectId}`).update({
+            status: 'completed',
+            completedAt: Date.now(),
+            completedBy: (currentUser && currentUser.email) || 'brandinn-user'
+          });
+        } else {
+          await database.ref(`brandinn_projects/${projectId}`).update({
+            status: 'review',
+            lastRevisionAt: Date.now()
+          });
+        }
+
+        // 4. Audit log
+        await writeAdminLog({
+          action: decision === 'approved' ? 'approve_from_project' : 'revision_from_project',
+          admin: (currentUser && currentUser.email) || 'brandinn-user',
+          targetId: taskId,
+          projectId: projectId,
+          notes: notes || '',
+          workspace: WORKSPACE
+        });
+
+        showToast(
+          decision === 'approved' ? 'Approved ✓ Project marked complete' : 'Revision requested',
+          'success'
+        );
+      } catch (e) {
+        console.error(e);
+        showToast('Failed: ' + (e.message || 'Unknown'), 'error');
+      }
+    }
+
+    async function requestRevisionFromProject(projectId, taskId) {
+      const notes = prompt('What needs to change? (required)');
+      if (!notes || !notes.trim()) {
+        showToast('Revision notes are required', 'warning');
+        return;
+      }
+      await approveFromProject(projectId, taskId, 'revision', notes.trim());
     }
 
     async function saveProject() {
@@ -1072,6 +1186,7 @@
       }
     }
 
+    // ── Card pill (no pricing shown) ──────────────────────────
     function dispatchPillHtml(p) {
       const d = p.dispatch;
       if (!d || !d.linkedTaskId) {
@@ -1093,6 +1208,29 @@
       return `<span class="dispatch-pill ${cls}"><i class="fas ${icon}"></i> ${board}${escapeHtml(extra)}</span>`;
     }
 
+    // ── Review block on card ──────────────────────────────────
+    function reviewBlockHtml(p) {
+      if (!isAwaitingReview(p)) return '';
+      const latest = getLatestSubmission(p.dispatch.linkedTaskId);
+      const submitted = latest && latest.submittedAt
+        ? new Date(latest.submittedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        : '';
+      return `
+        <div class="review-block" onclick="event.stopPropagation();">
+          <div class="review-block-title">
+            <i class="fas fa-clipboard-check"></i> Submission awaiting review${submitted ? ` · ${escapeHtml(submitted)}` : ''}
+          </div>
+          <div class="review-actions">
+            <button class="review-btn approve" onclick="approveFromProject('${p.id}','${p.dispatch.linkedTaskId}','approved')">
+              <i class="fas fa-check"></i> Approve
+            </button>
+            <button class="review-btn revision" onclick="requestRevisionFromProject('${p.id}','${p.dispatch.linkedTaskId}')">
+              <i class="fas fa-redo"></i> Revision
+            </button>
+          </div>
+        </div>`;
+    }
+
     function renderProjects() {
       const grid = document.getElementById('projectsGrid');
       let projects = Object.entries(allProjects).map(([id, p]) => ({ id, ...p }));
@@ -1106,6 +1244,8 @@
           projects = projects.filter(p => p.dispatch && p.dispatch.linkedBoard === 'ekazi_assigned_tasks' && p.dispatch.linkedTaskId);
         } else if (currentDispatchFilter === 'kasikazi') {
           projects = projects.filter(p => p.dispatch && p.dispatch.linkedBoard === 'kasikazi_tasks' && p.dispatch.linkedTaskId);
+        } else if (currentDispatchFilter === 'awaiting') {
+          projects = projects.filter(p => isAwaitingReview(p));
         }
       }
 
@@ -1152,6 +1292,7 @@
                 <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
               </div>
               ${dispatchPillHtml(p)}
+              ${reviewBlockHtml(p)}
             </div>
             <div class="project-footer">
               <span><i class="fas fa-tasks"></i> ${compMilestones}/${totalMilestones} milestones</span>
@@ -1203,16 +1344,31 @@
         }
       });
 
-      const monthlyData = [12, 8, 15, 10, 7, 5];
+      // Monthly progress derived from real created dates (last 6 months)
+      const now = new Date();
+      const labels = [];
+      const counts = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        labels.push(d.toLocaleDateString('en-US', { month: 'short' }));
+        const start = d.getTime();
+        const end = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+        const c = projects.filter(p => {
+          const created = p.createdAt ? (typeof p.createdAt === 'number' ? p.createdAt : new Date(p.createdAt).getTime()) : 0;
+          return created >= start && created < end;
+        }).length;
+        counts.push(c);
+      }
+
       if (progressChart) progressChart.destroy();
       const ctx2 = document.getElementById('progressChart').getContext('2d');
       progressChart = new Chart(ctx2, {
         type: 'line',
         data: {
-          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          labels,
           datasets: [{
             label: 'Projects',
-            data: monthlyData,
+            data: counts,
             borderColor: '#7c3aed',
             backgroundColor: 'rgba(124,58,237,0.05)',
             fill: true, tension: 0.3,
@@ -1268,6 +1424,11 @@
         allProjects = s.val() || {};
         renderProjects();
       });
+
+      database.ref('ekazi_task_submissions').on('value', s => {
+        allSubmissions = s.val() || {};
+        renderProjects();
+      });
     }
 
     auth.onAuthStateChanged(async user => {
@@ -1287,6 +1448,8 @@
     window.removeMilestone = removeMilestone;
     window.setDispatchMode = setDispatchMode;
     window.unlinkTask = unlinkTask;
+    window.approveFromProject = approveFromProject;
+    window.requestRevisionFromProject = requestRevisionFromProject;
     wireUp();
   </script>
 </body>
