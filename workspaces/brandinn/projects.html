@@ -697,18 +697,27 @@
       return map[status] || 'status-planning';
     }
 
+    // Get the most recent submission for the task
     function getLatestSubmission(taskId) {
       if (!taskId) return null;
       const subs = allSubmissions[taskId] || {};
       const entries = Object.entries(subs).map(([id, s]) => ({ id, ...s }));
       if (!entries.length) return null;
-      entries.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+      // Sort by submittedAt OR simply created time
+      entries.sort((a, b) => (b.submittedAt || b.timestamp || 0) - (a.submittedAt || a.timestamp || 0));
       return entries[0];
     }
 
     function isAwaitingReview(project) {
       const d = project.dispatch;
       if (!d || !d.linkedTaskId) return false;
+      
+      // 1. Check the task status directly
+      const task = allTasks[d.linkedTaskId] || {};
+      const taskStatus = (task.status || '').toLowerCase();
+      if (['review', 'submitted', 'pending'].includes(taskStatus)) return true;
+
+      // 2. Fallback check on the latest submission status
       const latest = getLatestSubmission(d.linkedTaskId);
       if (!latest) return false;
       const s = (latest.status || '').toLowerCase();
@@ -830,15 +839,18 @@
       const task = allTasks[taskId] || {};
       const latest = getLatestSubmission(taskId);
       
+      const taskStatus = (task.status || 'assigned').toLowerCase();
+      const isReview = ['review', 'submitted', 'pending'].includes(taskStatus);
+      const isApproved = ['approved', 'completed'].includes(taskStatus);
+      const isRevision = taskStatus === 'revision';
+
       let statusBadge = `<span class="tpp-status" style="background:#dbeafe;color:#1e40af;">Assigned</span>`;
-      if (latest) {
-        if (['pending','review','submitted'].includes(latest.status)) {
-          statusBadge = `<span class="tpp-status" style="background:#f3e8ff;color:#6b21a5;">Awaiting Review</span>`;
-        } else if (latest.status === 'approved') {
-          statusBadge = `<span class="tpp-status" style="background:#d1fae5;color:#065f46;">Approved</span>`;
-        } else if (latest.status === 'revision') {
-          statusBadge = `<span class="tpp-status" style="background:#fee2e2;color:#991b1b;">Revision Requested</span>`;
-        }
+      if (isReview) {
+        statusBadge = `<span class="tpp-status" style="background:#f3e8ff;color:#6b21a5;">Awaiting Review</span>`;
+      } else if (isApproved) {
+        statusBadge = `<span class="tpp-status" style="background:#d1fae5;color:#065f46;">Approved</span>`;
+      } else if (isRevision) {
+        statusBadge = `<span class="tpp-status" style="background:#fee2e2;color:#991b1b;">Revision Requested</span>`;
       }
 
       let html = `
@@ -849,33 +861,52 @@
           </div>
       `;
 
-      if (!latest) {
+      // If no submission found AND task isn't in review/approved, show working state
+      if (!latest && !isReview && !isApproved && !isRevision) {
         html += `<div style="font-size:0.75rem; color:var(--gray-500); text-align:center; padding:1rem 0;">
           <i class="fas fa-clock" style="font-size:1.2rem;margin-bottom:0.5rem;opacity:0.5;"></i><br>
           Tasker is currently working. No submissions yet.
         </div>`;
       } else {
-        // Render latest submission
-        const dateStr = latest.submittedAt ? new Date(latest.submittedAt).toLocaleString() : 'Unknown';
-        
+        // Render submission details if they exist
+        let dateStr = 'Recently';
+        let submitter = task.taskerName || 'Tasker';
+        let linkUrl = null;
+        let notes = null;
+
+        if (latest) {
+          if (latest.submittedAt || latest.timestamp) {
+            dateStr = new Date(latest.submittedAt || latest.timestamp).toLocaleString();
+          }
+          if (latest.submittedBy) submitter = latest.submittedBy;
+          // Look for any common link formats in the submission
+          linkUrl = latest.fileUrl || latest.link || latest.deliverableUrl || latest.jobLink || latest.url;
+          notes = latest.notes || latest.description || latest.feedback;
+        }
+
         html += `<div class="submission-card">
           <div class="sub-meta">
-            <span>Submitted by <strong>${escapeHtml(latest.submittedBy || task.taskerName || 'Tasker')}</strong></span>
+            <span>Submitted by <strong>${escapeHtml(submitter)}</strong></span>
             <span>${dateStr}</span>
           </div>`;
           
-        if (latest.notes || latest.description) {
-          html += `<div class="sub-content">${escapeHtml(latest.notes || latest.description)}</div>`;
+        if (notes) {
+          html += `<div class="sub-content">${escapeHtml(notes)}</div>`;
         }
 
-        if (latest.fileUrl || latest.link || latest.deliverableUrl) {
-          const link = latest.fileUrl || latest.link || latest.deliverableUrl;
+        if (linkUrl) {
           html += `<div class="sub-links">
-            <a href="${escapeHtml(link)}" target="_blank" class="sub-link"><i class="fas fa-external-link-alt"></i> View Deliverable</a>
+            <a href="${escapeHtml(linkUrl)}" target="_blank" class="sub-link"><i class="fas fa-external-link-alt"></i> View Deliverable</a>
+          </div>`;
+        } else if (isReview) {
+          // If no link found but task is in review, inform the user it's on the admin page
+          html += `<div style="font-size:0.7rem; color:var(--gray-500); margin-bottom:0.8rem;">
+            <i class="fas fa-info-circle"></i> Submission link available in Task Management.
           </div>`;
         }
 
-        if (['pending','review','submitted'].includes(latest.status)) {
+        // Show buttons if it's awaiting review
+        if (isReview) {
           html += `<div class="approval-actions">
             <button class="btn-approve" onclick="approveFromProject('${project.id}','${taskId}','approved')"><i class="fas fa-check"></i> Approve</button>
             <button class="btn-revise" onclick="requestRevisionFromProject('${project.id}','${taskId}')"><i class="fas fa-redo"></i> Request Revision</button>
@@ -1001,17 +1032,19 @@
         const subsSnap = await database.ref(`ekazi_task_submissions/${taskId}`).once('value');
         const subs = subsSnap.val() || {};
         const latestId = Object.keys(subs)
-          .sort((a, b) => (subs[b].submittedAt || 0) - (subs[a].submittedAt || 0))[0];
+          .sort((a, b) => ((subs[b].submittedAt || subs[b].timestamp || 0) - (subs[a].submittedAt || subs[a].timestamp || 0)))[0];
 
-        if (!latestId) { showToast('No submission found for this task', 'error'); return; }
+        // 1. Update submission status if the entry exists
+        if (latestId) {
+          await database.ref(`ekazi_task_submissions/${taskId}/${latestId}`).update({
+            status: decision,
+            reviewedAt: Date.now(),
+            reviewedBy: (currentUser && currentUser.email) || 'brandinn-user',
+            reviewerNotes: notes || ''
+          });
+        }
 
-        await database.ref(`ekazi_task_submissions/${taskId}/${latestId}`).update({
-          status: decision,
-          reviewedAt: Date.now(),
-          reviewedBy: (currentUser && currentUser.email) || 'brandinn-user',
-          reviewerNotes: notes || ''
-        });
-
+        // 2. Update the primary task status
         await database.ref(`ekazi_assigned_tasks/${taskId}`).update({
           status: decision === 'approved' ? 'approved' : 'revision',
           lastReviewedAt: Date.now(),
@@ -1019,6 +1052,7 @@
           ...(decision === 'approved' ? { approvedAt: Date.now() } : {})
         });
 
+        // 3. Update the project status
         if (decision === 'approved') {
           await database.ref(`brandinn_projects/${projectId}`).update({
             status: 'completed',
@@ -1032,6 +1066,7 @@
           });
         }
 
+        // 4. Log the action
         await writeAdminLog({
           action: decision === 'approved' ? 'approve_from_project' : 'revision_from_project',
           admin: (currentUser && currentUser.email) || 'brandinn-user',
@@ -1302,8 +1337,8 @@
     function reviewBlockHtml(p) {
       if (!isAwaitingReview(p)) return '';
       const latest = getLatestSubmission(p.dispatch.linkedTaskId);
-      const submitted = latest && latest.submittedAt
-        ? new Date(latest.submittedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      const submitted = latest && (latest.submittedAt || latest.timestamp)
+        ? new Date(latest.submittedAt || latest.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
         : '';
       return `
         <div class="review-block" onclick="event.stopPropagation();">
