@@ -45,7 +45,130 @@ body{
   -webkit-font-smoothing:antialiased; overflow:hidden;
 }
 
-/* ============ GUARD OVERLAY ============ */
+/* ============ PAUSE COVER (LOCK SCREEN) ============ */
+.pause-cover {
+  position: fixed; inset: 0; z-index: 9000;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(18px) saturate(0.7);
+  -webkit-backdrop-filter: blur(18px) saturate(0.7);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem;
+  opacity: 0; pointer-events: none;
+  transform: translateY(-100%);
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.4s ease;
+}
+.pause-cover.active {
+  opacity: 1; pointer-events: auto; transform: translateY(0);
+}
+.pause-cover-inner {
+  background: var(--bg-card);
+  border-radius: 20px;
+  border: 1px solid var(--border-light);
+  box-shadow: 0 40px 80px -20px rgba(0,0,0,0.55);
+  max-width: 420px; width: 100%;
+  padding: 2.2rem 2rem 1.8rem;
+  text-align: center;
+  transform: scale(0.94);
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1) 0.05s;
+  position: relative;
+  overflow: hidden;
+}
+.pause-cover.active .pause-cover-inner {
+  transform: scale(1);
+}
+.pause-cover-inner::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient);
+}
+.pause-icon-wrap {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(180deg, #fffaf0, #fdf1d6);
+  border: 1px solid #e8d9b0;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1rem;
+  color: var(--gold-dark); font-size: 1.45rem;
+  box-shadow: 0 10px 30px -8px rgba(185,133,25,0.4), 0 1px 0 rgba(255,255,255,0.7) inset;
+}
+.pause-cover h2 {
+  font-family: var(--font-display);
+  font-size: 1.3rem; font-weight: 800;
+  letter-spacing: -0.02em; color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+.pause-cover .pause-sub {
+  font-size: 0.76rem; color: var(--text-muted);
+  line-height: 1.55; margin-bottom: 1.3rem;
+  font-family: var(--font-heading);
+}
+.pause-time-block {
+  background: linear-gradient(180deg, #fffaf0, #fdf1d6);
+  border: 1px solid #e8d9b0;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset;
+}
+.pause-time-label {
+  font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.7px;
+  font-weight: 800; color: var(--gold-dark); opacity: 0.8;
+  font-family: var(--font-heading);
+  margin-bottom: 0.35rem;
+}
+.pause-time-value {
+  font-family: var(--font-display);
+  font-size: 2.3rem; font-weight: 800; letter-spacing: -0.03em;
+  line-height: 1;
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.pause-time-user {
+  font-size: 0.68rem; color: var(--text-muted); margin-top: 0.4rem;
+  font-family: var(--font-heading);
+}
+.pause-time-user strong { color: var(--text-secondary); font-weight: 700; }
+
+.pause-form { text-align: left; }
+.pause-form .form-group { margin-bottom: 0.8rem; }
+.pause-form .form-control {
+  width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-light);
+  border-radius: 9px; font-size: 0.85rem; font-family: var(--font-body);
+  transition: all 0.2s; background: #fff;
+}
+.pause-form .form-control:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(202,138,4,0.15); }
+
+.pause-resume-btn {
+  width: 100%; padding: 0.75rem;
+  background: var(--gold-gradient); color: white;
+  border: none; border-radius: 40px;
+  font-weight: 700; font-size: 0.85rem;
+  cursor: pointer; font-family: var(--font-heading);
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  box-shadow: 0 4px 12px rgba(202,138,4,0.3);
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+.pause-resume-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(202,138,4,0.4); }
+.pause-resume-btn i { font-size: 0.8rem; }
+.pause-resume-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+.pause-signout-link {
+  display: block; text-align: center; margin-top: 0.85rem;
+  background: none; border: none; width: 100%;
+  font-family: var(--font-heading); font-size: 0.72rem;
+  font-weight: 700; color: var(--text-muted);
+  cursor: pointer; transition: color 0.2s;
+}
+.pause-signout-link:hover { color: var(--danger); }
+.pause-signout-link i { font-size: 0.66rem; margin-right: 0.2rem; }
+
+/* Hide pause controls when not signed in */
+body:not(.is-authed) .tb-session,
+body:not(.is-authed) .session-controls,
+body:not(.is-authed) .mss-toggle {
+  display: none !important;
+}
+
+/* ============ GUARD OVERLAY (Expired) ============ */
 .guard-overlay{
   position:fixed;inset:0;background:rgba(15,15,25,.72);backdrop-filter:blur(8px);
   z-index:9999;display:none;align-items:center;justify-content:center;padding:1.5rem;
@@ -146,7 +269,7 @@ body{
   border-radius:9px;padding:.5rem .6rem .5rem 2rem;font-size:.78rem;
   font-family:var(--font-body);color:var(--text-primary);outline:none;transition:.2s;
 }
-.side-search input:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px var(--gold-glow)}
+.side-search input:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(202,138,4,0.15)}
 .side-search i{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);font-size:.72rem;color:var(--text-muted)}
 .side-search kbd{
   position:absolute;right:.5rem;top:50%;transform:translateY(-50%);
@@ -202,7 +325,7 @@ body{
   border-radius:9px;padding:.44rem .6rem .44rem 2rem;font-size:.76rem;outline:none;
   font-family:var(--font-body);transition:.2s;
 }
-.tb-search input:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px var(--gold-glow)}
+.tb-search input:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(202,138,4,0.15)}
 .tb-search i{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);font-size:.7rem;color:var(--text-muted)}
 .tb-search kbd{
   position:absolute;right:.45rem;top:50%;transform:translateY(-50%);font-size:.58rem;
@@ -211,18 +334,49 @@ body{
 }
 .tb-actions{display:flex;align-items:center;gap:.55rem;margin-left:.3rem}
 
-/* Session countdown pill */
-.tb-session{
-  display:flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#fffbeb,#fef3c7);
-  border:1px solid rgba(202,138,4,.28);border-radius:50px;padding:.28rem .7rem;
-  font-size:.7rem;font-weight:700;color:var(--gold-dark);font-family:var(--font-heading);
-  font-variant-numeric:tabular-nums;white-space:nowrap;transition:.2s;
+/* ============ STOPWATCH PILL ============ */
+.tb-session {
+  display: flex; align-items: center; gap: 0;
+  background: linear-gradient(180deg, #fffaf0, #fdf1d6);
+  border: 1px solid #e8d9b0;
+  border-radius: 50px;
+  font-size: 0.7rem; font-weight: 800; color: var(--gold-dark);
+  font-family: var(--font-heading); white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset;
+  overflow: hidden;
 }
-.tb-session i{font-size:.72rem;color:var(--gold)}
-.tb-session.warn{background:linear-gradient(135deg,#fffbeb,#fed7aa);border-color:rgba(245,158,11,.4);color:#b45309}
-.tb-session.warn i{color:#d97706}
-.tb-session.danger{background:linear-gradient(135deg,#fef2f2,#fecaca);border-color:rgba(239,68,68,.4);color:var(--danger)}
-.tb-session.danger i{color:var(--danger)}
+.tb-session .tb-session-main {
+  display: flex; align-items: center; gap: 0.35rem;
+  padding: 0.24rem 0.55rem 0.24rem 0.65rem;
+}
+.tb-session i.tb-clock { color: var(--gold); font-size: 0.7rem; }
+.tb-session .tb-label {
+  font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.4px;
+  color: var(--gold-dark); opacity: 0.75;
+}
+.tb-session .tb-time {
+  font-family: var(--font-display); font-size: 0.74rem; font-weight: 800;
+  letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
+}
+.tb-session .tb-toggle {
+  border: none; background: transparent;
+  border-left: 1px solid #e8d9b0;
+  padding: 0.24rem 0.55rem;
+  color: var(--gold-dark); cursor: pointer;
+  display: flex; align-items: center; gap: 0.25rem;
+  font-family: var(--font-heading); font-size: 0.55rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.3px;
+  transition: background 0.15s;
+}
+.tb-session .tb-toggle:hover { background: var(--gold-soft); }
+.tb-session .tb-toggle i { font-size: 0.55rem; }
+.tb-session.warn { background: linear-gradient(180deg,#fffaf0,#fde8c2); border-color: #ecd39b; color: #a35c00; }
+.tb-session.warn .tb-toggle { border-left-color: #ecd39b; color: #a35c00; }
+.tb-session.warn .tb-clock { color: #c07a00; }
+.tb-session.danger { background: linear-gradient(180deg,#fdf5f5,#fbdcdc); border-color: #eebbbb; color: var(--danger); }
+.tb-session.danger .tb-toggle { border-left-color: #eebbbb; color: var(--danger); }
+.tb-session.danger .tb-clock { color: var(--danger); }
 
 .tb-live{display:flex;align-items:center;gap:.3rem;font-size:.66rem;color:var(--success);font-weight:700;font-family:var(--font-heading)}
 .tb-live .dot{width:7px;height:7px;background:var(--success);border-radius:50%;animation:pg 2s infinite}
@@ -509,6 +663,34 @@ body{
 </head>
 <body>
 
+<!-- ================= PAUSE COVER ================= -->
+<div class="pause-cover" id="pauseCover">
+  <div class="pause-cover-inner">
+    <div class="pause-icon-wrap"><i class="fas fa-lock"></i></div>
+    <h2>Session Paused</h2>
+    <p class="pause-sub">Your working timer has been stopped. Re-enter your password to resume the session.</p>
+    
+    <div class="pause-time-block">
+      <div class="pause-time-label">Time on System</div>
+      <div class="pause-time-value" id="pauseCoverTime">00:00</div>
+      <div class="pause-time-user">Signed in as <strong id="pauseCoverUser">—</strong></div>
+    </div>
+
+    <form class="pause-form" id="pauseForm" onsubmit="handleResume(event)">
+      <div class="form-group">
+        <input type="password" class="form-control" id="pausePassword" placeholder="Enter password to unlock" required>
+      </div>
+      <button type="submit" class="pause-resume-btn" id="pauseResumeBtn">
+        <i class="fas fa-unlock"></i> Unlock &amp; Resume
+      </button>
+    </form>
+    
+    <button class="pause-signout-link" onclick="signOutAccount()">
+      <i class="fas fa-sign-out-alt"></i> Sign out instead
+    </button>
+  </div>
+</div>
+
 <!-- ================= GUARD OVERLAY ================= -->
 <div class="guard-overlay" id="guardOverlay">
   <div class="guard-card">
@@ -580,9 +762,16 @@ body{
       <kbd>⌘K</kbd>
     </div>
     <div class="tb-actions">
-      <div class="tb-session" id="tbSessionPill" title="Session remaining">
-        <i class="fas fa-clock"></i>
-        <span id="tbSessionTime">--:--:--</span>
+      <div class="tb-session" id="tbSessionPill" title="Time on system">
+        <div class="tb-session-main">
+          <i class="fas fa-hourglass-half tb-clock" id="tbSessionIcon"></i>
+          <span class="tb-label">Time on system</span>
+          <span class="tb-time" id="tbSessionTime">00:00</span>
+        </div>
+        <button class="tb-toggle" id="topbarToggleBtn" onclick="togglePauseResume()">
+          <i class="fas fa-pause" id="topbarToggleIcon"></i>
+          <span id="topbarToggleLabel">Pause</span>
+        </button>
       </div>
       <div class="tb-live"><span class="dot"></span> Live</div>
       <button class="tb-icon-btn" onclick="refreshData()" title="Refresh"><i class="fas fa-rotate"></i></button>
@@ -731,9 +920,10 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 let currentUser=null, userPermissions={}, isAdmin=false;
 let ordersChart=null, distributionChart=null, overviewMap=null, mapMarkers=[];
 let sessionTicker=null;
-let sessionExpiresAt=null;
-let sessionStartedAt=null;
-const SESSION_WINDOW_MS = 8 * 60 * 60 * 1000;
+
+// Constants used to determine pill colors (based on active time)
+const WARN_MS = 6 * 60 * 60 * 1000;      // 6 hours
+const DANGER_MS = 7.75 * 60 * 60 * 1000; // 7h 45m
 
 /* ================= MULTI-ACCOUNT ================= */
 let accounts=[], activeAccountIndex=0;
@@ -781,6 +971,207 @@ function switchAccount(index){
   return false;
 }
 
+/* ============================================================
+   SESSION STOPWATCH (Time on System)
+   ============================================================ */
+const SessionStopwatch = (() => {
+  const STORAGE_KEY = 'kz_session_elapsed_ms';
+  const PAUSED_KEY  = 'kz_session_paused';
+
+  let elapsedMs = 0;
+  let running = false;
+  let tickInterval = null;
+  let lastTickAt = null;
+
+  function load() {
+    try {
+      const storedMs = Number(localStorage.getItem(STORAGE_KEY) || '0');
+      const wasPaused = localStorage.getItem(PAUSED_KEY) === 'true';
+      if (!isNaN(storedMs) && storedMs > 0) elapsedMs = storedMs;
+
+      running = !wasPaused;
+      if (running) {
+        lastTickAt = Date.now();
+      }
+    } catch (_) {}
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, String(Math.floor(elapsedMs)));
+      localStorage.setItem(PAUSED_KEY, running ? 'false' : 'true');
+    } catch (_) {}
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    lastTickAt = Date.now();
+    save();
+    beginTicking();
+    render();
+    hidePauseCover();
+  }
+
+  function pause() {
+    if (!running) return;
+    if (lastTickAt) {
+      elapsedMs += (Date.now() - lastTickAt);
+      lastTickAt = null;
+    }
+    running = false;
+    stopTicking();
+    save();
+    render();
+    showPauseCover();
+  }
+
+  function reset() {
+    elapsedMs = 0;
+    running = false;
+    lastTickAt = null;
+    stopTicking();
+    save();
+    render();
+    hidePauseCover();
+  }
+
+  function beginTicking() {
+    if (tickInterval) clearInterval(tickInterval);
+    tickInterval = setInterval(() => {
+      if (!running) return;
+      const now = Date.now();
+      if (lastTickAt) {
+        elapsedMs += (now - lastTickAt);
+        lastTickAt = now;
+      }
+      save();
+      render();
+    }, 1000);
+  }
+
+  function stopTicking() {
+    if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+  }
+
+  function format(ms) {
+    const totalMinutes = Math.floor(ms / 60000);
+    const hh = Math.floor(totalMinutes / 60);
+    const mm = totalMinutes % 60;
+    return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  }
+
+  function render() {
+    const text = format(elapsedMs);
+
+    // Topbar
+    const topTime = document.getElementById('tbSessionTime');
+    if (topTime) topTime.textContent = text;
+
+    // Pause Cover Modal
+    const coverTime = document.getElementById('pauseCoverTime');
+    if (coverTime) coverTime.textContent = text;
+
+    // Colour states
+    const topPill = document.getElementById('tbSessionPill');
+    const warn = elapsedMs >= WARN_MS && elapsedMs < DANGER_MS;
+    const danger = elapsedMs >= DANGER_MS;
+
+    if (topPill) {
+      topPill.classList.remove('warn','danger');
+      if (danger) topPill.classList.add('danger');
+      else if (warn) topPill.classList.add('warn');
+    }
+
+    // Sync buttons
+    const label = running ? 'Pause' : 'Resume';
+    const iconClass = running ? 'fa-pause' : 'fa-play';
+
+    const topIcon = document.getElementById('topbarToggleIcon');
+    const topLabel = document.getElementById('topbarToggleLabel');
+    if (topIcon) topIcon.className = 'fas ' + iconClass;
+    if (topLabel) topLabel.textContent = label;
+  }
+
+  function getElapsed() { return elapsedMs; }
+  function isRunning() { return running; }
+
+  function init() {
+    load();
+    if (running) beginTicking();
+    render();
+  }
+
+  return { init, start, pause, reset, getElapsed, isRunning, format };
+})();
+
+window.SessionStopwatch = SessionStopwatch;
+
+window.togglePauseResume = () => {
+  if (!currentUser) {
+    showToast('Please sign in to manage your session', 'error');
+    return;
+  }
+  if (SessionStopwatch.isRunning()) {
+    SessionStopwatch.pause();
+    showToast('Session paused — password required to resume', 'info');
+  } else {
+    showPauseCover(); // Safety fallback
+  }
+};
+
+function showPauseCover() {
+  const cover = document.getElementById('pauseCover');
+  if (!cover) return;
+  
+  const userEl = document.getElementById('pauseCoverUser');
+  if (userEl) userEl.textContent = currentUser?.email || '—';
+  
+  const pwdInput = document.getElementById('pausePassword');
+  if (pwdInput) pwdInput.value = '';
+  const btn = document.getElementById('pauseResumeBtn');
+  if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-unlock"></i> Unlock &amp; Resume'; }
+  
+  cover.classList.add('active');
+  setTimeout(() => { if (pwdInput) pwdInput.focus(); }, 400);
+}
+
+function hidePauseCover() {
+  const cover = document.getElementById('pauseCover');
+  if (cover) cover.classList.remove('active');
+}
+
+window.handleResume = async (e) => {
+  e.preventDefault();
+  if (!currentUser) { hidePauseCover(); return; }
+  
+  const pwd = document.getElementById('pausePassword').value;
+  if (!pwd) return;
+  
+  const btn = document.getElementById('pauseResumeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+  
+  try {
+    const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, pwd);
+    await currentUser.reauthenticateWithCredential(credential);
+    
+    // Success
+    document.getElementById('pausePassword').value = '';
+    SessionStopwatch.start();
+    showToast('Session resumed', 'success');
+  } catch (err) {
+    console.error(err);
+    let msg = 'Incorrect password';
+    if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Try again later.';
+    showToast(msg, 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-unlock"></i> Unlock &amp; Resume';
+    document.getElementById('pausePassword').value = '';
+    document.getElementById('pausePassword').focus();
+  }
+};
+
 /* ================= AUTH & KEY GUARD ================= */
 auth.onAuthStateChanged(async(user)=>{
   if(user){
@@ -793,13 +1184,10 @@ auth.onAuthStateChanged(async(user)=>{
        return;
     }
     
-    // Restore session countdown
-    sessionExpiresAt = keyRec.expiresAt;
-    sessionStartedAt = sessionExpiresAt - SESSION_WINDOW_MS;
-    startSessionCountdown();
-
     // 2. Setup User
     currentUser=user;
+    document.body.classList.add('is-authed');
+    
     const exists=accounts.some(a=>a.user.uid===user.uid);
     if(!exists){addAccount(user);activeAccountIndex=accounts.length-1;}
     else{const idx=accounts.findIndex(a=>a.user.uid===user.uid);if(idx!==-1)activeAccountIndex=idx;}
@@ -809,7 +1197,18 @@ auth.onAuthStateChanged(async(user)=>{
     if(active)updateWelcomeUI(active.user);
     await initializeDashboard(user);
 
+    // 3. Init Stopwatch state
+    SessionStopwatch.init();
+    if (!SessionStopwatch.isRunning()) {
+      showPauseCover();
+    }
+
   }else{
+    currentUser = null;
+    document.body.classList.remove('is-authed');
+    SessionStopwatch.pause(); // Pause but don't trigger overlay on logout
+    hidePauseCover(); // hide because we logged out
+    
     const has=loadAccounts();
     if(has){
       const active=getActiveAccount();
@@ -827,38 +1226,6 @@ auth.onAuthStateChanged(async(user)=>{
 
 function showGuard() {
   document.getElementById('guardOverlay').classList.add('active');
-}
-
-function startSessionCountdown() {
-  if(sessionTicker) clearInterval(sessionTicker);
-  tickSession();
-  sessionTicker = setInterval(tickSession, 1000);
-}
-
-function tickSession() {
-  if(!sessionExpiresAt) return;
-  const now = Date.now();
-  const remaining = Math.max(0, sessionExpiresAt - now);
-  
-  const hh = Math.floor(remaining / 3600000);
-  const mm = Math.floor((remaining % 3600000) / 60000);
-  const ss = Math.floor((remaining % 60000) / 1000);
-  const text = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
-
-  const pill = document.getElementById('tbSessionPill');
-  const time = document.getElementById('tbSessionTime');
-  
-  if(time) time.textContent = text;
-  if(pill) {
-    pill.classList.remove('warn','danger');
-    if(remaining < 5*60*1000) pill.classList.add('danger');
-    else if(remaining < 30*60*1000) pill.classList.add('warn');
-  }
-
-  if(remaining === 0) {
-    clearInterval(sessionTicker);
-    showGuard();
-  }
 }
 
 /* ================= ACCOUNT SWITCHER UI ================= */
@@ -945,6 +1312,9 @@ async function signOutAccount(){
   const active=getActiveAccount();
   if(!active)return;
   try{
+    SessionStopwatch.reset();
+    hidePauseCover();
+    
     // Removed users/{uid}/status write - user no longer has write permission for status field
     const empty=removeAccount(active.user.uid);
     if(empty){
