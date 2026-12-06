@@ -18,7 +18,6 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      /* Warm gold palette */
       --gold: #b98519;
       --gold-dark: #925f0a;
       --gold-light: #f0b429;
@@ -27,7 +26,6 @@
       --gold-glow: rgba(185, 133, 25, 0.16);
       --gold-gradient: linear-gradient(135deg, #b98519 0%, #d9a52a 55%, #f0b429 100%);
 
-      /* Accents */
       --success: #0f9d6b;
       --success-soft: #e6f6ee;
       --danger: #d94a4a;
@@ -36,7 +34,6 @@
       --info-soft: #eaf1fb;
       --purple: #7c5bbf;
 
-      /* Warm neutral canvas */
       --bg-app: #f3eee3;
       --bg-app-2: #ece5d6;
       --bg-card: #fdfcf8;
@@ -61,7 +58,7 @@
 
       --topbar-height: 54px;
       --sidebar-w: 226px;
-      --sidebar-w-collapsed: 60px;
+      --sidebar-w-collapsed: 64px;
       --radius-sm: 8px;
       --radius-md: 11px;
       --radius-lg: 14px;
@@ -75,7 +72,6 @@
       font-size: 13.5px;
       min-height: 100vh;
       overflow-x: hidden;
-      /* Warm paper canvas */
       background-color: var(--bg-app);
       background-image:
         radial-gradient(1100px 480px at 12% -8%, #fff7e3 0%, transparent 60%),
@@ -105,17 +101,22 @@
       height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow: hidden;                /* prevent horizontal spill */
       z-index: 30;
       transition: width 0.25s ease;
+      min-height: 0;                   /* flexbox overflow fix */
     }
+
+    /* Brand — pinned at top */
     .sidebar-brand {
       display: flex; align-items: center; gap: 0.6rem;
       padding: 0.85rem 0.95rem; border-bottom: 1px solid var(--border-light);
       text-decoration: none; color: inherit; white-space: nowrap;
       flex-shrink: 0;
+      overflow: hidden;
     }
     .sidebar-brand img { height: 26px; width: 26px; object-fit: contain; flex-shrink: 0; }
+    .brand-text-wrap { min-width: 0; overflow: hidden; }
     .sidebar-brand .brand-text {
       font-family: var(--font-display); font-size: 1.05rem; font-weight: 800;
       background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
@@ -125,7 +126,16 @@
       font-size: 0.52rem; color: var(--text-muted); font-family: var(--font-heading);
       text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-top: 1px;
     }
-    .sidebar-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0.5rem 0; }
+
+    /* Scroll area — ONLY this scrolls */
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0.5rem 0;
+      scrollbar-width: thin;
+    }
     .sidebar-scroll::-webkit-scrollbar { width: 4px; }
     .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 4px; }
 
@@ -134,22 +144,31 @@
       font-size: 0.54rem; font-weight: 800; color: var(--text-muted);
       text-transform: uppercase; letter-spacing: 0.7px;
       white-space: nowrap; overflow: hidden;
+      transition: opacity 0.2s;
     }
+
     .nav-item {
       display: flex; align-items: center; gap: 0.6rem;
       padding: 0.5rem 0.85rem; margin: 0.08rem 0.5rem;
       border-radius: 9px; color: var(--text-secondary);
       font-size: 0.76rem; font-weight: 600; text-decoration: none;
-      transition: all 0.15s ease; white-space: nowrap; overflow: hidden;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      white-space: nowrap; overflow: hidden;
       border: none; background: transparent; width: calc(100% - 1rem);
       text-align: left; font-family: var(--font-body); cursor: pointer;
     }
-    .nav-item i { color: var(--text-muted); width: 15px; text-align: center; flex-shrink: 0; font-size: 0.8rem; }
+    .nav-item i {
+      color: var(--text-muted); width: 18px; text-align: center;
+      flex-shrink: 0; font-size: 0.82rem;
+      transition: color 0.15s;
+    }
+    .nav-item span { transition: opacity 0.2s; }
     .nav-item:hover { background: rgba(185,133,25,0.09); color: var(--gold-dark); }
     .nav-item:hover i { color: var(--gold); }
     .nav-item.active {
       background: linear-gradient(180deg, #d9a52a, #b98519);
-      color: #fff; box-shadow: 0 4px 10px -4px rgba(185,133,25,0.7), 0 1px 0 rgba(255,255,255,0.25) inset;
+      color: #fff;
+      box-shadow: 0 4px 10px -4px rgba(185,133,25,0.7), 0 1px 0 rgba(255,255,255,0.25) inset;
     }
     .nav-item.active i { color: #fff; }
     .nav-item .nav-badge {
@@ -159,9 +178,13 @@
     }
     .nav-item.active .nav-badge { background: rgba(255,255,255,0.28); color: #fff; }
 
+    /* Footer — pinned at bottom, never scrolls */
     .sidebar-footer {
-      padding: 0.65rem 0.75rem; border-top: 1px solid var(--border-light);
-      flex-shrink: 0; white-space: nowrap; overflow: hidden;
+      flex-shrink: 0;
+      padding: 0.65rem 0.75rem;
+      border-top: 1px solid var(--border-light);
+      white-space: nowrap; overflow: hidden;
+      background: linear-gradient(180deg, transparent, rgba(255,255,255,0.5));
     }
     .session-card {
       background: linear-gradient(180deg, #fffaf0, #fdf1d6);
@@ -193,13 +216,31 @@
     .session-card.danger .session-time { color: var(--danger); }
     .session-card.danger .session-bar-fill { background: var(--danger); }
 
-    .app-shell.collapsed .sidebar-brand .brand-text-wrap,
-    .app-shell.collapsed .nav-section,
-    .app-shell.collapsed .nav-item span,
-    .app-shell.collapsed .nav-item .nav-badge,
-    .app-shell.collapsed .sidebar-footer { opacity: 0; pointer-events: none; height: 0; padding: 0; overflow: hidden; }
-    .app-shell.collapsed .nav-item { justify-content: center; padding: 0.6rem 0; }
+    /* ============= COLLAPSED STATE ============= */
     .app-shell.collapsed .sidebar-brand { justify-content: center; padding: 0.85rem 0.5rem; }
+    .app-shell.collapsed .sidebar-brand .brand-text-wrap { display: none; }
+
+    .app-shell.collapsed .nav-section {
+      opacity: 0; pointer-events: none;
+      height: 0; padding: 0; margin: 0; overflow: hidden;
+    }
+    .app-shell.collapsed .nav-item {
+      /* Centred 40x40 square button */
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      margin: 0.15rem auto;
+      border-radius: 10px;
+      gap: 0;
+    }
+    .app-shell.collapsed .nav-item i {
+      width: auto; font-size: 0.9rem;
+    }
+    .app-shell.collapsed .nav-item span,
+    .app-shell.collapsed .nav-item .nav-badge { display: none; }
+
+    .app-shell.collapsed .sidebar-footer { display: none; }
 
     /* ======================= TOPBAR ======================= */
     .topbar {
@@ -266,7 +307,6 @@
     .session-pill.danger { background: linear-gradient(180deg,#fdf5f5,#fbdcdc); border-color: #eebbbb; color: var(--danger); }
     .session-pill.danger i { color: var(--danger); }
 
-    /* User menu */
     .user-menu-wrapper { position: relative; display: inline-flex; align-items: center; }
     .user-menu-btn {
       background: var(--bg-card); border: 1px solid var(--border-light);
@@ -326,7 +366,6 @@
     }
     .content-container { max-width: 1400px; margin: 0 auto; }
 
-    /* Compact working header */
     .work-head {
       display: flex; justify-content: space-between; align-items: center;
       gap: 0.8rem; margin-bottom: 0.9rem; flex-wrap: wrap;
@@ -386,7 +425,6 @@
     .btn-outline:hover { border-color: var(--gold); color: var(--gold-dark); background: var(--gold-soft); }
     .btn-sm { padding: 0.34rem 0.75rem; font-size: 0.68rem; }
 
-    /* ======================= PANELS ======================= */
     .panel {
       background: var(--bg-card);
       border: 1px solid var(--border-light);
@@ -409,7 +447,6 @@
     .panel-title i { color: var(--gold); font-size: 0.8rem; }
     .panel-sub { font-size: 0.62rem; color: var(--text-muted); font-weight: 500; margin-left: 0.25rem; }
     .panel-body { padding: 0.85rem 0.95rem; }
-    .panel-body.flush { padding: 0; }
 
     .live-badge {
       display: inline-flex; align-items: center; gap: 0.28rem;
@@ -425,7 +462,6 @@
       animation: pulse 2s infinite;
     }
 
-    /* ======================= HERO GRID ======================= */
     .hero-grid {
       display: grid;
       grid-template-columns: 1.6fr 1fr;
@@ -488,10 +524,8 @@
       font-variant-numeric: tabular-nums; font-size: 0.74rem;
     }
 
-    /* Right rail */
     .right-rail { display: flex; flex-direction: column; gap: 0.9rem; }
 
-    /* KPI grid (2x2 tight) */
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
     .kpi-cell {
       background: var(--bg-card-raised);
@@ -533,7 +567,6 @@
     }
     .kpi-delta strong { color: var(--success); font-weight: 800; }
 
-    /* Status widget (right rail) */
     .status-widget { display: flex; flex-direction: column; }
     .status-item-compact {
       display: flex; align-items: center; gap: 0.55rem;
@@ -562,7 +595,6 @@
       font-family: var(--font-heading);
     }
 
-    /* ======================= ACTIVITY LOG ======================= */
     .activity-panel { margin-bottom: 0.9rem; }
     .activity-feed {
       max-height: 360px; overflow-y: auto;
@@ -624,7 +656,6 @@
     }
     .activity-empty i { font-size: 1.3rem; opacity: 0.4; }
 
-    /* ======================= QUICK ACTIONS BAR ======================= */
     .quick-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -663,7 +694,6 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* ======================= MODAL ======================= */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(35,26,10,0.66);
       backdrop-filter: blur(5px); z-index: 2000; display: none;
@@ -726,7 +756,6 @@
       justify-content: center; font-size: 1.2rem; margin: 0 auto 0.75rem;
     }
 
-    /* ======================= TOASTS ======================= */
     .toast-container { position: fixed; top: 16px; right: 16px; z-index: 4000; }
     .toast {
       background: var(--bg-card-raised); border-radius: 10px; padding: 0.55rem 0.85rem;
@@ -743,7 +772,6 @@
     .toast.info { border-left: 3px solid var(--gold); }
     .toast.info i { color: var(--gold); }
 
-    /* ======================= FOOTER ======================= */
     .app-footer {
       border-top: 1px solid var(--border-light); margin-top: 1.2rem;
       padding-top: 0.75rem; display: flex; align-items: center;
@@ -753,7 +781,6 @@
     .app-footer .footer-brand { display: flex; align-items: center; gap: 0.35rem; font-weight: 700; color: var(--text-secondary); }
     .app-footer .footer-brand i { color: var(--gold); }
 
-    /* ======================= RESPONSIVE ======================= */
     @media (max-width: 1180px) {
       .hero-grid { grid-template-columns: 1fr; }
       .quick-bar { grid-template-columns: repeat(2, 1fr); }
@@ -763,21 +790,23 @@
     }
     @media (max-width: 900px) {
       .app-shell { grid-template-columns: var(--sidebar-w-collapsed) 1fr; }
-      .app-shell .sidebar-brand .brand-text-wrap,
-      .app-shell .nav-section,
+      .app-shell .nav-item { justify-content: center; width: 40px; height: 40px; padding: 0; margin: 0.15rem auto; border-radius: 10px; gap: 0; }
       .app-shell .nav-item span,
-      .app-shell .nav-item .nav-badge,
-      .app-shell .sidebar-footer { opacity: 0; pointer-events: none; height: 0; padding: 0; overflow: hidden; }
-      .app-shell .nav-item { justify-content: center; padding: 0.6rem 0; }
+      .app-shell .nav-item .nav-badge { display: none; }
+      .app-shell .nav-item i { width: auto; font-size: 0.9rem; }
+      .app-shell .nav-section { opacity: 0; pointer-events: none; height: 0; padding: 0; margin: 0; overflow: hidden; }
       .app-shell .sidebar-brand { justify-content: center; padding: 0.85rem 0.5rem; }
+      .app-shell .sidebar-brand .brand-text-wrap { display: none; }
+      .app-shell .sidebar-footer { display: none; }
+
       .app-shell.mobile-open { grid-template-columns: var(--sidebar-w) 1fr; }
-      .app-shell.mobile-open .sidebar-brand .brand-text-wrap,
-      .app-shell.mobile-open .nav-section,
+      .app-shell.mobile-open .nav-item { justify-content: flex-start; width: calc(100% - 1rem); height: auto; padding: 0.5rem 0.85rem; margin: 0.08rem 0.5rem; gap: 0.6rem; }
       .app-shell.mobile-open .nav-item span,
-      .app-shell.mobile-open .nav-item .nav-badge,
-      .app-shell.mobile-open .sidebar-footer { opacity: 1; pointer-events: auto; height: auto; padding: revert; overflow: visible; }
-      .app-shell.mobile-open .nav-item { justify-content: flex-start; padding: 0.5rem 0.85rem; }
+      .app-shell.mobile-open .nav-item .nav-badge { display: inline; }
+      .app-shell.mobile-open .nav-section { opacity: 1; pointer-events: auto; height: auto; padding: 0.7rem 1rem 0.28rem; margin: 0; overflow: visible; }
       .app-shell.mobile-open .sidebar-brand { justify-content: flex-start; padding: 0.85rem 0.95rem; }
+      .app-shell.mobile-open .sidebar-brand .brand-text-wrap { display: block; }
+      .app-shell.mobile-open .sidebar-footer { display: block; }
     }
     @media (max-width: 780px) {
       .main { padding: 0.75rem 0.7rem 1.4rem; }
@@ -802,7 +831,6 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- AUTH MODAL -->
   <div class="modal-overlay" id="authModalOverlay"></div>
   <div class="modal" id="authModal">
     <button class="modal-close" onclick="closeAuthModal()"><i class="fas fa-times"></i></button>
@@ -860,7 +888,6 @@
     </div>
   </div>
 
-  <!-- SESSION EXPIRED MODAL -->
   <div class="modal-overlay" id="expiredOverlay"></div>
   <div class="modal session-expired-modal" id="expiredModal">
     <div class="exp-icon"><i class="fas fa-hourglass-end"></i></div>
@@ -871,10 +898,8 @@
     </div>
   </div>
 
-  <!-- SHELL -->
   <div class="app-shell" id="appShell">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
       <a class="sidebar-brand" href="index.html">
         <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview-1.png" alt="KazInni">
@@ -910,7 +935,6 @@
       </div>
     </aside>
 
-    <!-- TOPBAR -->
     <header class="topbar">
       <div class="topbar-left">
         <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar"><i class="fas fa-bars"></i></button>
@@ -940,11 +964,9 @@
       </div>
     </header>
 
-    <!-- MAIN -->
     <main class="main">
       <div class="content-container">
 
-        <!-- Working header -->
         <div class="work-head">
           <div>
             <h1 id="greetingTitle">Command Center</h1>
@@ -959,9 +981,7 @@
           <div class="head-actions" id="heroActions"></div>
         </div>
 
-        <!-- Hero grid: map + right rail -->
         <div class="hero-grid">
-          <!-- Map panel -->
           <div class="panel map-panel">
             <div class="panel-head">
               <div class="panel-title"><i class="fas fa-map-marked-alt"></i> Field Operations Map <span class="panel-sub">· live</span></div>
@@ -983,9 +1003,7 @@
             </div>
           </div>
 
-          <!-- Right rail -->
           <div class="right-rail">
-            <!-- KPIs (2x2) -->
             <div class="kpi-grid">
               <div class="kpi-cell">
                 <div class="kpi-head"><i class="fas fa-cubes"></i> Workspaces</div>
@@ -1009,7 +1027,6 @@
               </div>
             </div>
 
-            <!-- System status widget -->
             <div class="panel status-widget">
               <div class="panel-head">
                 <div class="panel-title"><i class="fas fa-server"></i> System Health</div>
@@ -1039,7 +1056,6 @@
           </div>
         </div>
 
-        <!-- Quick actions bar -->
         <div class="quick-bar">
           <a href="dashboard.html" class="quick-item">
             <div class="quick-item-icon"><i class="fas fa-chart-pie"></i></div>
@@ -1071,7 +1087,6 @@
           </a>
         </div>
 
-        <!-- Activity log -->
         <div class="panel activity-panel">
           <div class="panel-head">
             <div class="panel-title"><i class="fas fa-clock-rotate-left"></i> Recent Activity <span class="panel-sub">· last 8 events</span></div>
@@ -1091,9 +1106,6 @@
   </div>
 
   <script>
-    // ============================================================
-    // FIREBASE CONFIG
-    // ============================================================
     const firebaseConfig = {
       apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
       authDomain: "mugera-e51cc.firebaseapp.com",
@@ -1131,12 +1143,8 @@
     }
 
     async function fetchLoginKey(uid) {
-      try {
-        const snap = await database.ref(`loginKeys/${uid}`).once('value');
-        return snap.val() || null;
-      } catch (e) { return null; }
+      try { const snap = await database.ref(`loginKeys/${uid}`).once('value'); return snap.val() || null; } catch (e) { return null; }
     }
-
     function validateKeyRecord(record, candidate) {
       if (!record) return 'No active access key. Please ask an administrator to issue one.';
       if (record.used === true) return 'This access key has already been used. Please request a new one.';
@@ -1144,10 +1152,7 @@
       if (!record.code || record.code !== candidate.trim().toUpperCase()) return 'Incorrect access key. Check the code and try again.';
       return null;
     }
-
-    async function consumeKeyRecord(uid) {
-      try { await database.ref(`loginKeys/${uid}/used`).set(true); } catch (e) {}
-    }
+    async function consumeKeyRecord(uid) { try { await database.ref(`loginKeys/${uid}/used`).set(true); } catch (e) {} }
 
     function toggleSidebar() {
       const shell = document.getElementById('appShell');
@@ -1173,7 +1178,6 @@
       const remaining = Math.max(0, sessionExpiresAt - now);
       const total = Math.max(1, sessionExpiresAt - sessionStartedAt);
       const pct = Math.max(0, Math.min(100, (remaining / total) * 100));
-
       const hh = Math.floor(remaining / 3600000);
       const mm = Math.floor((remaining % 3600000) / 60000);
       const ss = Math.floor((remaining % 60000) / 1000);
@@ -1230,7 +1234,6 @@
       document.getElementById('expiredOverlay').classList.add('active');
       document.getElementById('expiredModal').classList.add('active');
     }
-
     async function handleSessionExpiredSignOut() {
       document.getElementById('expiredOverlay').classList.remove('active');
       document.getElementById('expiredModal').classList.remove('active');
@@ -1415,9 +1418,7 @@
         showToast('Signed out successfully', 'info');
         renderUnauthenticatedUI();
         updateGreeting(null);
-      } catch (error) {
-        showToast('Error signing out', 'error');
-      }
+      } catch (error) { showToast('Error signing out', 'error'); }
     }
 
     function updateGreeting(user) {
@@ -1445,9 +1446,6 @@
       }
     }
 
-    // ============================================================
-    // WEATHER with device location
-    // ============================================================
     const FALLBACK_LOCATION = { lat: -1.2864, lng: 36.8172, name: 'Nairobi' };
     let cachedPlaceName = null;
 
@@ -1456,10 +1454,7 @@
         if (!navigator.geolocation) { resolve(FALLBACK_LOCATION); return; }
         const timer = setTimeout(() => resolve(FALLBACK_LOCATION), 8000);
         navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            clearTimeout(timer);
-            resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, name: null });
-          },
+          (pos) => { clearTimeout(timer); resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, name: null }); },
           () => { clearTimeout(timer); resolve(FALLBACK_LOCATION); },
           { timeout: 8000, maximumAge: 10 * 60 * 1000, enableHighAccuracy: false }
         );
@@ -1510,9 +1505,6 @@
       }
     }
 
-    // ============================================================
-    // KPI
-    // ============================================================
     async function loadStats() {
       try {
         let workspaceCount = 0, resourceCount = 0, mapLocations = 0;
@@ -1549,9 +1541,6 @@
       } catch(e) {}
     }
 
-    // ============================================================
-    // ACTIVITY
-    // ============================================================
     async function loadRecentActivity() {
       const feed = document.getElementById('activityFeed');
       if (!feed) return;
@@ -1623,9 +1612,6 @@
       }).join('');
     }
 
-    // ============================================================
-    // MAP
-    // ============================================================
     function initOverviewMap() {
       const mapContainer = document.getElementById('overviewMap');
       if (!mapContainer || mapContainer.offsetWidth === 0) { setTimeout(initOverviewMap, 200); return; }
