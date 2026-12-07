@@ -590,4 +590,331 @@
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str).replace(/[&<>"']/g, m => {
-        if (m === '&
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        if (m === "'") return '&#39;';
+        return m;
+      });
+    }
+
+    function getStatusClass(s) {
+      const map = {
+        available: 'status-available', booked: 'status-booked', full: 'status-full',
+        maintenance: 'status-maintenance', inactive: 'status-inactive'
+      };
+      return map[s] || 'status-available';
+    }
+
+    function getTypeIcon(t) {
+      const map = {
+        hotel: 'fa-hotel', lodge: 'fa-house-lodge', camp: 'fa-campground',
+        guesthouse: 'fa-house', resort: 'fa-umbrella-beach', villa: 'fa-house-chimney',
+        hostel: 'fa-bed'
+      };
+      return map[t] || 'fa-hotel';
+    }
+
+    function formatMoney(n) {
+      return 'KSh ' + (Number(n) || 0).toLocaleString();
+    }
+
+    function updateStats() {
+      const all = Object.values(allAccommodations).filter(a => a);
+      const available = all.filter(a => (a.status || 'available') === 'available').length;
+      const totalRooms = all.reduce((sum, a) => sum + (Number(a.rooms) || 0), 0);
+      const prices = all.map(a => Number(a.price) || 0).filter(p => p > 0);
+      const avg = prices.length ? Math.round(prices.reduce((s, p) => s + p, 0) / prices.length) : 0;
+      document.getElementById('statTotal').textContent = all.length;
+      document.getElementById('statAvailable').textContent = available;
+      document.getElementById('statRooms').textContent = totalRooms;
+      document.getElementById('statAvgPrice').textContent = avg ? 'KSh ' + avg.toLocaleString() : '—';
+    }
+
+    function getFilteredAccommodations() {
+      let list = Object.entries(allAccommodations).map(([id, a]) => ({ id, ...a }))
+        .filter(a => a && a.name);
+
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const type = document.getElementById('typeFilter').value;
+      const status = document.getElementById('statusFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      if (search) {
+        list = list.filter(a => {
+          const name = (a.name || '').toLowerCase();
+          const loc = (a.location || '').toLowerCase();
+          return name.includes(search) || loc.includes(search);
+        });
+      }
+      if (type) list = list.filter(a => (a.type || 'hotel') === type);
+      if (status) list = list.filter(a => (a.status || 'available') === status);
+
+      switch (sort) {
+        case 'oldest': list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); break;
+        case 'name': list.sort((a, b) => (a.name || '').localeCompare(b.name || '')); break;
+        case 'price-low': list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0)); break;
+        case 'price-high': list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0)); break;
+        case 'rating': list.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)); break;
+        default: list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      return list;
+    }
+
+    function renderAccommodations() {
+      const grid = document.getElementById('accommodationsGrid');
+      const list = getFilteredAccommodations();
+      updateStats();
+
+      if (!list.length) {
+        const hasAny = Object.keys(allAccommodations).length > 0;
+        grid.innerHTML = `<div class="empty-state">
+          <i class="fas fa-hotel" aria-hidden="true"></i>
+          <h3>${hasAny ? 'No accommodations match your filters' : 'No accommodations yet'}</h3>
+          <p>${hasAny ? 'Try adjusting your search or filters.' : 'Click "New Accommodation" to add your first property.'}</p>
+        </div>`;
+      } else {
+        grid.innerHTML = list.map(a => {
+          const name = a.name || 'Untitled';
+          const type = a.type || 'hotel';
+          const status = a.status || 'available';
+          const rooms = Number(a.rooms) || 0;
+          const availableRooms = a.availableRooms !== undefined ? Number(a.availableRooms) : rooms;
+          const rating = Number(a.rating) || 0;
+          const imgHtml = a.imageUrl
+            ? `<img src="${escapeHtml(a.imageUrl)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><i class="fas ${getTypeIcon(type)} fallback-icon" style="display:none;" aria-hidden="true"></i>`
+            : `<i class="fas ${getTypeIcon(type)} fallback-icon" aria-hidden="true"></i>`;
+          return `
+            <div class="acc-card">
+              <div class="acc-img">
+                ${imgHtml}
+                <span class="acc-type-badge">${escapeHtml(type)}</span>
+                <span class="acc-status-badge ${getStatusClass(status)}">${escapeHtml(status)}</span>
+              </div>
+              <div class="acc-body">
+                <h3>${escapeHtml(name)}</h3>
+                <div class="acc-location"><i class="fas fa-location-dot" aria-hidden="true"></i> ${escapeHtml(a.location || 'Location TBD')}</div>
+                <div class="acc-details">
+                  <span><i class="fas fa-bed" aria-hidden="true"></i> ${availableRooms}/${rooms} rooms</span>
+                  ${a.contact ? `<span><i class="fas fa-phone" aria-hidden="true"></i> ${escapeHtml(a.contact)}</span>` : ''}
+                </div>
+                <div class="acc-price-row">
+                  <div class="acc-price">${formatMoney(a.price)} <small>/ night</small></div>
+                  ${rating ? `<div class="acc-rating"><i class="fas fa-star" aria-hidden="true"></i> ${rating.toFixed(1)}</div>` : ''}
+                </div>
+                <div class="acc-actions">
+                  <button class="action-btn primary" data-action="edit" data-id="${escapeHtml(a.id)}"><i class="fas fa-pen" aria-hidden="true"></i> Edit</button>
+                  <button class="action-btn danger" data-action="delete" data-id="${escapeHtml(a.id)}"><i class="fas fa-trash" aria-hidden="true"></i> Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('footerStats').textContent = `${list.length} propert${list.length === 1 ? 'y' : 'ies'} shown · ${Object.keys(allAccommodations).length} total`;
+      rendered = true;
+      if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
+    }
+
+    let renderQueued = false;
+    function scheduleRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(() => {
+        renderQueued = false;
+        try { renderAccommodations(); }
+        catch (err) { showError('Render failed: ' + (err?.message || err)); }
+      });
+    }
+
+    function armDataTimeout() {
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      dataTimeoutHandle = setTimeout(() => {
+        if (!rendered) {
+          showError('Data is taking longer than expected. Showing what we have.');
+          scheduleRender();
+        }
+      }, DATA_TIMEOUT_MS);
+    }
+
+    function setupListener() {
+      armDataTimeout();
+      try {
+        unsubscribeAcc = onValue(
+          ref(db, NODE),
+          (snap) => { allAccommodations = snap.val() || {}; scheduleRender(); },
+          (err) => { showError(`Could not load accommodations: ${err?.message || err}`); allAccommodations = {}; scheduleRender(); }
+        );
+      } catch (err) {
+        showError(`Listener error: ${err?.message || err}`);
+        allAccommodations = {};
+        scheduleRender();
+      }
+    }
+
+    /* ---------- Modal ---------- */
+    const modal = document.getElementById('accModal');
+    const form = document.getElementById('accForm');
+
+    function openModal(acc) {
+      document.getElementById('modalTitle').textContent = acc ? 'Edit Accommodation' : 'New Accommodation';
+      document.getElementById('accId').value = acc?.id || '';
+      document.getElementById('accName').value = acc?.name || '';
+      document.getElementById('accType').value = acc?.type || 'hotel';
+      document.getElementById('accStatus').value = acc?.status || 'available';
+      document.getElementById('accLocation').value = acc?.location || '';
+      document.getElementById('accRooms').value = acc?.rooms || 10;
+      document.getElementById('accAvailableRooms').value = acc?.availableRooms !== undefined ? acc.availableRooms : (acc?.rooms || 10);
+      document.getElementById('accRating').value = acc?.rating || 4;
+      document.getElementById('accPrice').value = acc?.price || '';
+      document.getElementById('accContact').value = acc?.contact || '';
+      document.getElementById('accImageUrl').value = acc?.imageUrl || '';
+      document.getElementById('accAmenities').value = Array.isArray(acc?.amenities) ? acc.amenities.join(', ') : (acc?.amenities || '');
+      document.getElementById('accNotes').value = acc?.notes || '';
+      modal.classList.add('show');
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      form.reset();
+      document.getElementById('accId').value = '';
+    }
+
+    document.getElementById('addAccBtn').addEventListener('click', () => openModal(null));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
+
+    /* ---------- Save ---------- */
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      const id = document.getElementById('accId').value;
+      const name = document.getElementById('accName').value.trim();
+      const location = document.getElementById('accLocation').value.trim();
+      const price = Number(document.getElementById('accPrice').value);
+      const rooms = Number(document.getElementById('accRooms').value) || 1;
+      const availableRooms = Number(document.getElementById('accAvailableRooms').value) || 0;
+
+      if (!name || !location || !(price >= 0)) {
+        showError('Please fill in name, location, and price.');
+        return;
+      }
+      if (availableRooms > rooms) {
+        showError('Available rooms cannot exceed total rooms.');
+        return;
+      }
+
+      const amenitiesRaw = document.getElementById('accAmenities').value.trim();
+      const amenities = amenitiesRaw ? amenitiesRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+      const payload = {
+        name,
+        type: document.getElementById('accType').value,
+        status: document.getElementById('accStatus').value,
+        location,
+        rooms,
+        availableRooms,
+        rating: Number(document.getElementById('accRating').value) || 0,
+        price,
+        contact: document.getElementById('accContact').value.trim(),
+        imageUrl: document.getElementById('accImageUrl').value.trim(),
+        amenities,
+        notes: document.getElementById('accNotes').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving...';
+
+      try {
+        if (id) {
+          await update(ref(db, `${NODE}/${id}`), payload);
+        } else {
+          payload.createdAt = Date.now();
+          payload.createdBy = auth.currentUser?.email || 'unknown';
+          const newRef = push(ref(db, NODE));
+          await set(newRef, payload);
+        }
+        closeModal();
+      } catch (err) {
+        showError('Save failed: ' + (err?.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save" aria-hidden="true"></i> Save Accommodation';
+      }
+    });
+
+    /* ---------- Edit / Delete ---------- */
+    document.getElementById('accommodationsGrid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const acc = allAccommodations[id];
+      if (!acc) return;
+
+      if (action === 'edit') {
+        openModal({ id, ...acc });
+      } else if (action === 'delete') {
+        const name = acc.name || 'this accommodation';
+        if (confirm(`Delete "${name}"? This cannot be undone.`)) {
+          try { await remove(ref(db, `${NODE}/${id}`)); }
+          catch (err) { showError('Delete failed: ' + (err?.message || err)); }
+        }
+      }
+    });
+
+    /* ---------- Filters ---------- */
+    let filterDebounce = null;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(filterDebounce);
+      filterDebounce = setTimeout(scheduleRender, 200);
+    });
+    document.getElementById('typeFilter').addEventListener('change', scheduleRender);
+    document.getElementById('statusFilter').addEventListener('change', scheduleRender);
+    document.getElementById('sortFilter').addEventListener('change', scheduleRender);
+
+    /* ---------- Lifecycle ---------- */
+    window.addEventListener('beforeunload', () => {
+      if (unsubscribeAcc) { try { unsubscribeAcc(); } catch (_) {} }
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+    });
+
+    authTimeoutHandle = setTimeout(() => {
+      if (!authResolved && !rendered) {
+        showError('Authentication is taking too long. Rendering with available data.');
+        setupListener();
+      }
+    }, AUTH_TIMEOUT_MS);
+
+    onAuthStateChanged(auth, async (user) => {
+      authResolved = true;
+      if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
+
+      if (user) {
+        let userName = user.email?.split('@')[0] || 'Agent';
+        try {
+          const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('profile timeout')), 3000)
+          );
+          const userSnap = await Promise.race([profilePromise, timeoutPromise]);
+          if (userSnap && userSnap.exists && userSnap.exists()) userName = userSnap.val().name || userName;
+        } catch (err) {
+          console.warn('[Accommodations] Profile fetch issue:', err?.message || err);
+        }
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userAvatar').textContent = getInitials(userName);
+        setupListener();
+      } else {
+        window.location.href = LOGIN_URL;
+      }
+    });
+  </script>
+</body>
+</html>
