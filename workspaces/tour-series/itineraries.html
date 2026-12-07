@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KazInni Workspaces | Itineraries</title>
+
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png">
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #a78bfa;
+      --primary-bg: #f5f0ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e9d5ff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+    }
+
+    html, body { width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 12px;
+    }
+    .skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
+    .skeleton-iti-card {
+      background: white; border-radius: 16px; padding: 1.2rem;
+      border: 1px solid var(--gray-200); margin-bottom: 0.8rem;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: white;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-img { height: 38px; width: 38px; border-radius: 12px; object-fit: contain; }
+    .logo-text { font-weight: 800; font-size: 1.2rem; color: var(--gray-800); }
+    .logo-text span { font-weight: 600; font-size: 0.75rem; color: var(--primary); margin-left: 5px; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none;
+      padding: 0.45rem 1rem; border-radius: 30px; color: var(--gray-600);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--gray-100); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: white; }
+    .nav-btn.back-btn { background: var(--gray-100); color: var(--gray-700); }
+    .nav-btn.back-btn:hover { background: var(--primary); color: white; }
+
+    .user-badge {
+      display: flex; align-items: center; gap: 10px; background: var(--primary-bg);
+      padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 40px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; background: var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 0.85rem;
+    }
+    .user-info .user-name { font-weight: 700; font-size: 0.85rem; }
+    .user-info .user-role { font-size: 0.65rem; color: var(--gray-500); }
+
+    .container {
+      width: 100%; max-width: 100%; margin: 0;
+      padding: 1.5rem 2rem 2rem 2rem; flex: 1;
+    }
+
+    .page-header {
+      margin-bottom: 1.5rem; display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
+    .page-header h1 i { color: var(--primary); font-size: 1.3rem; }
+    .page-header p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    .btn-primary {
+      background: var(--primary); color: white; border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 8px; transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* Mini stats */
+    .mini-stats {
+      display: grid; gap: 1rem; margin-bottom: 1.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 768px) { .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mini-stat {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between;
+    }
+    .mini-stat-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); }
+    .mini-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); }
+    .mini-stat i { font-size: 1.3rem; color: var(--primary); opacity: 0.7; }
+
+    /* Toolbar */
+    .toolbar {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .search-box { flex: 1; min-width: 220px; position: relative; }
+    .search-box i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--gray-400); font-size: 0.85rem;
+    }
+    .search-box input {
+      width: 100%; padding: 0.6rem 1rem 0.6rem 2.4rem;
+      border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .filter-select {
+      padding: 0.6rem 2rem 0.6rem 1rem; border: 1px solid var(--gray-200);
+      border-radius: 10px; font-size: 0.8rem; font-family: inherit;
+      background: var(--gray-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L2 4h8z'/%3E%3C/svg%3E") no-repeat right 0.8rem center;
+      appearance: none; cursor: pointer; color: var(--gray-600);
+    }
+    .filter-select:focus { outline: none; border-color: var(--primary); background-color: white; }
+
+    /* Itineraries list */
+    .itineraries-list { display: flex; flex-direction: column; gap: 0.8rem; }
+
+    .itinerary-card {
+      background: white; border-radius: 16px; padding: 1.1rem 1.3rem;
+      border: 1px solid var(--gray-200); transition: all 0.2s;
+    }
+    .itinerary-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: var(--primary-light); }
+
+    .itinerary-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap;
+    }
+    .itinerary-title-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .itinerary-icon-box {
+      width: 42px; height: 42px; border-radius: 12px; background: var(--primary-bg);
+      color: var(--primary); display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .itinerary-title { font-weight: 700; font-size: 0.95rem; color: var(--gray-800); }
+    .itinerary-package { font-size: 0.7rem; color: var(--gray-500); margin-top: 1px; display: flex; align-items: center; gap: 4px; }
+    .itinerary-package i { color: var(--primary); font-size: 0.6rem; }
+
+    .status-tag {
+      padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.65rem; font-weight: 700;
+      white-space: nowrap; display: inline-block;
+    }
+    .status-draft { background: #fef3c7; color: #92400e; }
+    .status-published { background: #d1fae5; color: #065f46; }
+    .status-archived { background: #e2e8f0; color: #475569; }
+
+    .itinerary-summary {
+      font-size: 0.75rem; color: var(--gray-600); line-height: 1.5;
+      margin-bottom: 0.6rem;
+    }
+
+    .itinerary-meta {
+      display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.7rem;
+      color: var(--gray-600); margin-bottom: 0.6rem;
+    }
+    .itinerary-meta span {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--gray-50); padding: 0.25rem 0.6rem; border-radius: 8px;
+    }
+    .itinerary-meta i { color: var(--primary); font-size: 0.65rem; }
+
+    /* Days preview */
+    .days-preview {
+      display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 0.6rem;
+    }
+    .day-pill {
+      font-size: 0.6rem; font-weight: 700; padding: 0.2rem 0.5rem;
+      border-radius: 6px; background: var(--primary-bg); color: var(--primary);
+      border: 1px solid var(--border-light);
+    }
+    .day-pill.more { background: var(--gray-100); color: var(--gray-500); border-color: var(--gray-200); }
+
+    .itinerary-actions {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      padding-top: 0.6rem; border-top: 1px solid var(--gray-100);
+    }
+    .action-btn {
+      padding: 0.4rem 0.85rem; border-radius: 8px; border: 1px solid var(--gray-200);
+      background: white; color: var(--gray-600); font-size: 0.7rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .action-btn:hover { background: var(--gray-50); }
+    .action-btn.primary { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-light); }
+    .action-btn.primary:hover { background: var(--primary); color: white; }
+    .action-btn.danger:hover { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+
+    .empty-state {
+      text-align: center; padding: 3rem 1rem; color: var(--gray-400);
+      background: white; border-radius: 20px; border: 1px dashed var(--gray-300);
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 1rem; color: var(--gray-300); display: block; }
+    .empty-state h3 { font-size: 1rem; font-weight: 700; color: var(--gray-600); margin-bottom: 0.3rem; }
+    .empty-state p { font-size: 0.8rem; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      z-index: 200; align-items: center; justify-content: center; padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white; border-radius: 20px; width: 100%; max-width: 680px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: white; z-index: 1;
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .modal-header h2 i { color: var(--primary); }
+    .modal-close {
+      background: none; border: none; font-size: 1.2rem; color: var(--gray-400);
+      cursor: pointer; width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .modal-body { padding: 1.2rem 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.6rem 0.8rem; border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--primary); background: white;
+    }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+
+    /* Days builder */
+    .days-section {
+      margin-top: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--gray-200);
+    }
+    .days-section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.8rem;
+    }
+    .days-section-header h3 {
+      font-size: 0.85rem; font-weight: 700; color: var(--gray-700);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .days-section-header h3 i { color: var(--primary); font-size: 0.8rem; }
+    .btn-small {
+      padding: 0.35rem 0.75rem; border-radius: 8px; border: 1px solid var(--gray-200);
+      background: white; color: var(--gray-600); font-size: 0.7rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
+    }
+    .btn-small:hover { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-light); }
+
+    .day-item {
+      background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: 12px; padding: 0.8rem; margin-bottom: 0.6rem;
+    }
+    .day-item-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.6rem;
+    }
+    .day-number {
+      font-size: 0.7rem; font-weight: 700; color: var(--primary);
+      background: var(--primary-bg); padding: 0.2rem 0.5rem; border-radius: 6px;
+    }
+    .day-remove {
+      background: none; border: none; color: var(--gray-400); cursor: pointer;
+      font-size: 0.75rem; padding: 0.2rem;
+    }
+    .day-remove:hover { color: var(--danger); }
+    .day-item .form-group { margin-bottom: 0.6rem; }
+    .day-item .form-group:last-child { margin-bottom: 0; }
+    .day-item .form-group label { font-size: 0.7rem; }
+    .day-item .form-group input, .day-item .form-group textarea { font-size: 0.75rem; padding: 0.5rem 0.7rem; }
+
+    .no-days-msg {
+      text-align: center; color: var(--gray-400); font-size: 0.75rem;
+      padding: 1rem; background: var(--gray-50); border-radius: 10px;
+      border: 1px dashed var(--gray-300);
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem; border-top: 1px solid var(--gray-200);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: white;
+    }
+    .btn-secondary {
+      background: var(--gray-100); color: var(--gray-700); border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--gray-200); }
+
+    .footer { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 0.7rem; border-top: 1px solid var(--gray-200); margin-top: 1.5rem; width: 100%; }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0.8rem 1rem; }
+      .container { padding: 1rem; }
+      .page-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="KazInni" class="logo-img">
+      <span class="logo-text">KazInni <span>Tour Series</span></span>
+    </a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-btn back-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+      <a href="packages.html" class="nav-btn"><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> Packages</a>
+      <a href="destinations.html" class="nav-btn"><i class="fas fa-map-location-dot" aria-hidden="true"></i> Destinations</a>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">KA</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Loading...</div>
+          <div class="user-role">Tour Agent</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="errorBanner" class="error-banner" role="alert">
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <span id="errorBannerText">Something went wrong loading data.</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-route" aria-hidden="true"></i> Itineraries</h1>
+        <p>Day-by-day trip plans for Yangu Adventures packages</p>
+      </div>
+      <button class="btn-primary" id="addItineraryBtn">
+        <i class="fas fa-plus" aria-hidden="true"></i> New Itinerary
+      </button>
+    </div>
+
+    <div class="mini-stats" id="miniStats">
+      <div class="mini-stat"><div><div class="mini-stat-label">Total</div><div class="mini-stat-value" id="statTotal">—</div></div><i class="fas fa-route" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Published</div><div class="mini-stat-value" id="statPublished">—</div></div><i class="fas fa-circle-check" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Drafts</div><div class="mini-stat-value" id="statDraft">—</div></div><i class="fas fa-pen" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Total Days</div><div class="mini-stat-value" id="statDays">—</div></div><i class="fas fa-calendar-days" aria-hidden="true"></i></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Search by title or package..." aria-label="Search itineraries">
+      </div>
+      <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="draft">Draft</option>
+        <option value="published">Published</option>
+        <option value="archived">Archived</option>
+      </select>
+      <select class="filter-select" id="sortFilter" aria-label="Sort itineraries">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="title">Title A-Z</option>
+        <option value="days-high">Most Days</option>
+      </select>
+    </div>
+
+    <div class="itineraries-list" id="itinerariesList">
+      <div class="skeleton-iti-card"><div class="skeleton skeleton-text" style="width:30%;"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-iti-card"><div class="skeleton skeleton-text" style="width:30%;"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-iti-card"><div class="skeleton skeleton-text" style="width:30%;"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <i class="far fa-copyright" aria-hidden="true"></i> 2026 KazInni Tour Series · <span id="footerStats">Loading...</span>
+  </div>
+
+  <!-- Itinerary Modal -->
+  <div class="modal-overlay" id="itineraryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-route" aria-hidden="true"></i> <span id="modalTitle">New Itinerary</span></h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="itineraryForm">
+        <div class="modal-body">
+          <input type="hidden" id="itineraryId" value="">
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="itiTitle">Itinerary Title *</label>
+              <input type="text" id="itiTitle" required maxlength="200" placeholder="e.g. 3-Day Mara Safari Adventure">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="packageSelect">Package *</label>
+              <select id="packageSelect" required>
+                <option value="">— Select a package —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itiStatus">Status</label>
+              <select id="itiStatus">
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="itiSummary">Summary</label>
+              <textarea id="itiSummary" maxlength="500" placeholder="Brief overview of the trip..."></textarea>
+            </div>
+          </div>
+
+          <div class="days-section">
+            <div class="days-section-header">
+              <h3><i class="fas fa-calendar-days" aria-hidden="true"></i> Day-by-Day Plan</h3>
+              <button type="button" class="btn-small" id="addDayBtn">
+                <i class="fas fa-plus" aria-hidden="true"></i> Add Day
+              </button>
+            </div>
+            <div id="daysContainer">
+              <div class="no-days-msg">No days added yet. Click "Add Day" to start building the itinerary.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveBtn">
+            <i class="fas fa-save" aria-hidden="true"></i> Save Itinerary
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged } from "firebase/auth";
+    import { getDatabase, ref, get, onValue, push, set, update, remove } from "firebase/database";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+      authDomain: "mugera-e51cc.firebaseapp.com",
+      databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mugera-e51cc",
+      storageBucket: "mugera-e51cc.firebasestorage.app",
+      messagingSenderId: "1024868637509",
+      appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+    };
+
+    const LOGIN_URL = 'https://kazinni-staff.vercel.app';
+    const AUTH_TIMEOUT_MS = 6000;
+    const DATA_TIMEOUT_MS = 8000;
+    const ITINERARIES_NODE = 'yangu_adventures_itineraries';
+    const PACKAGES_NODE = 'yangu_adventures_packages';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let allItineraries = {};
+    let allPackages = {};
+    let rendered = false;
+    let authResolved = false;
+    let dataTimeoutHandle = null;
+    let authTimeoutHandle = null;
+    const unsubscribers = [];
+    let editingDays = [];
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      const text = document.getElementById('errorBannerText');
+      if (banner && text) { text.textContent = msg; banner.classList.add('show'); }
+      console.error('[Itineraries]', msg);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'KA';
+      const cleaned = String(name).trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'KA';
+      return cleaned.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'KA';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        if (m === "'") return '&#39;';
+        return m;
+      });
+    }
+
+    function getStatusClass(s) {
+      const map = {
+        draft: 'status-draft', published: 'status-published', archived: 'status-archived'
+      };
+      return map[s] || 'status-draft';
+    }
+
+    function getPackageName(id) {
+      if (!id) return '—';
+      const p = allPackages[id];
+      return p ? (p.name || p.packageName || 'Untitled') : 'Deleted package';
+    }
+
+    function updateStats() {
+      const all = Object.values(allItineraries).filter(i => i);
+      const published = all.filter(i => i.status === 'published').length;
+      const draft = all.filter(i => (i.status || 'draft') === 'draft').length;
+      const totalDays = all.reduce((sum, i) => {
+        const days = i.days ? Object.keys(i.days).length : (Array.isArray(i.days) ? i.days.length : 0);
+        return sum + days;
+      }, 0);
+      document.getElementById('statTotal').textContent = all.length;
+      document.getElementById('statPublished').textContent = published;
+      document.getElementById('statDraft').textContent = draft;
+      document.getElementById('statDays').textContent = totalDays;
+    }
+
+    function getDaysArray(iti) {
+      if (!iti?.days) return [];
+      if (Array.isArray(iti.days)) return iti.days;
+      return Object.entries(iti.days)
+        .map(([k, v]) => ({ _key: k, ...v }))
+        .sort((a, b) => (Number(a.day) || 0) - (Number(b.day) || 0));
+    }
+
+    function getFilteredItineraries() {
+      let list = Object.entries(allItineraries).map(([id, i]) => ({ id, ...i }))
+        .filter(i => i && (i.title || i.name));
+
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      if (search) {
+        list = list.filter(i => {
+          const title = (i.title || i.name || '').toLowerCase();
+          const pkg = getPackageName(i.packageId).toLowerCase();
+          return title.includes(search) || pkg.includes(search);
+        });
+      }
+      if (status) list = list.filter(i => (i.status || 'draft') === status);
+
+      switch (sort) {
+        case 'oldest': list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); break;
+        case 'title': list.sort((a, b) => (a.title || a.name || '').localeCompare(b.title || b.name || '')); break;
+        case 'days-high': list.sort((a, b) => getDaysArray(b).length - getDaysArray(a).length); break;
+        default: list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      return list;
+    }
+
+    function renderItineraries() {
+      const listEl = document.getElementById('itinerariesList');
+      const list = getFilteredItineraries();
+      updateStats();
+
+      if (!list.length) {
+        const hasAny = Object.keys(allItineraries).length > 0;
+        listEl.innerHTML = `<div class="empty-state">
+          <i class="fas fa-route" aria-hidden="true"></i>
+          <h3>${hasAny ? 'No itineraries match your filters' : 'No itineraries yet'}</h3>
+          <p>${hasAny ? 'Try adjusting your search or filters.' : 'Click "New Itinerary" to build your first day-by-day plan.'}</p>
+        </div>`;
+      } else {
+        listEl.innerHTML = list.map(i => {
+          const title = i.title || i.name || 'Untitled Itinerary';
+          const status = i.status || 'draft';
+          const days = getDaysArray(i);
+          const dayPills = days.slice(0, 5).map(d => `<span class="day-pill">Day ${d.day || '?'}</span>`).join('');
+          const moreCount = days.length > 5 ? days.length - 5 : 0;
+          return `
+            <div class="itinerary-card">
+              <div class="itinerary-top">
+                <div class="itinerary-title-wrap">
+                  <div class="itinerary-icon-box"><i class="fas fa-route" aria-hidden="true"></i></div>
+                  <div style="min-width:0;">
+                    <div class="itinerary-title">${escapeHtml(title)}</div>
+                    <div class="itinerary-package"><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> ${escapeHtml(getPackageName(i.packageId))}</div>
+                  </div>
+                </div>
+                <span class="status-tag ${getStatusClass(status)}">${escapeHtml(status)}</span>
+              </div>
+              ${i.summary ? `<div class="itinerary-summary">${escapeHtml(i.summary)}</div>` : ''}
+              <div class="itinerary-meta">
+                <span><i class="fas fa-calendar-days" aria-hidden="true"></i> ${days.length} day${days.length === 1 ? '' : 's'}</span>
+                ${i.totalActivities !== undefined ? `<span><i class="fas fa-list-check" aria-hidden="true"></i> ${i.totalActivities} activities</span>` : ''}
+              </div>
+              ${days.length ? `<div class="days-preview">${dayPills}${moreCount ? `<span class="day-pill more">+${moreCount} more</span>` : ''}</div>` : ''}
+              <div class="itinerary-actions">
+                <button class="action-btn primary" data-action="edit" data-id="${escapeHtml(i.id)}"><i class="fas fa-pen" aria-hidden="true"></i> Edit</button>
+                <button class="action-btn danger" data-action="delete" data-id="${escapeHtml(i.id)}"><i class="fas fa-trash" aria-hidden="true"></i> Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('footerStats').textContent = `${list.length} itinerary${list.length === 1 ? '' : 'ies'} shown · ${Object.keys(allItineraries).length} total`;
+      rendered = true;
+      if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
+    }
+
+    let renderQueued = false;
+    function scheduleRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(() => {
+        renderQueued = false;
+        try { renderItineraries(); }
+        catch (err) { showError('Render failed: ' + (err?.message || err)); }
+      });
+    }
+
+    function armDataTimeout() {
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      dataTimeoutHandle = setTimeout(() => {
+        if (!rendered) {
+          showError('Data is taking longer than expected. Showing what we have.');
+          scheduleRender();
+        }
+      }, DATA_TIMEOUT_MS);
+    }
+
+    function setupListeners() {
+      armDataTimeout();
+      const safe = (path, onData) => {
+        try {
+          const unsub = onValue(
+            ref(db, path),
+            (snap) => onData(snap),
+            (err) => { showError(`Could not load "${path}": ${err?.message || err}`); onData({ val: () => null }); }
+          );
+          unsubscribers.push(unsub);
+        } catch (err) {
+          showError(`Listener error for "${path}": ${err?.message || err}`);
+          onData({ val: () => null });
+        }
+      };
+      safe(PACKAGES_NODE, (snap) => { allPackages = snap.val() || {}; populatePackageSelect(); scheduleRender(); });
+      safe(ITINERARIES_NODE, (snap) => { allItineraries = snap.val() || {}; scheduleRender(); });
+    }
+
+    /* ---------- Package select ---------- */
+    function populatePackageSelect() {
+      const sel = document.getElementById('packageSelect');
+      const current = sel.value;
+      const options = Object.entries(allPackages)
+        .map(([id, p]) => ({ id, name: p.name || p.packageName || 'Untitled' }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      sel.innerHTML = '<option value="">— Select a package —</option>' +
+        options.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`).join('');
+      if (current && options.some(o => o.id === current)) sel.value = current;
+    }
+
+    /* ---------- Days builder ---------- */
+    function renderDaysBuilder() {
+      const container = document.getElementById('daysContainer');
+      if (!editingDays.length) {
+        container.innerHTML = '<div class="no-days-msg">No days added yet. Click "Add Day" to start building the itinerary.</div>';
+        return;
+      }
+      container.innerHTML = editingDays.map((d, idx) => `
+        <div class="day-item" data-idx="${idx}">
+          <div class="day-item-header">
+            <span class="day-number">Day ${d.day || idx + 1}</span>
+            <button type="button" class="day-remove" data-remove="${idx}" title="Remove day"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="form-group">
+            <label>Day Title</label>
+            <input type="text" data-field="title" data-idx="${idx}" value="${escapeHtml(d.title || '')}" maxlength="200" placeholder="e.g. Arrival & Game Drive">
+          </div>
+          <div class="form-group">
+            <label>Activities / Notes</label>
+            <textarea data-field="description" data-idx="${idx}" maxlength="1000" placeholder="Morning game drive, lunch at lodge, evening sundowner...">${escapeHtml(d.description || '')}</textarea>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addDay() {
+      const nextNum = editingDays.length ? Math.max(...editingDays.map(d => Number(d.day) || 0)) + 1 : 1;
+      editingDays.push({ day: nextNum, title: '', description: '' });
+      renderDaysBuilder();
+    }
+
+    document.getElementById('addDayBtn').addEventListener('click', addDay);
+
+    document.getElementById('daysContainer').addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-remove]');
+      if (rm) {
+        const idx = Number(rm.dataset.remove);
+        editingDays.splice(idx, 1);
+        // Re-number days
+        editingDays.forEach((d, i) => { d.day = i + 1; });
+        renderDaysBuilder();
+      }
+    });
+
+    document.getElementById('daysContainer').addEventListener('input', (e) => {
+      const field = e.target.dataset.field;
+      const idx = e.target.dataset.idx;
+      if (field !== undefined && idx !== undefined) {
+        editingDays[Number(idx)][field] = e.target.value;
+      }
+    });
+
+    /* ---------- Modal ---------- */
+    const modal = document.getElementById('itineraryModal');
+    const form = document.getElementById('itineraryForm');
+
+    function openModal(iti) {
+      document.getElementById('modalTitle').textContent = iti ? 'Edit Itinerary' : 'New Itinerary';
+      document.getElementById('itineraryId').value = iti?.id || '';
+      document.getElementById('itiTitle').value = iti?.title || iti?.name || '';
+      populatePackageSelect();
+      document.getElementById('packageSelect').value = iti?.packageId || '';
+      document.getElementById('itiStatus').value = iti?.status || 'draft';
+      document.getElementById('itiSummary').value = iti?.summary || '';
+
+      editingDays = getDaysArray(iti).map(d => ({
+        day: d.day,
+        title: d.title || '',
+        description: d.description || ''
+      }));
+
+      renderDaysBuilder();
+      modal.classList.add('show');
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      form.reset();
+      document.getElementById('itineraryId').value = '';
+      editingDays = [];
+    }
+
+    document.getElementById('addItineraryBtn').addEventListener('click', () => openModal(null));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
+
+    /* ---------- Save ---------- */
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      const id = document.getElementById('itineraryId').value;
+      const title = document.getElementById('itiTitle').value.trim();
+      const packageId = document.getElementById('packageSelect').value;
+
+      if (!title || !packageId) {
+        showError('Please fill in title and package.');
+        return;
+      }
+
+      // Convert days array to object keyed by day number (RTDB-friendly)
+      const daysObj = {};
+      let totalActivities = 0;
+      editingDays.forEach(d => {
+        if (d.title || d.description) {
+          daysObj[d.day] = { day: d.day, title: d.title || '', description: d.description || '' };
+          totalActivities += (d.description ? 1 : 0);
+        }
+      });
+
+      const payload = {
+        title,
+        name: title,
+        packageId,
+        packageName: getPackageName(packageId),
+        status: document.getElementById('itiStatus').value,
+        summary: document.getElementById('itiSummary').value.trim(),
+        days: daysObj,
+        totalDays: Object.keys(daysObj).length,
+        totalActivities,
+        updatedAt: Date.now()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving...';
+
+      try {
+        if (id) {
+          await update(ref(db, `${ITINERARIES_NODE}/${id}`), payload);
+        } else {
+          payload.createdAt = Date.now();
+          payload.createdBy = auth.currentUser?.email || 'unknown';
+          const newRef = push(ref(db, ITINERARIES_NODE));
+          await set(newRef, payload);
+        }
+        closeModal();
+      } catch (err) {
+        showError('Save failed: ' + (err?.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save" aria-hidden="true"></i> Save Itinerary';
+      }
+    });
+
+    /* ---------- Edit / Delete ---------- */
+    document.getElementById('itinerariesList').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const iti = allItineraries[id];
+      if (!iti) return;
+
+      if (action === 'edit') {
+        openModal({ id, ...iti });
+      } else if (action === 'delete') {
+        const title = iti.title || iti.name || 'this itinerary';
+        if (confirm(`Delete "${title}"? This cannot be undone.`)) {
+          try { await remove(ref(db, `${ITINERARIES_NODE}/${id}`)); }
+          catch (err) { showError('Delete failed: ' + (err?.message || err)); }
+        }
+      }
+    });
+
+    /* ---------- Filters ---------- */
+    let filterDebounce = null;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(filterDebounce);
+      filterDebounce = setTimeout(scheduleRender, 200);
+    });
+    document.getElementById('statusFilter').addEventListener('change', scheduleRender);
+    document.getElementById('sortFilter').addEventListener('change', scheduleRender);
+
+    /* ---------- Lifecycle ---------- */
+    window.addEventListener('beforeunload', () => {
+      unsubscribers.forEach(u => { try { u(); } catch (_) {} });
+      unsubscribers.length = 0;
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+    });
+
+    authTimeoutHandle = setTimeout(() => {
+      if (!authResolved && !rendered) {
+        showError('Authentication is taking too long. Rendering with available data.');
+        setupListeners();
+      }
+    }, AUTH_TIMEOUT_MS);
+
+    onAuthStateChanged(auth, async (user) => {
+      authResolved = true;
+      if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
+
+      if (user) {
+        let userName = user.email?.split('@')[0] || 'Agent';
+        try {
+          const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('profile timeout')), 3000)
+          );
+          const userSnap = await Promise.race([profilePromise, timeoutPromise]);
+          if (userSnap && userSnap.exists && userSnap.exists()) userName = userSnap.val().name || userName;
+        } catch (err) {
+          console.warn('[Itineraries] Profile fetch issue:', err?.message || err);
+        }
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userAvatar').textContent = getInitials(userName);
+        setupListeners();
+      } else {
+        window.location.href = LOGIN_URL;
+      }
+    });
+  </script>
+</body>
+</html>
