@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KazInni Workspaces | Destinations</title>
+
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png">
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #a78bfa;
+      --primary-bg: #f5f0ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e9d5ff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+    }
+
+    html, body { width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 12px;
+    }
+    .skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
+    .skeleton-dest-card {
+      background: white; border-radius: 16px; padding: 1.2rem;
+      border: 1px solid var(--gray-200);
+    }
+    .skeleton-dest-img { height: 140px; border-radius: 12px; margin-bottom: 0.8rem; }
+
+    /* Navbar */
+    .navbar {
+      background: white;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-img { height: 38px; width: 38px; border-radius: 12px; object-fit: contain; }
+    .logo-text { font-weight: 800; font-size: 1.2rem; color: var(--gray-800); }
+    .logo-text span { font-weight: 600; font-size: 0.75rem; color: var(--primary); margin-left: 5px; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none;
+      padding: 0.45rem 1rem; border-radius: 30px; color: var(--gray-600);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--gray-100); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: white; }
+    .nav-btn.back-btn { background: var(--gray-100); color: var(--gray-700); }
+    .nav-btn.back-btn:hover { background: var(--primary); color: white; }
+
+    .user-badge {
+      display: flex; align-items: center; gap: 10px; background: var(--primary-bg);
+      padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 40px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; background: var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 0.85rem;
+    }
+    .user-info .user-name { font-weight: 700; font-size: 0.85rem; }
+    .user-info .user-role { font-size: 0.65rem; color: var(--gray-500); }
+
+    .container {
+      width: 100%; max-width: 100%; margin: 0;
+      padding: 1.5rem 2rem 2rem 2rem; flex: 1;
+    }
+
+    .page-header {
+      margin-bottom: 1.5rem; display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
+    .page-header h1 i { color: var(--primary); font-size: 1.3rem; }
+    .page-header p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    .btn-primary {
+      background: var(--primary); color: white; border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 8px; transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* Mini stats */
+    .mini-stats {
+      display: grid; gap: 1rem; margin-bottom: 1.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 768px) { .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mini-stat {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between;
+    }
+    .mini-stat-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); }
+    .mini-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); }
+    .mini-stat i { font-size: 1.3rem; color: var(--primary); opacity: 0.7; }
+
+    /* Toolbar */
+    .toolbar {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .search-box { flex: 1; min-width: 220px; position: relative; }
+    .search-box i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--gray-400); font-size: 0.85rem;
+    }
+    .search-box input {
+      width: 100%; padding: 0.6rem 1rem 0.6rem 2.4rem;
+      border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .filter-select {
+      padding: 0.6rem 2rem 0.6rem 1rem; border: 1px solid var(--gray-200);
+      border-radius: 10px; font-size: 0.8rem; font-family: inherit;
+      background: var(--gray-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L2 4h8z'/%3E%3C/svg%3E") no-repeat right 0.8rem center;
+      appearance: none; cursor: pointer; color: var(--gray-600);
+    }
+    .filter-select:focus { outline: none; border-color: var(--primary); background-color: white; }
+
+    /* Destinations grid */
+    .destinations-grid {
+      display: grid; gap: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    }
+
+    .dest-card {
+      background: white; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--gray-200); transition: all 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .dest-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-color: var(--primary-light); }
+
+    .dest-img {
+      height: 140px; background: linear-gradient(135deg, #10b981, #7c3aed);
+      position: relative; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 2.4rem; overflow: hidden;
+    }
+    .dest-img img { width: 100%; height: 100%; object-fit: cover; }
+    .dest-img .fallback-icon { opacity: 0.85; }
+
+    .dest-region-badge {
+      position: absolute; top: 10px; left: 10px;
+      padding: 0.25rem 0.65rem; border-radius: 20px;
+      font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+      background: rgba(255,255,255,0.95); color: var(--gray-700);
+    }
+    .dest-status-badge {
+      position: absolute; top: 10px; right: 10px;
+      padding: 0.25rem 0.65rem; border-radius: 20px;
+      font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+    }
+    .status-active { background: #d1fae5 !important; color: #065f46 !important; }
+    .status-featured { background: #fef3c7 !important; color: #92400e !important; }
+    .status-seasonal { background: #dbeafe !important; color: #1e40af !important; }
+    .status-closed { background: #fee2e2 !important; color: #991b1b !important; }
+    .status-inactive { background: #f1f5f9 !important; color: #64748b !important; }
+
+    .dest-body { padding: 1rem 1.1rem 1.1rem; flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+    .dest-body h3 { font-size: 0.95rem; font-weight: 700; color: var(--gray-800); }
+    .dest-location { font-size: 0.7rem; color: var(--gray-500); display: flex; align-items: center; gap: 4px; }
+    .dest-location i { color: var(--primary); font-size: 0.65rem; }
+
+    .dest-summary {
+      font-size: 0.72rem; color: var(--gray-600); line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .dest-details {
+      display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.7rem; color: var(--gray-600);
+    }
+    .dest-details span {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--gray-50); padding: 0.25rem 0.6rem; border-radius: 8px;
+    }
+    .dest-details i { color: var(--primary); font-size: 0.65rem; }
+
+    .dest-price-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 0.5rem; margin-top: auto;
+      border-top: 1px solid var(--gray-100);
+    }
+    .dest-price { font-size: 0.95rem; font-weight: 800; color: var(--primary); }
+    .dest-price small { font-size: 0.6rem; font-weight: 500; color: var(--gray-500); margin-left: 3px; }
+    .dest-rating { font-size: 0.7rem; color: var(--gray-600); display: inline-flex; align-items: center; gap: 3px; }
+    .dest-rating i { color: #f59e0b; }
+
+    .dest-actions {
+      display: flex; gap: 6px; padding-top: 0.6rem; border-top: 1px solid var(--gray-100);
+    }
+    .action-btn {
+      flex: 1; padding: 0.45rem; border-radius: 8px; border: 1px solid var(--gray-200);
+      background: white; color: var(--gray-600); font-size: 0.7rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .action-btn:hover { background: var(--gray-50); }
+    .action-btn.primary { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-light); }
+    .action-btn.primary:hover { background: var(--primary); color: white; }
+    .action-btn.danger:hover { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+
+    .empty-state {
+      text-align: center; padding: 3rem 1rem; color: var(--gray-400);
+      background: white; border-radius: 20px; border: 1px dashed var(--gray-300);
+      grid-column: 1 / -1;
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 1rem; color: var(--gray-300); display: block; }
+    .empty-state h3 { font-size: 1rem; font-weight: 700; color: var(--gray-600); margin-bottom: 0.3rem; }
+    .empty-state p { font-size: 0.8rem; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      z-index: 200; align-items: center; justify-content: center; padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white; border-radius: 20px; width: 100%; max-width: 640px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: white; z-index: 1;
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .modal-header h2 i { color: var(--primary); }
+    .modal-close {
+      background: none; border: none; font-size: 1.2rem; color: var(--gray-400);
+      cursor: pointer; width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .modal-body { padding: 1.2rem 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 560px) { .form-row, .form-row.three { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.6rem 0.8rem; border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--primary); background: white;
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .modal-footer {
+      padding: 1rem 1.5rem; border-top: 1px solid var(--gray-200);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: white;
+    }
+    .btn-secondary {
+      background: var(--gray-100); color: var(--gray-700); border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--gray-200); }
+
+    .footer { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 0.7rem; border-top: 1px solid var(--gray-200); margin-top: 1.5rem; width: 100%; }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0.8rem 1rem; }
+      .container { padding: 1rem; }
+      .page-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="KazInni" class="logo-img">
+      <span class="logo-text">KazInni <span>Tour Series</span></span>
+    </a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-btn back-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+      <a href="packages.html" class="nav-btn"><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> Packages</a>
+      <a href="map.html" class="nav-btn"><i class="fas fa-map-location-dot" aria-hidden="true"></i> Map</a>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">KA</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Loading...</div>
+          <div class="user-role">Tour Agent</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="errorBanner" class="error-banner" role="alert">
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <span id="errorBannerText">Something went wrong loading data.</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-map-location-dot" aria-hidden="true"></i> Destinations</h1>
+        <p>Regions, attractions, and travel info for Yangu Adventures</p>
+      </div>
+      <button class="btn-primary" id="addDestBtn">
+        <i class="fas fa-plus" aria-hidden="true"></i> New Destination
+      </button>
+    </div>
+
+    <div class="mini-stats" id="miniStats">
+      <div class="mini-stat"><div><div class="mini-stat-label">Total</div><div class="mini-stat-value" id="statTotal">—</div></div><i class="fas fa-map-location-dot" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Active</div><div class="mini-stat-value" id="statActive">—</div></div><i class="fas fa-circle-check" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Featured</div><div class="mini-stat-value" id="statFeatured">—</div></div><i class="fas fa-star" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Regions</div><div class="mini-stat-value" id="statRegions">—</div></div><i class="fas fa-earth-africa" aria-hidden="true"></i></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Search by name, region, or attraction..." aria-label="Search destinations">
+      </div>
+      <select class="filter-select" id="regionFilter" aria-label="Filter by region">
+        <option value="">All Regions</option>
+        <option value="nairobi">Nairobi</option>
+        <option value="coast">Coast</option>
+        <option value="rift-valley">Rift Valley</option>
+        <option value="central">Central</option>
+        <option value="western">Western</option>
+        <option value="eastern">Eastern</option>
+        <option value="north-eastern">North Eastern</option>
+        <option value="international">International</option>
+      </select>
+      <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="featured">Featured</option>
+        <option value="seasonal">Seasonal</option>
+        <option value="closed">Closed</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <select class="filter-select" id="sortFilter" aria-label="Sort destinations">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="name">Name A-Z</option>
+        <option value="rating">Highest Rated</option>
+      </select>
+    </div>
+
+    <div class="destinations-grid" id="destinationsGrid">
+      <div class="skeleton-dest-card"><div class="skeleton skeleton-dest-img"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+      <div class="skeleton-dest-card"><div class="skeleton skeleton-dest-img"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+      <div class="skeleton-dest-card"><div class="skeleton skeleton-dest-img"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <i class="far fa-copyright" aria-hidden="true"></i> 2026 KazInni Tour Series · <span id="footerStats">Loading...</span>
+  </div>
+
+  <!-- Destination Modal -->
+  <div class="modal-overlay" id="destModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-map-location-dot" aria-hidden="true"></i> <span id="modalTitle">New Destination</span></h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="destForm">
+        <div class="modal-body">
+          <input type="hidden" id="destId" value="">
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="destName">Destination Name *</label>
+              <input type="text" id="destName" required maxlength="200" placeholder="e.g. Maasai Mara National Reserve">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="destRegion">Region *</label>
+              <select id="destRegion" required>
+                <option value="nairobi">Nairobi</option>
+                <option value="coast">Coast</option>
+                <option value="rift-valley">Rift Valley</option>
+                <option value="central">Central</option>
+                <option value="western">Western</option>
+                <option value="eastern">Eastern</option>
+                <option value="north-eastern">North Eastern</option>
+                <option value="international">International</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="destStatus">Status</label>
+              <select id="destStatus">
+                <option value="active">Active</option>
+                <option value="featured">Featured</option>
+                <option value="seasonal">Seasonal</option>
+                <option value="closed">Closed</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="destLocation">Specific Location</label>
+              <input type="text" id="destLocation" maxlength="200" placeholder="e.g. Narok County, Kenya">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="destCategory">Category</label>
+              <select id="destCategory">
+                <option value="national-park">National Park</option>
+                <option value="beach">Beach</option>
+                <option value="mountain">Mountain</option>
+                <option value="city">City</option>
+                <option value="cultural">Cultural Site</option>
+                <option value="island">Island</option>
+                <option value="lake">Lake</option>
+                <option value="conservancy">Conservancy</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="destRating">Rating (1-5)</label>
+              <input type="number" id="destRating" min="0" max="5" step="0.1" value="4.5">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="destBestTime">Best Time to Visit</label>
+              <input type="text" id="destBestTime" maxlength="100" placeholder="e.g. July - October">
+            </div>
+            <div class="form-group">
+              <label for="destEntryFee">Entry Fee (KSh)</label>
+              <input type="number" id="destEntryFee" min="0" step="100" placeholder="e.g. 1500">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="destImageUrl">Image URL (optional)</label>
+              <input type="url" id="destImageUrl" maxlength="500" placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="destSummary">Summary</label>
+              <textarea id="destSummary" maxlength="500" placeholder="Brief description of the destination..."></textarea>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="destHighlights">Highlights (comma-separated)</label>
+              <input type="text" id="destHighlights" maxlength="500" placeholder="Big Five, Wildebeest Migration, Hot Air Balloon">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="destNotes">Travel Info / Notes</label>
+              <textarea id="destNotes" maxlength="1000" placeholder="Getting there, what to pack, visa info..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveBtn">
+            <i class="fas fa-save" aria-hidden="true"></i> Save Destination
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged } from "firebase/auth";
+    import { getDatabase, ref, get, onValue, push, set, update, remove } from "firebase/database";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+      authDomain: "mugera-e51cc.firebaseapp.com",
+      databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mugera-e51cc",
+      storageBucket: "mugera-e51cc.firebasestorage.app",
+      messagingSenderId: "1024868637509",
+      appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+    };
+
+    const LOGIN_URL = 'https://kazinni-staff.vercel.app';
+    const AUTH_TIMEOUT_MS = 6000;
+    const DATA_TIMEOUT_MS = 8000;
+    const NODE = 'yangu_adventures_destinations';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let allDestinations = {};
+    let rendered = false;
+    let authResolved = false;
+    let dataTimeoutHandle = null;
+    let authTimeoutHandle = null;
+    let unsubscribeDest = null;
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      const text = document.getElementById('errorBannerText');
+      if (banner && text) { text.textContent = msg; banner.classList.add('show'); }
+      console.error('[Destinations]', msg);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'KA';
+      const cleaned = String(name).trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'KA';
+      return cleaned.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'KA';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        if (m === "'") return '&#39;';
+        return m;
+      });
+    }
+
+    function getStatusClass(s) {
+      const map = {
+        active: 'status-active', featured: 'status-featured', seasonal: 'status-seasonal',
+        closed: 'status-closed', inactive: 'status-inactive'
+      };
+      return map[s] || 'status-active';
+    }
+
+    function getCategoryIcon(c) {
+      const map = {
+        'national-park': 'fa-tree', beach: 'fa-umbrella-beach', mountain: 'fa-mountain',
+        city: 'fa-city', cultural: 'fa-landmark', island: 'fa-island-tropical',
+        lake: 'fa-water', conservancy: 'fa-paw', other: 'fa-location-dot'
+      };
+      return map[c] || 'fa-location-dot';
+    }
+
+    function formatMoney(n) {
+      return 'KSh ' + (Number(n) || 0).toLocaleString();
+    }
+
+    function updateStats() {
+      const all = Object.values(allDestinations).filter(d => d);
+      const active = all.filter(d => (d.status || 'active') === 'active').length;
+      const featured = all.filter(d => d.status === 'featured').length;
+      const regions = new Set(all.map(d => d.region).filter(Boolean)).size;
+      document.getElementById('statTotal').textContent = all.length;
+      document.getElementById('statActive').textContent = active;
+      document.getElementById('statFeatured').textContent = featured;
+      document.getElementById('statRegions').textContent = regions;
+    }
+
+    function getFilteredDestinations() {
+      let list = Object.entries(allDestinations).map(([id, d]) => ({ id, ...d }))
+        .filter(d => d && d.name);
+
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const region = document.getElementById('regionFilter').value;
+      const status = document.getElementById('statusFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      if (search) {
+        list = list.filter(d => {
+          const name = (d.name || '').toLowerCase();
+          const loc = (d.location || '').toLowerCase();
+          const reg = (d.region || '').toLowerCase();
+          const cat = (d.category || '').toLowerCase();
+          return name.includes(search) || loc.includes(search) || reg.includes(search) || cat.includes(search);
+        });
+      }
+      if (region) list = list.filter(d => (d.region || '') === region);
+      if (status) list = list.filter(d => (d.status || 'active') === status);
+
+      switch (sort) {
+        case 'oldest': list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); break;
+        case 'name': list.sort((a, b) => (a.name || '').localeCompare(b.name || '')); break;
+        case 'rating': list.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)); break;
+        default: list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      return list;
+    }
+
+    function renderDestinations() {
+      const grid = document.getElementById('destinationsGrid');
+      const list = getFilteredDestinations();
+      updateStats();
+
+      if (!list.length) {
+        const hasAny = Object.keys(allDestinations).length > 0;
+        grid.innerHTML = `<div class="empty-state">
+          <i class="fas fa-map-location-dot" aria-hidden="true"></i>
+          <h3>${hasAny ? 'No destinations match your filters' : 'No destinations yet'}</h3>
+          <p>${hasAny ? 'Try adjusting your search or filters.' : 'Click "New Destination" to add your first place.'}</p>
+        </div>`;
+      } else {
+        grid.innerHTML = list.map(d => {
+          const name = d.name || 'Untitled';
+          const region = d.region || 'international';
+          const status = d.status || 'active';
+          const category = d.category || 'other';
+          const rating = Number(d.rating) || 0;
+          const entryFee = Number(d.entryFee) || 0;
+          const imgHtml = d.imageUrl
+            ? `<img src="${escapeHtml(d.imageUrl)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><i class="fas ${getCategoryIcon(category)} fallback-icon" style="display:none;" aria-hidden="true"></i>`
+            : `<i class="fas ${getCategoryIcon(category)} fallback-icon" aria-hidden="true"></i>`;
+          return `
+            <div class="dest-card">
+              <div class="dest-img">
+                ${imgHtml}
+                <span class="dest-region-badge">${escapeHtml(region)}</span>
+                <span class="dest-status-badge ${getStatusClass(status)}">${escapeHtml(status)}</span>
+              </div>
+              <div class="dest-body">
+                <h3>${escapeHtml(name)}</h3>
+                <div class="dest-location"><i class="fas fa-location-dot" aria-hidden="true"></i> ${escapeHtml(d.location || 'Location TBD')}</div>
+                ${d.summary ? `<div class="dest-summary">${escapeHtml(d.summary)}</div>` : ''}
+                <div class="dest-details">
+                  <span><i class="fas ${getCategoryIcon(category)}" aria-hidden="true"></i> ${escapeHtml(category.replace('-', ' '))}</span>
+                  ${d.bestTime ? `<span><i class="fas fa-calendar" aria-hidden="true"></i> ${escapeHtml(d.bestTime)}</span>` : ''}
+                  ${entryFee > 0 ? `<span><i class="fas fa-ticket" aria-hidden="true"></i> ${formatMoney(entryFee)}</span>` : ''}
+                </div>
+                <div class="dest-price-row">
+                  <div class="dest-price">${d.bestTime ? escapeHtml(d.bestTime) : 'Year-round'} <small>best time</small></div>
+                  ${rating ? `<div class="dest-rating"><i class="fas fa-star" aria-hidden="true"></i> ${rating.toFixed(1)}</div>` : ''}
+                </div>
+                <div class="dest-actions">
+                  <button class="action-btn primary" data-action="edit" data-id="${escapeHtml(d.id)}"><i class="fas fa-pen" aria-hidden="true"></i> Edit</button>
+                  <button class="action-btn danger" data-action="delete" data-id="${escapeHtml(d.id)}"><i class="fas fa-trash" aria-hidden="true"></i> Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('footerStats').textContent = `${list.length} destination${list.length === 1 ? '' : 's'} shown · ${Object.keys(allDestinations).length} total`;
+      rendered = true;
+      if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
+    }
+
+    let renderQueued = false;
+    function scheduleRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(() => {
+        renderQueued = false;
+        try { renderDestinations(); }
+        catch (err) { showError('Render failed: ' + (err?.message || err)); }
+      });
+    }
+
+    function armDataTimeout() {
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      dataTimeoutHandle = setTimeout(() => {
+        if (!rendered) {
+          showError('Data is taking longer than expected. Showing what we have.');
+          scheduleRender();
+        }
+      }, DATA_TIMEOUT_MS);
+    }
+
+    function setupListener() {
+      armDataTimeout();
+      try {
+        unsubscribeDest = onValue(
+          ref(db, NODE),
+          (snap) => { allDestinations = snap.val() || {}; scheduleRender(); },
+          (err) => { showError(`Could not load destinations: ${err?.message || err}`); allDestinations = {}; scheduleRender(); }
+        );
+      } catch (err) {
+        showError(`Listener error: ${err?.message || err}`);
+        allDestinations = {};
+        scheduleRender();
+      }
+    }
+
+    /* ---------- Modal ---------- */
+    const modal = document.getElementById('destModal');
+    const form = document.getElementById('destForm');
+
+    function openModal(dest) {
+      document.getElementById('modalTitle').textContent = dest ? 'Edit Destination' : 'New Destination';
+      document.getElementById('destId').value = dest?.id || '';
+      document.getElementById('destName').value = dest?.name || '';
+      document.getElementById('destRegion').value = dest?.region || 'nairobi';
+      document.getElementById('destStatus').value = dest?.status || 'active';
+      document.getElementById('destLocation').value = dest?.location || '';
+      document.getElementById('destCategory').value = dest?.category || 'national-park';
+      document.getElementById('destRating').value = dest?.rating || 4.5;
+      document.getElementById('destBestTime').value = dest?.bestTime || '';
+      document.getElementById('destEntryFee').value = dest?.entryFee || '';
+      document.getElementById('destImageUrl').value = dest?.imageUrl || '';
+      document.getElementById('destSummary').value = dest?.summary || '';
+      document.getElementById('destHighlights').value = Array.isArray(dest?.highlights) ? dest.highlights.join(', ') : (dest?.highlights || '');
+      document.getElementById('destNotes').value = dest?.notes || '';
+      modal.classList.add('show');
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      form.reset();
+      document.getElementById('destId').value = '';
+    }
+
+    document.getElementById('addDestBtn').addEventListener('click', () => openModal(null));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
+
+    /* ---------- Save ---------- */
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      const id = document.getElementById('destId').value;
+      const name = document.getElementById('destName').value.trim();
+      const region = document.getElementById('destRegion').value;
+
+      if (!name || !region) {
+        showError('Please fill in destination name and region.');
+        return;
+      }
+
+      const highlightsRaw = document.getElementById('destHighlights').value.trim();
+      const highlights = highlightsRaw ? highlightsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+      const payload = {
+        name,
+        region,
+        status: document.getElementById('destStatus').value,
+        location: document.getElementById('destLocation').value.trim(),
+        category: document.getElementById('destCategory').value,
+        rating: Number(document.getElementById('destRating').value) || 0,
+        bestTime: document.getElementById('destBestTime').value.trim(),
+        entryFee: Number(document.getElementById('destEntryFee').value) || 0,
+        imageUrl: document.getElementById('destImageUrl').value.trim(),
+        summary: document.getElementById('destSummary').value.trim(),
+        highlights,
+        notes: document.getElementById('destNotes').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving...';
+
+      try {
+        if (id) {
+          await update(ref(db, `${NODE}/${id}`), payload);
+        } else {
+          payload.createdAt = Date.now();
+          payload.createdBy = auth.currentUser?.email || 'unknown';
+          const newRef = push(ref(db, NODE));
+          await set(newRef, payload);
+        }
+        closeModal();
+      } catch (err) {
+        showError('Save failed: ' + (err?.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save" aria-hidden="true"></i> Save Destination';
+      }
+    });
+
+    /* ---------- Edit / Delete ---------- */
+    document.getElementById('destinationsGrid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const dest = allDestinations[id];
+      if (!dest) return;
+
+      if (action === 'edit') {
+        openModal({ id, ...dest });
+      } else if (action === 'delete') {
+        const name = dest.name || 'this destination';
+        if (confirm(`Delete "${name}"? This cannot be undone.`)) {
+          try { await remove(ref(db, `${NODE}/${id}`)); }
+          catch (err) { showError('Delete failed: ' + (err?.message || err)); }
+        }
+      }
+    });
+
+    /* ---------- Filters ---------- */
+    let filterDebounce = null;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(filterDebounce);
+      filterDebounce = setTimeout(scheduleRender, 200);
+    });
+    document.getElementById('regionFilter').addEventListener('change', scheduleRender);
+    document.getElementById('statusFilter').addEventListener('change', scheduleRender);
+    document.getElementById('sortFilter').addEventListener('change', scheduleRender);
+
+    /* ---------- Lifecycle ---------- */
+    window.addEventListener('beforeunload', () => {
+      if (unsubscribeDest) { try { unsubscribeDest(); } catch (_) {} }
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+    });
+
+    authTimeoutHandle = setTimeout(() => {
+      if (!authResolved && !rendered) {
+        showError('Authentication is taking too long. Rendering with available data.');
+        setupListener();
+      }
+    }, AUTH_TIMEOUT_MS);
+
+    onAuthStateChanged(auth, async (user) => {
+      authResolved = true;
+      if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
+
+      if (user) {
+        let userName = user.email?.split('@')[0] || 'Agent';
+        try {
+          const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('profile timeout')), 3000)
+          );
+          const userSnap = await Promise.race([profilePromise, timeoutPromise]);
+          if (userSnap && userSnap.exists && userSnap.exists()) userName = userSnap.val().name || userName;
+        } catch (err) {
+          console.warn('[Destinations] Profile fetch issue:', err?.message || err);
+        }
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userAvatar').textContent = getInitials(userName);
+        setupListener();
+      } else {
+        window.location.href = LOGIN_URL;
+      }
+    });
+  </script>
+</body>
+</html>
