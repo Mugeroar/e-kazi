@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KazInni Workspaces | Payments</title>
+
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png">
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #a78bfa;
+      --primary-bg: #f5f0ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e9d5ff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+    }
+
+    html, body { width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 12px;
+    }
+    .skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
+    .skeleton-row {
+      background: white; border-radius: 12px; padding: 1rem;
+      border: 1px solid var(--gray-200); margin-bottom: 0.6rem;
+      display: flex; gap: 1rem; align-items: center;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: white;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-img { height: 38px; width: 38px; border-radius: 12px; object-fit: contain; }
+    .logo-text { font-weight: 800; font-size: 1.2rem; color: var(--gray-800); }
+    .logo-text span { font-weight: 600; font-size: 0.75rem; color: var(--primary); margin-left: 5px; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none;
+      padding: 0.45rem 1rem; border-radius: 30px; color: var(--gray-600);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--gray-100); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: white; }
+    .nav-btn.back-btn { background: var(--gray-100); color: var(--gray-700); }
+    .nav-btn.back-btn:hover { background: var(--primary); color: white; }
+
+    .user-badge {
+      display: flex; align-items: center; gap: 10px; background: var(--primary-bg);
+      padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 40px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; background: var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 0.85rem;
+    }
+    .user-info .user-name { font-weight: 700; font-size: 0.85rem; }
+    .user-info .user-role { font-size: 0.65rem; color: var(--gray-500); }
+
+    .container {
+      width: 100%; max-width: 100%; margin: 0;
+      padding: 1.5rem 2rem 2rem 2rem; flex: 1;
+    }
+
+    .page-header {
+      margin-bottom: 1.5rem; display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
+    .page-header h1 i { color: var(--primary); font-size: 1.3rem; }
+    .page-header p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    .btn-primary {
+      background: var(--primary); color: white; border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 8px; transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* Financial summary */
+    .finance-summary {
+      display: grid; gap: 1rem; margin-bottom: 1.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 900px) { .finance-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .finance-card {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200);
+    }
+    .finance-card.paid { border-left: 4px solid #10b981; }
+    .finance-card.pending { border-left: 4px solid #f59e0b; }
+    .finance-card.overdue { border-left: 4px solid #ef4444; }
+    .finance-card.total { border-left: 4px solid #7c3aed; }
+    .finance-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); margin-bottom: 0.2rem; }
+    .finance-value { font-size: 1.2rem; font-weight: 800; color: var(--gray-800); }
+    .finance-value.paid { color: #059669; }
+    .finance-value.pending { color: #d97706; }
+    .finance-value.overdue { color: #dc2626; }
+    .finance-sub { font-size: 0.65rem; color: var(--gray-500); margin-top: 2px; }
+
+    /* Toolbar */
+    .toolbar {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .search-box { flex: 1; min-width: 220px; position: relative; }
+    .search-box i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--gray-400); font-size: 0.85rem;
+    }
+    .search-box input {
+      width: 100%; padding: 0.6rem 1rem 0.6rem 2.4rem;
+      border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .filter-select {
+      padding: 0.6rem 2rem 0.6rem 1rem; border: 1px solid var(--gray-200);
+      border-radius: 10px; font-size: 0.8rem; font-family: inherit;
+      background: var(--gray-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L2 4h8z'/%3E%3C/svg%3E") no-repeat right 0.8rem center;
+      appearance: none; cursor: pointer; color: var(--gray-600);
+    }
+    .filter-select:focus { outline: none; border-color: var(--primary); background-color: white; }
+
+    /* Payments table */
+    .table-wrap {
+      background: white; border-radius: 20px; border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 1000px; }
+    thead { background: var(--gray-50); }
+    th {
+      text-align: left; padding: 0.8rem 1rem; font-weight: 700;
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--gray-500); border-bottom: 1px solid var(--gray-200);
+      white-space: nowrap;
+    }
+    td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--gray-50); }
+
+    .client-name { font-weight: 700; color: var(--gray-800); }
+    .client-sub { font-size: 0.7rem; color: var(--gray-500); margin-top: 2px; }
+
+    .amount-cell { font-weight: 800; color: var(--gray-800); }
+    .amount-cell .balance { font-size: 0.65rem; font-weight: 500; color: var(--danger); display: block; margin-top: 1px; }
+
+    .status-tag {
+      padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.65rem; font-weight: 700;
+      white-space: nowrap; display: inline-block;
+    }
+    .status-paid { background: #d1fae5; color: #065f46; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-partial { background: #dbeafe; color: #1e40af; }
+    .status-overdue { background: #fee2e2; color: #991b1b; }
+    .status-refunded { background: #e2e8f0; color: #475569; }
+    .status-failed { background: #fee2e2; color: #991b1b; }
+
+    .method-chip {
+      font-size: 0.65rem; font-weight: 600; padding: 0.2rem 0.55rem;
+      border-radius: 6px; background: var(--gray-100); color: var(--gray-600);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .method-chip i { font-size: 0.6rem; }
+
+    .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--gray-200);
+      background: white; color: var(--gray-500); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; transition: all 0.2s;
+    }
+    .icon-btn:hover { background: var(--gray-50); color: var(--gray-700); }
+    .icon-btn.edit-btn:hover { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-light); }
+    .icon-btn.delete-btn:hover { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .icon-btn.mark-paid-btn:hover { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+
+    .empty-state {
+      text-align: center; padding: 3rem 1rem; color: var(--gray-400);
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 1rem; color: var(--gray-300); display: block; }
+    .empty-state h3 { font-size: 1rem; font-weight: 700; color: var(--gray-600); margin-bottom: 0.3rem; }
+    .empty-state p { font-size: 0.8rem; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      z-index: 200; align-items: center; justify-content: center; padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white; border-radius: 20px; width: 100%; max-width: 640px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: white; z-index: 1;
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .modal-header h2 i { color: var(--primary); }
+    .modal-close {
+      background: none; border: none; font-size: 1.2rem; color: var(--gray-400);
+      cursor: pointer; width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .modal-body { padding: 1.2rem 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 560px) { .form-row, .form-row.three { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.6rem 0.8rem; border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--primary); background: white;
+    }
+    .form-group textarea { resize: vertical; min-height: 60px; }
+
+    .modal-footer {
+      padding: 1rem 1.5rem; border-top: 1px solid var(--gray-200);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: white;
+    }
+    .btn-secondary {
+      background: var(--gray-100); color: var(--gray-700); border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--gray-200); }
+
+    .footer { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 0.7rem; border-top: 1px solid var(--gray-200); margin-top: 1.5rem; width: 100%; }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0.8rem 1rem; }
+      .container { padding: 1rem; }
+      .page-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="KazInni" class="logo-img">
+      <span class="logo-text">KazInni <span>Tour Series</span></span>
+    </a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-btn back-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+      <a href="bookings.html" class="nav-btn"><i class="fas fa-calendar-check" aria-hidden="true"></i> Bookings</a>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">KA</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Loading...</div>
+          <div class="user-role">Tour Agent</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="errorBanner" class="error-banner" role="alert">
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <span id="errorBannerText">Something went wrong loading data.</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-credit-card" aria-hidden="true"></i> Payments</h1>
+        <p>Track trip payments and reconcile balances for Yangu Adventures</p>
+      </div>
+      <button class="btn-primary" id="addPaymentBtn">
+        <i class="fas fa-plus" aria-hidden="true"></i> Record Payment
+      </button>
+    </div>
+
+    <div class="finance-summary" id="financeSummary">
+      <div class="finance-card total">
+        <div class="finance-label">Total Billed</div>
+        <div class="finance-value" id="statBilled">—</div>
+        <div class="finance-sub" id="statBilledSub">across all bookings</div>
+      </div>
+      <div class="finance-card paid">
+        <div class="finance-label">Collected</div>
+        <div class="finance-value paid" id="statPaid">—</div>
+        <div class="finance-sub" id="statPaidSub">received</div>
+      </div>
+      <div class="finance-card pending">
+        <div class="finance-label">Outstanding</div>
+        <div class="finance-value pending" id="statPending">—</div>
+        <div class="finance-sub" id="statPendingSub">awaiting payment</div>
+      </div>
+      <div class="finance-card overdue">
+        <div class="finance-label">Overdue</div>
+        <div class="finance-value overdue" id="statOverdue">—</div>
+        <div class="finance-sub" id="statOverdueSub">past due date</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Search by client, booking, or reference..." aria-label="Search payments">
+      </div>
+      <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="paid">Paid</option>
+        <option value="partial">Partial</option>
+        <option value="pending">Pending</option>
+        <option value="overdue">Overdue</option>
+        <option value="refunded">Refunded</option>
+        <option value="failed">Failed</option>
+      </select>
+      <select class="filter-select" id="methodFilter" aria-label="Filter by method">
+        <option value="">All Methods</option>
+        <option value="mpesa">M-Pesa</option>
+        <option value="card">Card</option>
+        <option value="bank">Bank Transfer</option>
+        <option value="cash">Cash</option>
+        <option value="paypal">PayPal</option>
+        <option value="other">Other</option>
+      </select>
+      <select class="filter-select" id="sortFilter" aria-label="Sort payments">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="amount-high">Amount: High to Low</option>
+        <option value="due-date">Due Date</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Booking / Package</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsBody">
+            <tr><td colspan="8"><div class="skeleton-row"><div class="skeleton skeleton-text" style="width:120px;"></div><div class="skeleton skeleton-text" style="width:100px;"></div><div class="skeleton skeleton-text" style="width:80px;"></div></div></div></td></tr>
+            <tr><td colspan="8"><div class="skeleton-row"><div class="skeleton skeleton-text" style="width:120px;"></div><div class="skeleton skeleton-text" style="width:100px;"></div><div class="skeleton skeleton-text" style="width:80px;"></div></div></div></td></tr>
+            <tr><td colspan="8"><div class="skeleton-row"><div class="skeleton skeleton-text" style="width:120px;"></div><div class="skeleton skeleton-text" style="width:100px;"></div><div class="skeleton skeleton-text" style="width:80px;"></div></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <i class="far fa-copyright" aria-hidden="true"></i> 2026 KazInni Tour Series · <span id="footerStats">Loading...</span>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-credit-card" aria-hidden="true"></i> <span id="modalTitle">Record Payment</span></h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="paymentForm">
+        <div class="modal-body">
+          <input type="hidden" id="paymentId" value="">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="payClientName">Client Name *</label>
+              <input type="text" id="payClientName" required maxlength="200" placeholder="Full name">
+            </div>
+            <div class="form-group">
+              <label for="payClientPhone">Phone</label>
+              <input type="tel" id="payClientPhone" maxlength="30" placeholder="+254...">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="bookingSelect">Booking *</label>
+              <select id="bookingSelect" required>
+                <option value="">— Select a booking —</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row three">
+            <div class="form-group">
+              <label for="payAmount">Amount (KSh) *</label>
+              <input type="number" id="payAmount" required min="0" step="100" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label for="payPaidAmount">Amount Paid</label>
+              <input type="number" id="payPaidAmount" min="0" step="100" value="0">
+            </div>
+            <div class="form-group">
+              <label for="payStatus">Status</label>
+              <select id="payStatus">
+                <option value="pending">Pending</option>
+                <option value="partial">Partial</option>
+                <option value="paid">Paid</option>
+                <option value="overdue">Overdue</option>
+                <option value="refunded">Refunded</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="payMethod">Payment Method</label>
+              <select id="payMethod">
+                <option value="mpesa">M-Pesa</option>
+                <option value="card">Card</option>
+                <option value="bank">Bank Transfer</option>
+                <option value="cash">Cash</option>
+                <option value="paypal">PayPal</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="payReference">Reference / Transaction ID</label>
+              <input type="text" id="payReference" maxlength="100" placeholder="e.g. QK4H7X2M9P">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="payDueDate">Due Date</label>
+              <input type="date" id="payDueDate">
+            </div>
+            <div class="form-group">
+              <label for="payPaidDate">Payment Date</label>
+              <input type="date" id="payPaidDate">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="payNotes">Notes</label>
+              <textarea id="payNotes" maxlength="1000" placeholder="Payment terms, installment details..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveBtn">
+            <i class="fas fa-save" aria-hidden="true"></i> Save Payment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged } from "firebase/auth";
+    import { getDatabase, ref, get, onValue, push, set, update, remove } from "firebase/database";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+      authDomain: "mugera-e51cc.firebaseapp.com",
+      databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mugera-e51cc",
+      storageBucket: "mugera-e51cc.firebasestorage.app",
+      messagingSenderId: "1024868637509",
+      appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+    };
+
+    const LOGIN_URL = 'https://kazinni-staff.vercel.app';
+    const AUTH_TIMEOUT_MS = 6000;
+    const DATA_TIMEOUT_MS = 8000;
+    const PAYMENTS_NODE = 'yangu_adventures_payments';
+    const BOOKINGS_NODE = 'yangu_adventures_bookings';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let allPayments = {};
+    let allBookings = {};
+    let rendered = false;
+    let authResolved = false;
+    let dataTimeoutHandle = null;
+    let authTimeoutHandle = null;
+    const unsubscribers = [];
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      const text = document.getElementById('errorBannerText');
+      if (banner && text) { text.textContent = msg; banner.classList.add('show'); }
+      console.error('[Payments]', msg);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'KA';
+      const cleaned = String(name).trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'KA';
+      return cleaned.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'KA';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        if (m === "'") return '&#39;';
+        return m;
+      });
+    }
+
+    function getStatusClass(s) {
+      const map = {
+        paid: 'status-paid', pending: 'status-pending', partial: 'status-partial',
+        overdue: 'status-overdue', refunded: 'status-refunded', failed: 'status-failed'
+      };
+      return map[s] || 'status-pending';
+    }
+
+    function getMethodIcon(m) {
+      const map = {
+        mpesa: 'fa-mobile-screen-button', card: 'fa-credit-card',
+        bank: 'fa-building-columns', cash: 'fa-money-bill-wave',
+        paypal: 'fa-paypal', other: 'fa-wallet'
+      };
+      return map[m] || 'fa-wallet';
+    }
+
+    function formatMoney(n) {
+      return 'KSh ' + (Number(n) || 0).toLocaleString();
+    }
+
+    function formatDate(d) {
+      if (!d) return '—';
+      try {
+        const date = new Date(d + 'T00:00:00');
+        return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch { return d; }
+    }
+
+    function todayStr() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function getBookingLabel(id) {
+      if (!id) return '—';
+      const b = allBookings[id];
+      if (!b) return 'Deleted booking';
+      const name = b.clientName || b.customerName || 'Unknown';
+      const pkg = b.packageName || 'Trip';
+      return `${name} — ${pkg}`;
+    }
+
+    function isOverdue(p) {
+      if (!p.dueDate) return false;
+      if (p.status === 'paid' || p.status === 'refunded' || p.status === 'failed') return false;
+      return p.dueDate < todayStr();
+    }
+
+    function updateSummary() {
+      const all = Object.values(allPayments).filter(p => p);
+      let billed = 0, paid = 0, pending = 0, overdue = 0;
+      all.forEach(p => {
+        const amt = Number(p.amount) || 0;
+        const paidAmt = Number(p.paidAmount) || 0;
+        const isActive = p.status !== 'refunded' && p.status !== 'failed';
+        if (isActive) {
+          billed += amt;
+          paid += paidAmt;
+          const bal = amt - paidAmt;
+          if (bal > 0) {
+            if (isOverdue(p)) overdue += bal;
+            else pending += bal;
+          }
+        }
+      });
+      document.getElementById('statBilled').textContent = formatMoney(billed);
+      document.getElementById('statPaid').textContent = formatMoney(paid);
+      document.getElementById('statPending').textContent = formatMoney(pending);
+      document.getElementById('statOverdue').textContent = formatMoney(overdue);
+      document.getElementById('statBilledSub').textContent = `${all.length} payment record${all.length === 1 ? '' : 's'}`;
+      const collectionRate = billed ? Math.round((paid / billed) * 100) : 0;
+      document.getElementById('statPaidSub').textContent = `${collectionRate}% collected`;
+      document.getElementById('statPendingSub').textContent = `${all.filter(p => !isOverdue(p) && p.status !== 'paid' && p.status !== 'refunded' && p.status !== 'failed').length} pending`;
+      document.getElementById('statOverdueSub').textContent = `${all.filter(isOverdue).length} overdue`;
+    }
+
+    function getFilteredPayments() {
+      let list = Object.entries(allPayments).map(([id, p]) => ({ id, ...p }))
+        .filter(p => p && (p.clientName || p.customerName));
+
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const method = document.getElementById('methodFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      if (search) {
+        list = list.filter(p => {
+          const name = (p.clientName || p.customerName || '').toLowerCase();
+          const ref = (p.reference || '').toLowerCase();
+          const booking = getBookingLabel(p.bookingId).toLowerCase();
+          return name.includes(search) || ref.includes(search) || booking.includes(search);
+        });
+      }
+      if (status) list = list.filter(p => (p.status || 'pending') === status);
+      if (method) list = list.filter(p => (p.method || 'other') === method);
+
+      switch (sort) {
+        case 'oldest': list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); break;
+        case 'amount-high': list.sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)); break;
+        case 'due-date': list.sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999')); break;
+        default: list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      return list;
+    }
+
+    function renderPayments() {
+      const tbody = document.getElementById('paymentsBody');
+      const list = getFilteredPayments();
+      updateSummary();
+
+      if (!list.length) {
+        const hasAny = Object.keys(allPayments).length > 0;
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">
+          <i class="fas fa-credit-card" aria-hidden="true"></i>
+          <h3>${hasAny ? 'No payments match your filters' : 'No payments yet'}</h3>
+          <p>${hasAny ? 'Try adjusting your search or filters.' : 'Click "Record Payment" to log the first one.'}</p>
+        </div></td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(p => {
+          const client = p.clientName || p.customerName || 'Unknown';
+          const phone = p.clientPhone || '';
+          const bookingLabel = getBookingLabel(p.bookingId);
+          const amount = Number(p.amount) || 0;
+          const paidAmount = Number(p.paidAmount) || 0;
+          const balance = amount - paidAmount;
+          const status = p.status || 'pending';
+          const overdue = isOverdue(p);
+          const displayStatus = overdue ? 'overdue' : status;
+          return `
+            <tr>
+              <td>
+                <div class="client-name">${escapeHtml(client)}</div>
+                <div class="client-sub">${escapeHtml(phone || 'No contact')}</div>
+              </td>
+              <td>${escapeHtml(bookingLabel)}</td>
+              <td>
+                <div class="amount-cell">
+                  ${formatMoney(amount)}
+                  ${balance > 0 ? `<span class="balance">Balance: ${formatMoney(balance)}</span>` : ''}
+                </div>
+              </td>
+              <td><span class="method-chip"><i class="fas ${getMethodIcon(p.method || 'other')}" aria-hidden="true"></i> ${escapeHtml(p.method || 'other')}</span></td>
+              <td style="font-size:0.72rem; color:var(--gray-500);">${escapeHtml(p.reference || '—')}</td>
+              <td>${escapeHtml(formatDate(p.dueDate))}</td>
+              <td><span class="status-tag ${getStatusClass(displayStatus)}">${escapeHtml(displayStatus)}</span></td>
+              <td>
+                <div class="row-actions">
+                  ${status !== 'paid' && status !== 'refunded' && status !== 'failed' ? `<button class="icon-btn mark-paid-btn" data-action="mark-paid" data-id="${escapeHtml(p.id)}" title="Mark paid"><i class="fas fa-check" aria-hidden="true"></i></button>` : ''}
+                  <button class="icon-btn edit-btn" data-action="edit" data-id="${escapeHtml(p.id)}" title="Edit"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                  <button class="icon-btn delete-btn" data-action="delete" data-id="${escapeHtml(p.id)}" title="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('footerStats').textContent = `${list.length} payment${list.length === 1 ? '' : 's'} shown · ${Object.keys(allPayments).length} total`;
+      rendered = true;
+      if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
+    }
+
+    let renderQueued = false;
+    function scheduleRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(() => {
+        renderQueued = false;
+        try { renderPayments(); }
+        catch (err) { showError('Render failed: ' + (err?.message || err)); }
+      });
+    }
+
+    function armDataTimeout() {
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      dataTimeoutHandle = setTimeout(() => {
+        if (!rendered) {
+          showError('Data is taking longer than expected. Showing what we have.');
+          scheduleRender();
+        }
+      }, DATA_TIMEOUT_MS);
+    }
+
+    function setupListeners() {
+      armDataTimeout();
+      const safe = (path, onData) => {
+        try {
+          const unsub = onValue(
+            ref(db, path),
+            (snap) => onData(snap),
+            (err) => { showError(`Could not load "${path}": ${err?.message || err}`); onData({ val: () => null }); }
+          );
+          unsubscribers.push(unsub);
+        } catch (err) {
+          showError(`Listener error for "${path}": ${err?.message || err}`);
+          onData({ val: () => null });
+        }
+      };
+      safe(BOOKINGS_NODE, (snap) => { allBookings = snap.val() || {}; populateBookingSelect(); scheduleRender(); });
+      safe(PAYMENTS_NODE, (snap) => { allPayments = snap.val() || {}; scheduleRender(); });
+    }
+
+    /* ---------- Booking select ---------- */
+    function populateBookingSelect() {
+      const sel = document.getElementById('bookingSelect');
+      const current = sel.value;
+      const options = Object.entries(allBookings)
+        .map(([id, b]) => ({
+          id,
+          label: `${b.clientName || b.customerName || 'Unknown'} — ${b.packageName || 'Trip'} (${b.departureDate || 'TBD'})`
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+      sel.innerHTML = '<option value="">— Select a booking —</option>' +
+        options.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.label)}</option>`).join('');
+      if (current && options.some(o => o.id === current)) sel.value = current;
+    }
+
+    /* ---------- Modal ---------- */
+    const modal = document.getElementById('paymentModal');
+    const form = document.getElementById('paymentForm');
+
+    function openModal(payment) {
+      document.getElementById('modalTitle').textContent = payment ? 'Edit Payment' : 'Record Payment';
+      document.getElementById('paymentId').value = payment?.id || '';
+      document.getElementById('payClientName').value = payment?.clientName || payment?.customerName || '';
+      document.getElementById('payClientPhone').value = payment?.clientPhone || '';
+      populateBookingSelect();
+      document.getElementById('bookingSelect').value = payment?.bookingId || '';
+      document.getElementById('payAmount').value = payment?.amount || '';
+      document.getElementById('payPaidAmount').value = payment?.paidAmount || 0;
+      document.getElementById('payStatus').value = payment?.status || 'pending';
+      document.getElementById('payMethod').value = payment?.method || 'mpesa';
+      document.getElementById('payReference').value = payment?.reference || '';
+      document.getElementById('payDueDate').value = payment?.dueDate || '';
+      document.getElementById('payPaidDate').value = payment?.paidDate || '';
+      document.getElementById('payNotes').value = payment?.notes || '';
+      modal.classList.add('show');
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      form.reset();
+      document.getElementById('paymentId').value = '';
+    }
+
+    document.getElementById('addPaymentBtn').addEventListener('click', () => openModal(null));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
+
+    /* ---------- Save ---------- */
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      const id = document.getElementById('paymentId').value;
+      const clientName = document.getElementById('payClientName').value.trim();
+      const bookingId = document.getElementById('bookingSelect').value;
+      const amount = Number(document.getElementById('payAmount').value);
+      const paidAmount = Number(document.getElementById('payPaidAmount').value) || 0;
+
+      if (!clientName || !bookingId || !(amount >= 0)) {
+        showError('Please fill in client, booking, and amount.');
+        return;
+      }
+      if (paidAmount > amount) {
+        showError('Paid amount cannot exceed total amount.');
+        return;
+      }
+
+      // Auto-adjust status if partial/paid is clearly implied
+      let status = document.getElementById('payStatus').value;
+      if (status === 'pending' && paidAmount > 0) status = 'partial';
+      if (status === 'pending' && paidAmount >= amount && amount > 0) status = 'paid';
+
+      const payload = {
+        clientName,
+        customerName: clientName,
+        clientPhone: document.getElementById('payClientPhone').value.trim(),
+        bookingId,
+        bookingLabel: getBookingLabel(bookingId),
+        amount,
+        paidAmount,
+        balance: amount - paidAmount,
+        status,
+        method: document.getElementById('payMethod').value,
+        reference: document.getElementById('payReference').value.trim(),
+        dueDate: document.getElementById('payDueDate').value,
+        paidDate: document.getElementById('payPaidDate').value,
+        notes: document.getElementById('payNotes').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving...';
+
+      try {
+        if (id) {
+          await update(ref(db, `${PAYMENTS_NODE}/${id}`), payload);
+        } else {
+          payload.createdAt = Date.now();
+          payload.createdBy = auth.currentUser?.email || 'unknown';
+          const newRef = push(ref(db, PAYMENTS_NODE));
+          await set(newRef, payload);
+        }
+        closeModal();
+      } catch (err) {
+        showError('Save failed: ' + (err?.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save" aria-hidden="true"></i> Save Payment';
+      }
+    });
+
+    /* ---------- Actions ---------- */
+    document.getElementById('paymentsBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const p = allPayments[id];
+      if (!p) return;
+
+      if (action === 'edit') {
+        openModal({ id, ...p });
+      } else if (action === 'delete') {
+        const name = p.clientName || p.customerName || 'this payment';
+        if (confirm(`Delete the payment record for "${name}"? This cannot be undone.`)) {
+          try { await remove(ref(db, `${PAYMENTS_NODE}/${id}`)); }
+          catch (err) { showError('Delete failed: ' + (err?.message || err)); }
+        }
+      } else if (action === 'mark-paid') {
+        const amount = Number(p.amount) || 0;
+        if (confirm(`Mark this payment as fully paid (${formatMoney(amount)})?`)) {
+          try {
+            await update(ref(db, `${PAYMENTS_NODE}/${id}`), {
+              status: 'paid',
+              paidAmount: amount,
+              balance: 0,
+              paidDate: todayStr(),
+              updatedAt: Date.now()
+            });
+          } catch (err) {
+            showError('Update failed: ' + (err?.message || err));
+          }
+        }
+      }
+    });
+
+    /* ---------- Filters ---------- */
+    let filterDebounce = null;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(filterDebounce);
+      filterDebounce = setTimeout(scheduleRender, 200);
+    });
+    document.getElementById('statusFilter').addEventListener('change', scheduleRender);
+    document.getElementById('methodFilter').addEventListener('change', scheduleRender);
+    document.getElementById('sortFilter').addEventListener('change', scheduleRender);
+
+    /* ---------- Lifecycle ---------- */
+    window.addEventListener('beforeunload', () => {
+      unsubscribers.forEach(u => { try { u(); } catch (_) {} });
+      unsubscribers.length = 0;
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+    });
+
+    authTimeoutHandle = setTimeout(() => {
+      if (!authResolved && !rendered) {
+        showError('Authentication is taking too long. Rendering with available data.');
+        setupListeners();
+      }
+    }, AUTH_TIMEOUT_MS);
+
+    onAuthStateChanged(auth, async (user) => {
+      authResolved = true;
+      if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
+
+      if (user) {
+        let userName = user.email?.split('@')[0] || 'Agent';
+        try {
+          const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('profile timeout')), 3000)
+          );
+          const userSnap = await Promise.race([profilePromise, timeoutPromise]);
+          if (userSnap && userSnap.exists && userSnap.exists()) userName = userSnap.val().name || userName;
+        } catch (err) {
+          console.warn('[Payments] Profile fetch issue:', err?.message || err);
+        }
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userAvatar').textContent = getInitials(userName);
+        setupListeners();
+      } else {
+        window.location.href = LOGIN_URL;
+      }
+    });
+  </script>
+</body>
+</html>
