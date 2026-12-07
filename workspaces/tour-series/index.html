@@ -1,1 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KazInni Workspaces | Yangu Adventures Dashboard</title>
 
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png">
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #a78bfa;
+      --primary-bg: #f5f0ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e9d5ff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+    }
+
+    html, body { width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Error banner ---------- */
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+
+    /* Skeleton Animation */
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 12px;
+    }
+    .skeleton-stat-card {
+      background: white; border-radius: 20px; padding: 1.2rem;
+      border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between;
+    }
+    .skeleton-icon { width: 52px; height: 52px; border-radius: 14px; }
+    .skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
+    .skeleton-number { height: 1.8rem; width: 40%; }
+    .skeleton-action-card {
+      background: white; border-radius: 16px; padding: 1rem;
+      border: 1px solid var(--gray-200);
+    }
+    .skeleton-action-icon { width: 44px; height: 44px; border-radius: 12px; margin-bottom: 0.8rem; }
+
+    /* ---------- Navbar ---------- */
+    .navbar {
+      background: white;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-img { height: 38px; width: 38px; border-radius: 12px; object-fit: contain; }
+    .logo-text {
+      font-weight: 800; font-size: 1.2rem;
+      color: var(--gray-800);
+    }
+    .logo-text span { font-weight: 600; font-size: 0.75rem; color: var(--primary); margin-left: 5px; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none;
+      padding: 0.45rem 1rem; border-radius: 30px; color: var(--gray-600);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--gray-100); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: white; }
+    .nav-btn.map-btn { background: var(--primary); color: white; }
+
+    .user-badge {
+      display: flex; align-items: center; gap: 10px; background: var(--primary-bg);
+      padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 40px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; background: var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 0.85rem;
+    }
+    .user-info .user-name { font-weight: 700; font-size: 0.85rem; }
+    .user-info .user-role { font-size: 0.65rem; color: var(--gray-500); }
+
+    /* ---------- Full-width container ---------- */
+    .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 1.5rem 2rem 2rem 2rem;
+      flex: 1;
+    }
+
+    .page-header { margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
+    .page-header h1 i { color: var(--primary); font-size: 1.3rem; }
+    .page-header p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.3rem; }
+    .last-updated { font-size: 0.7rem; color: var(--gray-400); margin-left: 10px; }
+
+    /* ---------- Stats Grid ---------- */
+    .stats-grid {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .stat-card {
+      background: white; border-radius: 20px; padding: 1.2rem;
+      border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: var(--primary-light); }
+    .stat-left h4 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); margin-bottom: 0.3rem; }
+    .stat-number { font-size: 1.8rem; font-weight: 800; color: var(--gray-800); line-height: 1.2; }
+    .stat-trend { font-size: 0.65rem; margin-top: 4px; display: flex; align-items: center; gap: 4px; color: var(--gray-500); }
+    .stat-icon { width: 52px; height: 52px; background: var(--primary-bg); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.3rem; flex-shrink: 0; }
+
+    /* ---------- Action Grid — 12 cards ---------- */
+    .action-grid {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (min-width: 1600px) { .action-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (max-width: 1200px) { .action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 900px)  { .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 700px)  { .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .action-card {
+      background: white; border-radius: 16px; padding: 1rem;
+      border: 1px solid var(--gray-200); transition: all 0.2s;
+      text-decoration: none; color: inherit; display: block; cursor: pointer;
+    }
+    .action-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.06); border-color: var(--primary-light); }
+    .action-icon {
+      width: 48px; height: 48px; background: var(--primary-bg);
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.8rem; color: var(--primary); font-size: 1.3rem;
+    }
+    .action-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .action-card p { color: var(--gray-500); font-size: 0.7rem; margin-bottom: 0.6rem; line-height: 1.4; }
+    .action-link { font-size: 0.7rem; font-weight: 600; color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
+
+    .map-card .action-icon { background: #ecfdf5; color: #10b981; }
+    .asset-card .action-icon { background: #fffbeb; color: #d97706; }
+    .project-card .action-icon { background: #eff6ff; color: #3b82f6; }
+    .booking-card .action-icon { background: #f5f0ff; color: #8b5cf6; }
+    .service-card .action-icon { background: #fdf2f8; color: #ec4899; }
+    .subscription-card .action-icon { background: #fef3c7; color: #d97706; }
+    .shop-card .action-icon { background: #dcfce7; color: #16a34a; }
+    .shop-card:hover { border-color: #86efac; }
+    .accommodation-card .action-icon { background: #e0f2fe; color: #0284c7; }
+    .transport-card .action-icon { background: #fef2f2; color: #dc2626; }
+
+    .quick-section {
+      background: white; border-radius: 20px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+    }
+    .quick-header { display: flex; align-items: center; gap: 8px; margin-bottom: 0.8rem; font-weight: 700; font-size: 0.85rem; }
+    .quick-header i { color: var(--primary); font-size: 0.9rem; }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .quick-btn {
+      background: var(--gray-50); border: 1px solid var(--gray-200); padding: 0.45rem 1rem;
+      border-radius: 30px; color: var(--gray-600); font-weight: 500; font-size: 0.75rem;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+    }
+    .quick-btn i { color: var(--primary); font-size: 0.7rem; }
+    .quick-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    .quick-btn:hover i { color: white; }
+    .quick-btn.shop-quick i { color: #16a34a; }
+    .quick-btn.shop-quick:hover { background: #16a34a; border-color: #16a34a; }
+    .quick-btn.shop-quick:hover i { color: white; }
+
+    /* ---------- Recent sections ---------- */
+    .recent-grid {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      margin-top: 1.2rem;
+    }
+    @media (max-width: 500px) { .recent-grid { grid-template-columns: 1fr; } }
+
+    .recent-section { margin-top: 0; }
+    .recent-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+    .recent-header h3 { font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .recent-list { background: white; border-radius: 16px; border: 1px solid var(--gray-200); overflow: hidden; }
+    .recent-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.8rem 1rem; border-bottom: 1px solid var(--gray-100);
+      font-size: 0.8rem; cursor: pointer;
+    }
+    .recent-item:last-child { border-bottom: none; }
+    .recent-item:hover { background: var(--gray-50); }
+    .status-tag {
+      padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.65rem; font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-active { background: #d1fae5; color: #065f46; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-planning { background: #fef3c7; color: #92400e; }
+    .status-in-progress { background: #dbeafe; color: #1e40af; }
+    .status-confirmed { background: #d1fae5; color: #065f46; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .status-available { background: #d1fae5; color: #065f46; }
+    .status-booked { background: #fef3c7; color: #92400e; }
+
+    .empty-state { text-align: center; padding: 2rem; color: var(--gray-400); font-size: 0.8rem; }
+
+    .footer { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 0.7rem; border-top: 1px solid var(--gray-200); margin-top: 1.5rem; width: 100%; }
+
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .navbar { padding: 0.8rem 1rem; }
+      .container { padding: 1rem; }
+      .page-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="https://kazinni-staff.vercel.app/dashboard" class="logo" rel="noopener">
+      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="KazInni" class="logo-img">
+      <span class="logo-text">KazInni <span>Tour Series</span></span>
+    </a>
+    <div class="nav-right">
+      <a href="/workspaces/tour-series/payments.html" class="nav-btn subscription-nav-btn" style="background:#fef3c7; color:#92400e;">
+        <i class="fas fa-crown" aria-hidden="true"></i> Payments
+      </a>
+      <a href="/workspaces/tour-series/destinations.html" class="nav-btn" style="background:#dcfce7; color:#166534;">
+        <i class="fas fa-map-location-dot" aria-hidden="true"></i> Destinations
+      </a>
+      <a href="/workspaces/tour-series/map.html" class="nav-btn map-btn"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Map</a>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">KA</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Loading...</div>
+          <div class="user-role">Tour Agent</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="errorBanner" class="error-banner" role="alert">
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <span id="errorBannerText">Something went wrong loading data.</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-compass" aria-hidden="true"></i> Yangu Adventures Dashboard <span class="last-updated" id="lastUpdated"><i class="fas fa-circle" aria-hidden="true"></i> Live</span></h1>
+        <p>Manage tour packages, bookings, inquiries, departures, accommodations, and transport</p>
+      </div>
+    </div>
+
+    <!-- STATS SKELETON -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="skeleton-stat-card"><div><div class="skeleton skeleton-text" style="width:70px;"></div><div class="skeleton skeleton-number"></div></div><div class="skeleton skeleton-icon"></div></div>
+      <div class="skeleton-stat-card"><div><div class="skeleton skeleton-text" style="width:70px;"></div><div class="skeleton skeleton-number"></div></div><div class="skeleton skeleton-icon"></div></div>
+      <div class="skeleton-stat-card"><div><div class="skeleton skeleton-text" style="width:70px;"></div><div class="skeleton skeleton-number"></div></div><div class="skeleton skeleton-icon"></div></div>
+      <div class="skeleton-stat-card"><div><div class="skeleton skeleton-text" style="width:70px;"></div><div class="skeleton skeleton-number"></div></div><div class="skeleton skeleton-icon"></div></div>
+    </div>
+
+    <!-- ACTION CARDS SKELETON — 12 cards -->
+    <div class="action-grid" id="actionGrid">
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
+    </div>
+
+    <!-- QUICK LINKS SKELETON -->
+    <div class="quick-section" id="quickSection">
+      <div class="quick-header"><i class="fas fa-bolt" aria-hidden="true"></i> Quick Actions</div>
+      <div class="quick-links" id="quickLinks">
+        <div class="skeleton skeleton-text" style="width:90px; height:32px; border-radius:30px;"></div>
+        <div class="skeleton skeleton-text" style="width:100px; height:32px; border-radius:30px;"></div>
+        <div class="skeleton skeleton-text" style="width:80px; height:32px; border-radius:30px;"></div>
+        <div class="skeleton skeleton-text" style="width:110px; height:32px; border-radius:30px;"></div>
+        <div class="skeleton skeleton-text" style="width:90px; height:32px; border-radius:30px;"></div>
+        <div class="skeleton skeleton-text" style="width:100px; height:32px; border-radius:30px;"></div>
+        <div class="skeleton skeleton-text" style="width:80px; height:32px; border-radius:30px;"></div>
+        <div class="skeleton skeleton-text" style="width:110px; height:32px; border-radius:30px;"></div>
+      </div>
+    </div>
+
+    <!-- RECENT LISTS: 2-column responsive grid -->
+    <div class="recent-grid">
+      <div class="recent-section">
+        <div class="recent-header"><h3><i class="fas fa-calendar-check" aria-hidden="true"></i> Recent Bookings</h3><a href="/workspaces/tour-series/bookings.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
+        <div class="recent-list" id="recentBookings">
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <div class="recent-header"><h3><i class="fas fa-headset" aria-hidden="true"></i> Pending Inquiries</h3><a href="/workspaces/tour-series/inquiries.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
+        <div class="recent-list" id="recentInquiries">
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <div class="recent-header"><h3><i class="fas fa-plane-departure" aria-hidden="true"></i> Upcoming Departures</h3><a href="/workspaces/tour-series/departures.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
+        <div class="recent-list" id="recentDepartures">
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <div class="recent-header"><h3><i class="fas fa-hotel" aria-hidden="true"></i> Accommodations</h3><a href="/workspaces/tour-series/accommodations.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
+        <div class="recent-list" id="recentAccommodations">
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <div class="recent-header"><h3><i class="fas fa-bus" aria-hidden="true"></i> Transport</h3><a href="/workspaces/tour-series/transport.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
+        <div class="recent-list" id="recentTransport">
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <div class="recent-header"><h3><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> Recent Packages</h3><a href="/workspaces/tour-series/packages.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
+        <div class="recent-list" id="recentPackages">
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <i class="far fa-copyright" aria-hidden="true"></i> 2026 KazInni Tour Series · <span id="footerStats">Loading...</span>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged } from "firebase/auth";
+    import { getDatabase, ref, get, onValue } from "firebase/database";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+      authDomain: "mugera-e51cc.firebaseapp.com",
+      databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mugera-e51cc",
+      storageBucket: "mugera-e51cc.firebasestorage.app",
+      messagingSenderId: "1024868637509",
+      appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+    };
+
+    const LOGIN_URL = 'https://kazinni-staff.vercel.app';
+    const AUTH_TIMEOUT_MS = 6000;
+    const DATA_TIMEOUT_MS = 8000;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let allPackages = {};
+    let allBookings = {};
+    let allInquiries = {};
+    let allDepartures = {};
+    let allAccommodations = {};
+    let allTransport = {};
+
+    const activeUnsubscribers = [];
+    let listenersAttached = false;
+    let rendered = false;
+    let authResolved = false;
+    let dataTimeoutHandle = null;
+    let authTimeoutHandle = null;
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      const text = document.getElementById('errorBannerText');
+      if (banner && text) {
+        text.textContent = msg;
+        banner.classList.add('show');
+      }
+      console.error('[Yangu Adventures Dashboard]', msg);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'KA';
+      const cleaned = String(name).trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'KA';
+      const parts = cleaned.split(' ').filter(Boolean);
+      const initials = parts.map(n => n[0]).join('').toUpperCase().substring(0, 2);
+      return initials || 'KA';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        if (m === "'") return '&#39;';
+        return m;
+      });
+    }
+
+    function getStatusClass(status) {
+      const map = {
+        active: 'status-active',
+        pending: 'status-pending',
+        planning: 'status-planning',
+        'in-progress': 'status-in-progress',
+        confirmed: 'status-confirmed',
+        cancelled: 'status-cancelled',
+        available: 'status-available',
+        booked: 'status-booked'
+      };
+      return map[status] || 'status-pending';
+    }
+
+    function renderDashboard() {
+      const packages = Object.values(allPackages).filter(p => p && (p.name || p.packageName));
+      const bookings = Object.values(allBookings).filter(b => b);
+      const inquiries = Object.values(allInquiries).filter(i => i);
+      const departures = Object.values(allDepartures).filter(d => d);
+      const accommodations = Object.values(allAccommodations).filter(a => a);
+      const transport = Object.values(allTransport).filter(t => t);
+
+      const today = new Date().toISOString().split('T')[0];
+
+      const totalPackages = packages.length;
+      const activeBookings = bookings.filter(b => b.status === 'confirmed' || b.status === 'in-progress').length;
+      const pendingInquiries = inquiries.filter(i => i.status === 'pending').length;
+      const upcomingDepartures = departures.filter(d => d.date && d.date >= today).length;
+      const totalAccommodations = accommodations.length;
+      const totalTransport = transport.length;
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-left"><h4>Total Packages</h4><div class="stat-number">${totalPackages}</div><div class="stat-trend"><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> Available tours</div></div><div class="stat-icon"><i class="fas fa-suitcase-rolling" aria-hidden="true"></i></div></div>
+        <div class="stat-card"><div class="stat-left"><h4>Active Bookings</h4><div class="stat-number">${activeBookings}</div><div class="stat-trend"><i class="fas fa-calendar-check" aria-hidden="true"></i> Confirmed</div></div><div class="stat-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></div></div>
+        <div class="stat-card"><div class="stat-left"><h4>Pending Inquiries</h4><div class="stat-number">${pendingInquiries}</div><div class="stat-trend"><i class="fas fa-headset" aria-hidden="true"></i> Need attention</div></div><div class="stat-icon"><i class="fas fa-headset" aria-hidden="true"></i></div></div>
+        <div class="stat-card"><div class="stat-left"><h4>Upcoming Departures</h4><div class="stat-number">${upcomingDepartures}</div><div class="stat-trend"><i class="fas fa-plane-departure" aria-hidden="true"></i> Scheduled</div></div><div class="stat-icon"><i class="fas fa-plane-departure" aria-hidden="true"></i></div></div>
+      `;
+
+      document.getElementById('actionGrid').innerHTML = `
+        <a href="/workspaces/tour-series/packages.html" class="action-card"><div class="action-icon"><i class="fas fa-suitcase-rolling" aria-hidden="true"></i></div><h3>Packages</h3><p>Manage tour packages</p><span class="action-link">Manage →</span></a>
+        <a href="/workspaces/tour-series/bookings.html" class="action-card booking-card"><div class="action-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></div><h3>Bookings</h3><p>Client trip bookings</p><span class="action-link">View →</span></a>
+        <a href="/workspaces/tour-series/inquiries.html" class="action-card service-card"><div class="action-icon"><i class="fas fa-headset" aria-hidden="true"></i></div><h3>Inquiries</h3><p>Traveler inquiries</p><span class="action-link">View →</span></a>
+        <a href="/workspaces/tour-series/departures.html" class="action-card project-card"><div class="action-icon"><i class="fas fa-plane-departure" aria-hidden="true"></i></div><h3>Departures</h3><p>Scheduled trips</p><span class="action-link">Manage →</span></a>
+        <a href="/workspaces/tour-series/itineraries.html" class="action-card"><div class="action-icon"><i class="fas fa-route" aria-hidden="true"></i></div><h3>Itineraries</h3><p>Day-by-day plans</p><span class="action-link">Create →</span></a>
+        <a href="/workspaces/tour-series/destinations.html" class="action-card"><div class="action-icon"><i class="fas fa-map-location-dot" aria-hidden="true"></i></div><h3>Destinations</h3><p>Places catalog</p><span class="action-link">Manage →</span></a>
+        <a href="/workspaces/tour-series/accommodations.html" class="action-card accommodation-card"><div class="action-icon"><i class="fas fa-hotel" aria-hidden="true"></i></div><h3>Accommodations</h3><p>Hotels & lodges</p><span class="action-link">Manage →</span></a>
+        <a href="/workspaces/tour-series/transport.html" class="action-card transport-card"><div class="action-icon"><i class="fas fa-bus" aria-hidden="true"></i></div><h3>Transport</h3><p>Vehicles & transfers</p><span class="action-link">Manage →</span></a>
+        <a href="/workspaces/tour-series/payments.html" class="action-card subscription-card"><div class="action-icon"><i class="fas fa-credit-card" aria-hidden="true"></i></div><h3>Payments</h3><p>Trip payments</p><span class="action-link">View →</span></a>
+        <a href="/workspaces/tour-series/guides.html" class="action-card"><div class="action-icon"><i class="fas fa-user-tie" aria-hidden="true"></i></div><h3>Guides</h3><p>Tour guides</p><span class="action-link">Manage →</span></a>
+        <a href="/workspaces/tour-series/map.html" class="action-card map-card"><div class="action-icon"><i class="fas fa-map-location-dot" aria-hidden="true"></i></div><h3>Travel Map</h3><p>Destinations map</p><span class="action-link">Open →</span></a>
+        <a href="/workspaces/tour-series/asset-handover.html" class="action-card asset-card"><div class="action-icon"><i class="fas fa-envelope-open-text" aria-hidden="true"></i></div><h3>Asset Handover</h3><p>Client credentials</p><span class="action-link">Generate →</span></a>
+      `;
+
+      document.getElementById('quickLinks').innerHTML = `
+        <a href="/workspaces/tour-series/packages.html" class="quick-btn"><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> Packages (${totalPackages})</a>
+        <a href="/workspaces/tour-series/bookings.html" class="quick-btn"><i class="fas fa-calendar-check" aria-hidden="true"></i> Bookings (${activeBookings})</a>
+        <a href="/workspaces/tour-series/inquiries.html" class="quick-btn"><i class="fas fa-headset" aria-hidden="true"></i> Inquiries (${pendingInquiries})</a>
+        <a href="/workspaces/tour-series/departures.html" class="quick-btn"><i class="fas fa-plane-departure" aria-hidden="true"></i> Departures</a>
+        <a href="/workspaces/tour-series/itineraries.html" class="quick-btn"><i class="fas fa-route" aria-hidden="true"></i> Itineraries</a>
+        <a href="/workspaces/tour-series/accommodations.html" class="quick-btn"><i class="fas fa-hotel" aria-hidden="true"></i> Accommodations (${totalAccommodations})</a>
+        <a href="/workspaces/tour-series/transport.html" class="quick-btn"><i class="fas fa-bus" aria-hidden="true"></i> Transport (${totalTransport})</a>
+        <a href="/workspaces/tour-series/map.html" class="quick-btn"><i class="fas fa-map-location-dot" aria-hidden="true"></i> Map</a>
+      `;
+
+      const recentBookings = Object.entries(allBookings).map(([id, b]) => ({ id, ...b }))
+        .filter(b => b.clientName || b.customerName)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+      document.getElementById('recentBookings').innerHTML = recentBookings.length ? recentBookings.map(b => `
+        <div class="recent-item" onclick="window.location.href='/workspaces/tour-series/bookings.html'">
+          <div><strong>${escapeHtml(b.clientName || b.customerName)}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${escapeHtml(b.packageName || b.packageId || 'Trip')} · ${b.pax || 1} pax</span></div>
+          <span class="status-tag ${getStatusClass(b.status)}">${b.status || 'pending'}</span>
+        </div>
+      `).join('') : '<div class="empty-state">No bookings yet</div>';
+
+      const recentInquiries = Object.entries(allInquiries).map(([id, i]) => ({ id, ...i }))
+        .filter(i => i.clientName || i.name)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+      document.getElementById('recentInquiries').innerHTML = recentInquiries.length ? recentInquiries.map(i => `
+        <div class="recent-item" onclick="window.location.href='/workspaces/tour-series/inquiries.html'">
+          <div><strong>${escapeHtml(i.clientName || i.name)}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${escapeHtml(i.destination || 'General')} · ${escapeHtml(i.email || i.phone || 'No contact')}</span></div>
+          <span class="status-tag ${getStatusClass(i.status)}">${i.status || 'pending'}</span>
+        </div>
+      `).join('') : '<div class="empty-state">No inquiries</div>';
+
+      const recentDepartures = Object.entries(allDepartures).map(([id, d]) => ({ id, ...d }))
+        .filter(d => d.date >= today)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(0, 4);
+      document.getElementById('recentDepartures').innerHTML = recentDepartures.length ? recentDepartures.map(d => `
+        <div class="recent-item" onclick="window.location.href='/workspaces/tour-series/departures.html'">
+          <div><strong>${escapeHtml(d.packageName || d.name || 'Departure')}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${escapeHtml(d.date || 'TBD')} · ${d.seats || 0} seats</span></div>
+          <span class="status-tag ${getStatusClass(d.status)}">${d.status || 'planning'}</span>
+        </div>
+      `).join('') : '<div class="empty-state">No upcoming departures</div>';
+
+      const recentAccommodations = Object.entries(allAccommodations).map(([id, a]) => ({ id, ...a }))
+        .filter(a => a.name)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+      document.getElementById('recentAccommodations').innerHTML = recentAccommodations.length ? recentAccommodations.map(a => `
+        <div class="recent-item" onclick="window.location.href='/workspaces/tour-series/accommodations.html'">
+          <div><strong>${escapeHtml(a.name)}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${escapeHtml(a.type || 'Lodge')} · ${escapeHtml(a.location || 'Unknown')}</span></div>
+          <span class="status-tag ${getStatusClass(a.status)}">${a.status || 'available'}</span>
+        </div>
+      `).join('') : '<div class="empty-state">No accommodations</div>';
+
+      const recentTransport = Object.entries(allTransport).map(([id, t]) => ({ id, ...t }))
+        .filter(t => t.name || t.vehicle)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+      document.getElementById('recentTransport').innerHTML = recentTransport.length ? recentTransport.map(t => `
+        <div class="recent-item" onclick="window.location.href='/workspaces/tour-series/transport.html'">
+          <div><strong>${escapeHtml(t.name || t.vehicle)}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${escapeHtml(t.mode || 'Vehicle')} · ${t.capacity || 0} seats</span></div>
+          <span class="status-tag ${getStatusClass(t.status)}">${t.status || 'available'}</span>
+        </div>
+      `).join('') : '<div class="empty-state">No transport</div>';
+
+      const recentPackages = Object.entries(allPackages).map(([id, p]) => ({ id, ...p }))
+        .filter(p => p.name || p.packageName)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+      document.getElementById('recentPackages').innerHTML = recentPackages.length ? recentPackages.map(p => `
+        <div class="recent-item" onclick="window.location.href='/workspaces/tour-series/packages.html'">
+          <div><strong>${escapeHtml(p.name || p.packageName)}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${escapeHtml(p.destination || 'Various')} · ${p.duration || 0} days</span></div>
+          <span class="status-tag ${getStatusClass(p.status)}">${p.status || 'active'}</span>
+        </div>
+      `).join('') : '<div class="empty-state">No packages yet</div>';
+
+      document.getElementById('footerStats').textContent = `${totalPackages} packages · ${activeBookings} active bookings · ${pendingInquiries} pending · ${upcomingDepartures} departures · ${totalAccommodations} accommodations · ${totalTransport} transport`;
+      document.getElementById('lastUpdated').innerHTML = `<i class="fas fa-circle" aria-hidden="true" style="color:#10b981;"></i> Live · ${new Date().toLocaleTimeString()}`;
+
+      rendered = true;
+      if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
+    }
+
+    let renderQueued = false;
+    function scheduleRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(() => {
+        renderQueued = false;
+        try {
+          renderDashboard();
+        } catch (err) {
+          showError('Render failed: ' + (err?.message || err));
+        }
+      });
+    }
+
+    function armDataTimeout() {
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      dataTimeoutHandle = setTimeout(() => {
+        if (!rendered) {
+          showError('Data is taking longer than expected. Showing what we have.');
+          scheduleRender();
+        }
+      }, DATA_TIMEOUT_MS);
+    }
+
+    function setupListeners() {
+      if (listenersAttached) return;
+      listenersAttached = true;
+      armDataTimeout();
+
+      const safeOnValue = (path, onData) => {
+        try {
+          const unsub = onValue(
+            ref(db, path),
+            (snap) => onData(snap),
+            (err) => {
+              showError(`Could not load "${path}": ${err?.message || err}`);
+              onData({ val: () => null });
+            }
+          );
+          activeUnsubscribers.push(unsub);
+        } catch (err) {
+          showError(`Listener error for "${path}": ${err?.message || err}`);
+          onData({ val: () => null });
+        }
+      };
+
+      safeOnValue('yangu_adventures_packages', (snap) => {
+        allPackages = snap.val() || {};
+        scheduleRender();
+      });
+      safeOnValue('yangu_adventures_bookings', (snap) => {
+        allBookings = snap.val() || {};
+        scheduleRender();
+      });
+      safeOnValue('yangu_adventures_inquiries', (snap) => {
+        allInquiries = snap.val() || {};
+        scheduleRender();
+      });
+      safeOnValue('yangu_adventures_departures', (snap) => {
+        allDepartures = snap.val() || {};
+        scheduleRender();
+      });
+      safeOnValue('yangu_adventures_accommodations', (snap) => {
+        allAccommodations = snap.val() || {};
+        scheduleRender();
+      });
+      safeOnValue('yangu_adventures_transport', (snap) => {
+        allTransport = snap.val() || {};
+        scheduleRender();
+      });
+    }
+
+    window.addEventListener('beforeunload', () => {
+      activeUnsubscribers.forEach((unsub) => {
+        try { unsub(); } catch (_) { /* noop */ }
+      });
+      activeUnsubscribers.length = 0;
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+    });
+
+    authTimeoutHandle = setTimeout(() => {
+      if (!authResolved && !rendered) {
+        showError('Authentication is taking too long. Rendering dashboard with available data.');
+        setupListeners();
+      }
+    }, AUTH_TIMEOUT_MS);
+
+    onAuthStateChanged(auth, async (user) => {
+      authResolved = true;
+      if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
+
+      if (user) {
+        let userName = user.email?.split('@')[0] || 'Agent';
+        try {
+          const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('profile timeout')), 3000)
+          );
+          const userSnap = await Promise.race([profilePromise, timeoutPromise]);
+          if (userSnap && userSnap.exists && userSnap.exists()) {
+            userName = userSnap.val().name || userName;
+          }
+        } catch (err) {
+          console.warn('[Yangu Adventures Dashboard] User profile fetch issue:', err?.message || err);
+        }
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userAvatar').textContent = getInitials(userName);
+        setupListeners();
+      } else {
+        window.location.href = LOGIN_URL;
+      }
+    });
+  </script>
+</body>
+</html>
