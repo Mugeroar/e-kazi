@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KazInni Workspaces | Accommodations</title>
+
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png">
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #a78bfa;
+      --primary-bg: #f5f0ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e9d5ff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+    }
+
+    html, body { width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 12px;
+    }
+    .skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
+    .skeleton-acc-card {
+      background: white; border-radius: 16px; padding: 1.2rem;
+      border: 1px solid var(--gray-200);
+    }
+    .skeleton-acc-img { height: 130px; border-radius: 12px; margin-bottom: 0.8rem; }
+
+    /* Navbar */
+    .navbar {
+      background: white;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-img { height: 38px; width: 38px; border-radius: 12px; object-fit: contain; }
+    .logo-text { font-weight: 800; font-size: 1.2rem; color: var(--gray-800); }
+    .logo-text span { font-weight: 600; font-size: 0.75rem; color: var(--primary); margin-left: 5px; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none;
+      padding: 0.45rem 1rem; border-radius: 30px; color: var(--gray-600);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--gray-100); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: white; }
+    .nav-btn.back-btn { background: var(--gray-100); color: var(--gray-700); }
+    .nav-btn.back-btn:hover { background: var(--primary); color: white; }
+
+    .user-badge {
+      display: flex; align-items: center; gap: 10px; background: var(--primary-bg);
+      padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 40px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; background: var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 0.85rem;
+    }
+    .user-info .user-name { font-weight: 700; font-size: 0.85rem; }
+    .user-info .user-role { font-size: 0.65rem; color: var(--gray-500); }
+
+    .container {
+      width: 100%; max-width: 100%; margin: 0;
+      padding: 1.5rem 2rem 2rem 2rem; flex: 1;
+    }
+
+    .page-header {
+      margin-bottom: 1.5rem; display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
+    .page-header h1 i { color: var(--primary); font-size: 1.3rem; }
+    .page-header p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    .btn-primary {
+      background: var(--primary); color: white; border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 8px; transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* Mini stats */
+    .mini-stats {
+      display: grid; gap: 1rem; margin-bottom: 1.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 768px) { .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mini-stat {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between;
+    }
+    .mini-stat-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); }
+    .mini-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); }
+    .mini-stat i { font-size: 1.3rem; color: var(--primary); opacity: 0.7; }
+
+    /* Toolbar */
+    .toolbar {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .search-box { flex: 1; min-width: 220px; position: relative; }
+    .search-box i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--gray-400); font-size: 0.85rem;
+    }
+    .search-box input {
+      width: 100%; padding: 0.6rem 1rem 0.6rem 2.4rem;
+      border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .filter-select {
+      padding: 0.6rem 2rem 0.6rem 1rem; border: 1px solid var(--gray-200);
+      border-radius: 10px; font-size: 0.8rem; font-family: inherit;
+      background: var(--gray-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L2 4h8z'/%3E%3C/svg%3E") no-repeat right 0.8rem center;
+      appearance: none; cursor: pointer; color: var(--gray-600);
+    }
+    .filter-select:focus { outline: none; border-color: var(--primary); background-color: white; }
+
+    /* Accommodations grid */
+    .accommodations-grid {
+      display: grid; gap: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+
+    .acc-card {
+      background: white; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--gray-200); transition: all 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .acc-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-color: var(--primary-light); }
+
+    .acc-img {
+      height: 130px; background: linear-gradient(135deg, #0284c7, #7c3aed);
+      position: relative; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 2.4rem; overflow: hidden;
+    }
+    .acc-img img { width: 100%; height: 100%; object-fit: cover; }
+    .acc-img .fallback-icon { opacity: 0.85; }
+
+    .acc-type-badge {
+      position: absolute; top: 10px; left: 10px;
+      padding: 0.25rem 0.65rem; border-radius: 20px;
+      font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+      background: rgba(255,255,255,0.95); color: var(--gray-700);
+    }
+
+    .acc-status-badge {
+      position: absolute; top: 10px; right: 10px;
+      padding: 0.25rem 0.65rem; border-radius: 20px;
+      font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+    }
+    .status-available { background: #d1fae5 !important; color: #065f46 !important; }
+    .status-booked { background: #fef3c7 !important; color: #92400e !important; }
+    .status-full { background: #fee2e2 !important; color: #991b1b !important; }
+    .status-maintenance { background: #e2e8f0 !important; color: #475569 !important; }
+    .status-inactive { background: #f1f5f9 !important; color: #64748b !important; }
+
+    .acc-body { padding: 1rem 1.1rem 1.1rem; flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+    .acc-body h3 { font-size: 0.95rem; font-weight: 700; color: var(--gray-800); }
+    .acc-location { font-size: 0.7rem; color: var(--gray-500); display: flex; align-items: center; gap: 4px; }
+    .acc-location i { color: var(--primary); font-size: 0.65rem; }
+
+    .acc-details {
+      display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.7rem; color: var(--gray-600);
+    }
+    .acc-details span {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--gray-50); padding: 0.25rem 0.6rem; border-radius: 8px;
+    }
+    .acc-details i { color: var(--primary); font-size: 0.65rem; }
+
+    .acc-price-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 0.5rem; margin-top: auto;
+      border-top: 1px solid var(--gray-100);
+    }
+    .acc-price { font-size: 1rem; font-weight: 800; color: var(--primary); }
+    .acc-price small { font-size: 0.6rem; font-weight: 500; color: var(--gray-500); margin-left: 3px; }
+    .acc-rating { font-size: 0.7rem; color: var(--gray-600); display: inline-flex; align-items: center; gap: 3px; }
+    .acc-rating i { color: #f59e0b; }
+
+    .acc-actions {
+      display: flex; gap: 6px; padding-top: 0.6rem; border-top: 1px solid var(--gray-100);
+    }
+    .action-btn {
+      flex: 1; padding: 0.45rem; border-radius: 8px; border: 1px solid var(--gray-200);
+      background: white; color: var(--gray-600); font-size: 0.7rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .action-btn:hover { background: var(--gray-50); }
+    .action-btn.primary { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-light); }
+    .action-btn.primary:hover { background: var(--primary); color: white; }
+    .action-btn.danger:hover { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+
+    .empty-state {
+      text-align: center; padding: 3rem 1rem; color: var(--gray-400);
+      background: white; border-radius: 20px; border: 1px dashed var(--gray-300);
+      grid-column: 1 / -1;
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 1rem; color: var(--gray-300); display: block; }
+    .empty-state h3 { font-size: 1rem; font-weight: 700; color: var(--gray-600); margin-bottom: 0.3rem; }
+    .empty-state p { font-size: 0.8rem; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      z-index: 200; align-items: center; justify-content: center; padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white; border-radius: 20px; width: 100%; max-width: 620px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: white; z-index: 1;
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .modal-header h2 i { color: var(--primary); }
+    .modal-close {
+      background: none; border: none; font-size: 1.2rem; color: var(--gray-400);
+      cursor: pointer; width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .modal-body { padding: 1.2rem 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 560px) { .form-row, .form-row.three { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.6rem 0.8rem; border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--primary); background: white;
+    }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+
+    .modal-footer {
+      padding: 1rem 1.5rem; border-top: 1px solid var(--gray-200);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: white;
+    }
+    .btn-secondary {
+      background: var(--gray-100); color: var(--gray-700); border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--gray-200); }
+
+    .footer { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 0.7rem; border-top: 1px solid var(--gray-200); margin-top: 1.5rem; width: 100%; }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0.8rem 1rem; }
+      .container { padding: 1rem; }
+      .page-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="KazInni" class="logo-img">
+      <span class="logo-text">KazInni <span>Tour Series</span></span>
+    </a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-btn back-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+      <a href="departures.html" class="nav-btn"><i class="fas fa-plane-departure" aria-hidden="true"></i> Departures</a>
+      <a href="transport.html" class="nav-btn"><i class="fas fa-bus" aria-hidden="true"></i> Transport</a>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">KA</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Loading...</div>
+          <div class="user-role">Tour Agent</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="errorBanner" class="error-banner" role="alert">
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <span id="errorBannerText">Something went wrong loading data.</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-hotel" aria-hidden="true"></i> Accommodations</h1>
+        <p>Hotels, lodges, camps, and guesthouses for Yangu Adventures</p>
+      </div>
+      <button class="btn-primary" id="addAccBtn">
+        <i class="fas fa-plus" aria-hidden="true"></i> New Accommodation
+      </button>
+    </div>
+
+    <div class="mini-stats" id="miniStats">
+      <div class="mini-stat"><div><div class="mini-stat-label">Total</div><div class="mini-stat-value" id="statTotal">—</div></div><i class="fas fa-hotel" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Available</div><div class="mini-stat-value" id="statAvailable">—</div></div><i class="fas fa-circle-check" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Total Rooms</div><div class="mini-stat-value" id="statRooms">—</div></div><i class="fas fa-bed" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Avg. Price</div><div class="mini-stat-value" id="statAvgPrice" style="font-size:1.1rem;">—</div></div><i class="fas fa-coins" aria-hidden="true"></i></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Search by name or location..." aria-label="Search accommodations">
+      </div>
+      <select class="filter-select" id="typeFilter" aria-label="Filter by type">
+        <option value="">All Types</option>
+        <option value="hotel">Hotel</option>
+        <option value="lodge">Lodge</option>
+        <option value="camp">Camp</option>
+        <option value="guesthouse">Guesthouse</option>
+        <option value="resort">Resort</option>
+        <option value="villa">Villa</option>
+        <option value="hostel">Hostel</option>
+      </select>
+      <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="available">Available</option>
+        <option value="booked">Booked</option>
+        <option value="full">Full</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      <select class="filter-select" id="sortFilter" aria-label="Sort accommodations">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="name">Name A-Z</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+        <option value="rating">Highest Rated</option>
+      </select>
+    </div>
+
+    <div class="accommodations-grid" id="accommodationsGrid">
+      <div class="skeleton-acc-card"><div class="skeleton skeleton-acc-img"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+      <div class="skeleton-acc-card"><div class="skeleton skeleton-acc-img"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+      <div class="skeleton-acc-card"><div class="skeleton skeleton-acc-img"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <i class="far fa-copyright" aria-hidden="true"></i> 2026 KazInni Tour Series · <span id="footerStats">Loading...</span>
+  </div>
+
+  <!-- Accommodation Modal -->
+  <div class="modal-overlay" id="accModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-hotel" aria-hidden="true"></i> <span id="modalTitle">New Accommodation</span></h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="accForm">
+        <div class="modal-body">
+          <input type="hidden" id="accId" value="">
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="accName">Accommodation Name *</label>
+              <input type="text" id="accName" required maxlength="200" placeholder="e.g. Mara Sopa Lodge">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="accType">Type *</label>
+              <select id="accType" required>
+                <option value="hotel">Hotel</option>
+                <option value="lodge">Lodge</option>
+                <option value="camp">Camp</option>
+                <option value="guesthouse">Guesthouse</option>
+                <option value="resort">Resort</option>
+                <option value="villa">Villa</option>
+                <option value="hostel">Hostel</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="accStatus">Status</label>
+              <select id="accStatus">
+                <option value="available">Available</option>
+                <option value="booked">Booked</option>
+                <option value="full">Full</option>
+                <option value="maintenance">Maintenance</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="accLocation">Location *</label>
+              <input type="text" id="accLocation" required maxlength="200" placeholder="e.g. Maasai Mara, Narok">
+            </div>
+          </div>
+          <div class="form-row three">
+            <div class="form-group">
+              <label for="accRooms">Total Rooms *</label>
+              <input type="number" id="accRooms" required min="1" max="1000" value="10">
+            </div>
+            <div class="form-group">
+              <label for="accAvailableRooms">Available Rooms</label>
+              <input type="number" id="accAvailableRooms" min="0" max="1000" value="10">
+            </div>
+            <div class="form-group">
+              <label for="accRating">Rating (1-5)</label>
+              <input type="number" id="accRating" min="0" max="5" step="0.1" value="4">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="accPrice">Price per Night (KSh) *</label>
+              <input type="number" id="accPrice" required min="0" step="100" placeholder="e.g. 8500">
+            </div>
+            <div class="form-group">
+              <label for="accContact">Contact Phone</label>
+              <input type="tel" id="accContact" maxlength="30" placeholder="+254...">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="accImageUrl">Image URL (optional)</label>
+              <input type="url" id="accImageUrl" maxlength="500" placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="accAmenities">Amenities (comma-separated)</label>
+              <input type="text" id="accAmenities" maxlength="500" placeholder="WiFi, Pool, Breakfast, Parking">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="accNotes">Notes</label>
+              <textarea id="accNotes" maxlength="1000" placeholder="Special arrangements, policies..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveBtn">
+            <i class="fas fa-save" aria-hidden="true"></i> Save Accommodation
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged } from "firebase/auth";
+    import { getDatabase, ref, get, onValue, push, set, update, remove } from "firebase/database";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+      authDomain: "mugera-e51cc.firebaseapp.com",
+      databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mugera-e51cc",
+      storageBucket: "mugera-e51cc.firebasestorage.app",
+      messagingSenderId: "1024868637509",
+      appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+    };
+
+    const LOGIN_URL = 'https://kazinni-staff.vercel.app';
+    const AUTH_TIMEOUT_MS = 6000;
+    const DATA_TIMEOUT_MS = 8000;
+    const NODE = 'yangu_adventures_accommodations';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let allAccommodations = {};
+    let rendered = false;
+    let authResolved = false;
+    let dataTimeoutHandle = null;
+    let authTimeoutHandle = null;
+    let unsubscribeAcc = null;
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      const text = document.getElementById('errorBannerText');
+      if (banner && text) { text.textContent = msg; banner.classList.add('show'); }
+      console.error('[Accommodations]', msg);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'KA';
+      const cleaned = String(name).trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'KA';
+      return cleaned.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'KA';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => {
+        if (m === '&
