@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KazInni Workspaces | Tour Bookings</title>
+
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png">
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #a78bfa;
+      --primary-bg: #f5f0ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e9d5ff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+    }
+
+    html, body { width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 12px;
+    }
+    .skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
+    .skeleton-row {
+      background: white; border-radius: 12px; padding: 1rem;
+      border: 1px solid var(--gray-200); margin-bottom: 0.6rem;
+      display: flex; gap: 1rem; align-items: center;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: white;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-img { height: 38px; width: 38px; border-radius: 12px; object-fit: contain; }
+    .logo-text { font-weight: 800; font-size: 1.2rem; color: var(--gray-800); }
+    .logo-text span { font-weight: 600; font-size: 0.75rem; color: var(--primary); margin-left: 5px; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none;
+      padding: 0.45rem 1rem; border-radius: 30px; color: var(--gray-600);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--gray-100); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: white; }
+    .nav-btn.back-btn { background: var(--gray-100); color: var(--gray-700); }
+    .nav-btn.back-btn:hover { background: var(--primary); color: white; }
+
+    .user-badge {
+      display: flex; align-items: center; gap: 10px; background: var(--primary-bg);
+      padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 40px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; background: var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 0.85rem;
+    }
+    .user-info .user-name { font-weight: 700; font-size: 0.85rem; }
+    .user-info .user-role { font-size: 0.65rem; color: var(--gray-500); }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 1.5rem 2rem 2rem 2rem;
+      flex: 1;
+    }
+
+    .page-header {
+      margin-bottom: 1.5rem; display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
+    .page-header h1 i { color: var(--primary); font-size: 1.3rem; }
+    .page-header p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    .btn-primary {
+      background: var(--primary); color: white; border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 8px; transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* Mini stats */
+    .mini-stats {
+      display: grid; gap: 1rem; margin-bottom: 1.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    @media (max-width: 768px) { .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mini-stat {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between;
+    }
+    .mini-stat-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); }
+    .mini-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); }
+    .mini-stat i { font-size: 1.3rem; color: var(--primary); opacity: 0.7; }
+
+    /* Toolbar */
+    .toolbar {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .search-box { flex: 1; min-width: 220px; position: relative; }
+    .search-box i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--gray-400); font-size: 0.85rem;
+    }
+    .search-box input {
+      width: 100%; padding: 0.6rem 1rem 0.6rem 2.4rem;
+      border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .filter-select {
+      padding: 0.6rem 2rem 0.6rem 1rem; border: 1px solid var(--gray-200);
+      border-radius: 10px; font-size: 0.8rem; font-family: inherit;
+      background: var(--gray-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L2 4h8z'/%3E%3C/svg%3E") no-repeat right 0.8rem center;
+      appearance: none; cursor: pointer; color: var(--gray-600);
+    }
+    .filter-select:focus { outline: none; border-color: var(--primary); background-color: white; }
+
+    /* Bookings table */
+    .table-wrap {
+      background: white; border-radius: 20px; border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 900px; }
+    thead { background: var(--gray-50); }
+    th {
+      text-align: left; padding: 0.8rem 1rem; font-weight: 700;
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--gray-500); border-bottom: 1px solid var(--gray-200);
+      white-space: nowrap;
+    }
+    td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--gray-50); }
+
+    .client-name { font-weight: 700; color: var(--gray-800); }
+    .client-sub { font-size: 0.7rem; color: var(--gray-500); margin-top: 2px; }
+
+    .status-tag {
+      padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.65rem; font-weight: 700;
+      white-space: nowrap; display: inline-block;
+    }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-confirmed { background: #d1fae5; color: #065f46; }
+    .status-in-progress { background: #dbeafe; color: #1e40af; }
+    .status-completed { background: #d1fae5; color: #065f46; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .status-paid { background: #d1fae5; color: #065f46; }
+    .status-unpaid { background: #fee2e2; color: #991b1b; }
+    .status-partial { background: #fef3c7; color: #92400e; }
+
+    .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--gray-200);
+      background: white; color: var(--gray-500); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; transition: all 0.2s;
+    }
+    .icon-btn:hover { background: var(--gray-50); color: var(--gray-700); }
+    .icon-btn.edit-btn:hover { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-light); }
+    .icon-btn.delete-btn:hover { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+
+    .empty-state {
+      text-align: center; padding: 3rem 1rem; color: var(--gray-400);
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 1rem; color: var(--gray-300); display: block; }
+    .empty-state h3 { font-size: 1rem; font-weight: 700; color: var(--gray-600); margin-bottom: 0.3rem; }
+    .empty-state p { font-size: 0.8rem; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      z-index: 200; align-items: center; justify-content: center; padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white; border-radius: 20px; width: 100%; max-width: 620px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: white; z-index: 1;
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .modal-header h2 i { color: var(--primary); }
+    .modal-close {
+      background: none; border: none; font-size: 1.2rem; color: var(--gray-400);
+      cursor: pointer; width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .modal-body { padding: 1.2rem 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 560px) { .form-row, .form-row.three { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.6rem 0.8rem; border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--primary); background: white;
+    }
+    .form-group textarea { resize: vertical; min-height: 60px; }
+
+    .modal-footer {
+      padding: 1rem 1.5rem; border-top: 1px solid var(--gray-200);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: white;
+    }
+    .btn-secondary {
+      background: var(--gray-100); color: var(--gray-700); border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--gray-200); }
+
+    .footer { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 0.7rem; border-top: 1px solid var(--gray-200); margin-top: 1.5rem; width: 100%; }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0.8rem 1rem; }
+      .container { padding: 1rem; }
+      .page-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="KazInni" class="logo-img">
+      <span class="logo-text">KazInni <span>Tour Series</span></span>
+    </a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-btn back-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+      <a href="packages.html" class="nav-btn"><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> Packages</a>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">KA</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Loading...</div>
+          <div class="user-role">Tour Agent</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="errorBanner" class="error-banner" role="alert">
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <span id="errorBannerText">Something went wrong loading data.</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-calendar-check" aria-hidden="true"></i> Tour Bookings</h1>
+        <p>Manage client trip bookings for Yangu Adventures</p>
+      </div>
+      <button class="btn-primary" id="addBookingBtn">
+        <i class="fas fa-plus" aria-hidden="true"></i> New Booking
+      </button>
+    </div>
+
+    <div class="mini-stats" id="miniStats">
+      <div class="mini-stat"><div><div class="mini-stat-label">Total</div><div class="mini-stat-value" id="statTotal">—</div></div><i class="fas fa-calendar-check" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Confirmed</div><div class="mini-stat-value" id="statConfirmed">—</div></div><i class="fas fa-circle-check" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Pending</div><div class="mini-stat-value" id="statPending">—</div></div><i class="fas fa-clock" aria-hidden="true"></i></div>
+      <div class="mini-stat"><div><div class="mini-stat-label">Revenue</div><div class="mini-stat-value" id="statRevenue">—</div></div><i class="fas fa-coins" aria-hidden="true"></i></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Search by client, phone, or package..." aria-label="Search bookings">
+      </div>
+      <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="in-progress">In Progress</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select class="filter-select" id="paymentFilter" aria-label="Filter by payment">
+        <option value="">All Payments</option>
+        <option value="paid">Paid</option>
+        <option value="partial">Partial</option>
+        <option value="unpaid">Unpaid</option>
+      </select>
+      <select class="filter-select" id="sortFilter" aria-label="Sort bookings">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="departure">Departure Date</option>
+        <option value="amount-high">Amount: High to Low</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Package</th>
+              <th>Departure</th>
+              <th>Pax</th>
+              <th>Amount</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsBody">
+            <tr><td colspan="8"><div class="skeleton-row"><div class="skeleton skeleton-text" style="width:120px;"></div><div class="skeleton skeleton-text" style="width:100px;"></div><div class="skeleton skeleton-text" style="width:80px;"></div></div></div></td></tr>
+            <tr><td colspan="8"><div class="skeleton-row"><div class="skeleton skeleton-text" style="width:120px;"></div><div class="skeleton skeleton-text" style="width:100px;"></div><div class="skeleton skeleton-text" style="width:80px;"></div></div></div></td></tr>
+            <tr><td colspan="8"><div class="skeleton-row"><div class="skeleton skeleton-text" style="width:120px;"></div><div class="skeleton skeleton-text" style="width:100px;"></div><div class="skeleton skeleton-text" style="width:80px;"></div></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <i class="far fa-copyright" aria-hidden="true"></i> 2026 KazInni Tour Series · <span id="footerStats">Loading...</span>
+  </div>
+
+  <!-- Booking Modal -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-calendar-check" aria-hidden="true"></i> <span id="modalTitle">New Booking</span></h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="bookingForm">
+        <div class="modal-body">
+          <input type="hidden" id="bookingId" value="">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="clientName">Client Name *</label>
+              <input type="text" id="clientName" required maxlength="200" placeholder="Full name">
+            </div>
+            <div class="form-group">
+              <label for="clientPhone">Phone *</label>
+              <input type="tel" id="clientPhone" required maxlength="30" placeholder="+254...">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="clientEmail">Email (optional)</label>
+              <input type="email" id="clientEmail" maxlength="200" placeholder="client@email.com">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="packageSelect">Package *</label>
+              <select id="packageSelect" required>
+                <option value="">— Select a package —</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row three">
+            <div class="form-group">
+              <label for="departureDate">Departure Date *</label>
+              <input type="date" id="departureDate" required>
+            </div>
+            <div class="form-group">
+              <label for="pax">Pax *</label>
+              <input type="number" id="pax" required min="1" max="500" value="1">
+            </div>
+            <div class="form-group">
+              <label for="amount">Amount (KSh) *</label>
+              <input type="number" id="amount" required min="0" step="100" placeholder="0">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="paymentStatus">Payment</label>
+              <select id="paymentStatus">
+                <option value="unpaid">Unpaid</option>
+                <option value="partial">Partial</option>
+                <option value="paid">Paid</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bookingStatus">Booking Status</label>
+              <select id="bookingStatus">
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="notes">Notes</label>
+              <textarea id="notes" maxlength="1000" placeholder="Special requests, dietary needs, etc."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveBtn">
+            <i class="fas fa-save" aria-hidden="true"></i> Save Booking
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged } from "firebase/auth";
+    import { getDatabase, ref, get, onValue, push, set, update, remove } from "firebase/database";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+      authDomain: "mugera-e51cc.firebaseapp.com",
+      databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mugera-e51cc",
+      storageBucket: "mugera-e51cc.firebasestorage.app",
+      messagingSenderId: "1024868637509",
+      appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+    };
+
+    const LOGIN_URL = 'https://kazinni-staff.vercel.app';
+    const AUTH_TIMEOUT_MS = 6000;
+    const DATA_TIMEOUT_MS = 8000;
+    const BOOKINGS_NODE = 'yangu_adventures_bookings';
+    const PACKAGES_NODE = 'yangu_adventures_packages';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let allBookings = {};
+    let allPackages = {};
+    let rendered = false;
+    let authResolved = false;
+    let dataTimeoutHandle = null;
+    let authTimeoutHandle = null;
+    const unsubscribers = [];
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      const text = document.getElementById('errorBannerText');
+      if (banner && text) { text.textContent = msg; banner.classList.add('show'); }
+      console.error('[Tour Bookings]', msg);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'KA';
+      const cleaned = String(name).trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'KA';
+      return cleaned.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'KA';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        if (m === "'") return '&#39;';
+        return m;
+      });
+    }
+
+    function getStatusClass(s) {
+      const map = {
+        pending: 'status-pending', confirmed: 'status-confirmed',
+        'in-progress': 'status-in-progress', completed: 'status-completed',
+        cancelled: 'status-cancelled', paid: 'status-paid',
+        unpaid: 'status-unpaid', partial: 'status-partial'
+      };
+      return map[s] || 'status-pending';
+    }
+
+    function formatMoney(n) {
+      return 'KSh ' + (Number(n) || 0).toLocaleString();
+    }
+
+    function formatDate(d) {
+      if (!d) return '—';
+      try {
+        const date = new Date(d + 'T00:00:00');
+        return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch { return d; }
+    }
+
+    function getPackageName(id) {
+      if (!id) return '—';
+      const p = allPackages[id];
+      return p ? (p.name || p.packageName || 'Untitled') : 'Deleted package';
+    }
+
+    function getFilteredBookings() {
+      let list = Object.entries(allBookings).map(([id, b]) => ({ id, ...b }))
+        .filter(b => b && (b.clientName || b.customerName));
+
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const payment = document.getElementById('paymentFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      if (search) {
+        list = list.filter(b => {
+          const name = (b.clientName || b.customerName || '').toLowerCase();
+          const phone = (b.clientPhone || b.customerPhone || '').toLowerCase();
+          const pkg = getPackageName(b.packageId).toLowerCase();
+          return name.includes(search) || phone.includes(search) || pkg.includes(search);
+        });
+      }
+      if (status) list = list.filter(b => (b.status || 'pending') === status);
+      if (payment) list = list.filter(b => (b.paymentStatus || 'unpaid') === payment);
+
+      switch (sort) {
+        case 'oldest': list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); break;
+        case 'departure': list.sort((a, b) => (a.departureDate || '').localeCompare(b.departureDate || '')); break;
+        case 'amount-high': list.sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)); break;
+        default: list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      return list;
+    }
+
+    function updateStats() {
+      const all = Object.values(allBookings).filter(b => b);
+      const confirmed = all.filter(b => b.status === 'confirmed').length;
+      const pending = all.filter(b => b.status === 'pending').length;
+      const revenue = all.filter(b => b.status !== 'cancelled').reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+      document.getElementById('statTotal').textContent = all.length;
+      document.getElementById('statConfirmed').textContent = confirmed;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statRevenue').textContent = 'KSh ' + revenue.toLocaleString();
+    }
+
+    function renderBookings() {
+      const tbody = document.getElementById('bookingsBody');
+      const list = getFilteredBookings();
+
+      updateStats();
+
+      if (!list.length) {
+        const hasAny = Object.keys(allBookings).length > 0;
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">
+          <i class="fas fa-calendar-check" aria-hidden="true"></i>
+          <h3>${hasAny ? 'No bookings match your filters' : 'No bookings yet'}</h3>
+          <p>${hasAny ? 'Try adjusting your search or filters.' : 'Click "New Booking" to add the first one.'}</p>
+        </div></td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(b => {
+          const client = b.clientName || b.customerName || 'Unknown';
+          const phone = b.clientPhone || b.customerPhone || '';
+          const email = b.clientEmail || b.customerEmail || '';
+          const contact = phone || email || 'No contact';
+          const pkgName = getPackageName(b.packageId);
+          return `
+            <tr>
+              <td>
+                <div class="client-name">${escapeHtml(client)}</div>
+                <div class="client-sub">${escapeHtml(contact)}</div>
+              </td>
+              <td>${escapeHtml(pkgName)}</td>
+              <td>${escapeHtml(formatDate(b.departureDate))}</td>
+              <td>${b.pax || 1}</td>
+              <td><strong>${formatMoney(b.amount)}</strong></td>
+              <td><span class="status-tag ${getStatusClass(b.paymentStatus || 'unpaid')}">${escapeHtml(b.paymentStatus || 'unpaid')}</span></td>
+              <td><span class="status-tag ${getStatusClass(b.status || 'pending')}">${escapeHtml(b.status || 'pending')}</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-btn edit-btn" data-id="${escapeHtml(b.id)}" title="Edit"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                  <button class="icon-btn delete-btn" data-id="${escapeHtml(b.id)}" title="Delete"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('footerStats').textContent = `${list.length} booking${list.length === 1 ? '' : 's'} shown · ${Object.keys(allBookings).length} total`;
+      rendered = true;
+      if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
+    }
+
+    let renderQueued = false;
+    function scheduleRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(() => {
+        renderQueued = false;
+        try { renderBookings(); }
+        catch (err) { showError('Render failed: ' + (err?.message || err)); }
+      });
+    }
+
+    function armDataTimeout() {
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      dataTimeoutHandle = setTimeout(() => {
+        if (!rendered) {
+          showError('Data is taking longer than expected. Showing what we have.');
+          scheduleRender();
+        }
+      }, DATA_TIMEOUT_MS);
+    }
+
+    function setupListeners() {
+      armDataTimeout();
+      const safe = (path, onData) => {
+        try {
+          const unsub = onValue(
+            ref(db, path),
+            (snap) => onData(snap),
+            (err) => { showError(`Could not load "${path}": ${err?.message || err}`); onData({ val: () => null }); }
+          );
+          unsubscribers.push(unsub);
+        } catch (err) {
+          showError(`Listener error for "${path}": ${err?.message || err}`);
+          onData({ val: () => null });
+        }
+      };
+      safe(PACKAGES_NODE, (snap) => { allPackages = snap.val() || {}; populatePackageSelect(); scheduleRender(); });
+      safe(BOOKINGS_NODE, (snap) => { allBookings = snap.val() || {}; scheduleRender(); });
+    }
+
+    /* ---------- Package select ---------- */
+    function populatePackageSelect() {
+      const sel = document.getElementById('packageSelect');
+      const current = sel.value;
+      const options = Object.entries(allPackages)
+        .map(([id, p]) => ({ id, name: p.name || p.packageName || 'Untitled' }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      sel.innerHTML = '<option value="">— Select a package —</option>' +
+        options.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`).join('');
+      if (current && options.some(o => o.id === current)) sel.value = current;
+    }
+
+    /* ---------- Modal ---------- */
+    const modal = document.getElementById('bookingModal');
+    const form = document.getElementById('bookingForm');
+
+    function openModal(booking) {
+      document.getElementById('modalTitle').textContent = booking ? 'Edit Booking' : 'New Booking';
+      document.getElementById('bookingId').value = booking?.id || '';
+      document.getElementById('clientName').value = booking?.clientName || booking?.customerName || '';
+      document.getElementById('clientPhone').value = booking?.clientPhone || booking?.customerPhone || '';
+      document.getElementById('clientEmail').value = booking?.clientEmail || booking?.customerEmail || '';
+      populatePackageSelect();
+      document.getElementById('packageSelect').value = booking?.packageId || '';
+      document.getElementById('departureDate').value = booking?.departureDate || '';
+      document.getElementById('pax').value = booking?.pax || 1;
+      document.getElementById('amount').value = booking?.amount || '';
+      document.getElementById('paymentStatus').value = booking?.paymentStatus || 'unpaid';
+      document.getElementById('bookingStatus').value = booking?.status || 'pending';
+      document.getElementById('notes').value = booking?.notes || '';
+      modal.classList.add('show');
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      form.reset();
+      document.getElementById('bookingId').value = '';
+    }
+
+    document.getElementById('addBookingBtn').addEventListener('click', () => openModal(null));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
+
+    /* ---------- Save ---------- */
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      const id = document.getElementById('bookingId').value;
+      const clientName = document.getElementById('clientName').value.trim();
+      const clientPhone = document.getElementById('clientPhone').value.trim();
+      const packageId = document.getElementById('packageSelect').value;
+      const departureDate = document.getElementById('departureDate').value;
+      const amount = Number(document.getElementById('amount').value);
+
+      if (!clientName || !clientPhone || !packageId || !departureDate || !(amount >= 0)) {
+        showError('Please fill in all required fields.');
+        return;
+      }
+
+      const payload = {
+        clientName,
+        customerName: clientName,
+        clientPhone,
+        customerPhone: clientPhone,
+        clientEmail: document.getElementById('clientEmail').value.trim(),
+        packageId,
+        packageName: getPackageName(packageId),
+        departureDate,
+        pax: Number(document.getElementById('pax').value) || 1,
+        amount,
+        paymentStatus: document.getElementById('paymentStatus').value,
+        status: document.getElementById('bookingStatus').value,
+        notes: document.getElementById('notes').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving...';
+
+      try {
+        if (id) {
+          await update(ref(db, `${BOOKINGS_NODE}/${id}`), payload);
+        } else {
+          payload.createdAt = Date.now();
+          payload.createdBy = auth.currentUser?.email || 'unknown';
+          const newRef = push(ref(db, BOOKINGS_NODE));
+          await set(newRef, payload);
+        }
+        closeModal();
+      } catch (err) {
+        showError('Save failed: ' + (err?.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save" aria-hidden="true"></i> Save Booking';
+      }
+    });
+
+    /* ---------- Edit / Delete ---------- */
+    document.getElementById('bookingsBody').addEventListener('click', async (e) => {
+      const editBtn = e.target.closest('.edit-btn');
+      const delBtn = e.target.closest('.delete-btn');
+      if (editBtn) {
+        const id = editBtn.dataset.id;
+        const b = allBookings[id];
+        if (b) openModal({ id, ...b });
+      } else if (delBtn) {
+        const id = delBtn.dataset.id;
+        const b = allBookings[id];
+        const name = b?.clientName || b?.customerName || 'this booking';
+        if (confirm(`Delete the booking for "${name}"? This cannot be undone.`)) {
+          try { await remove(ref(db, `${BOOKINGS_NODE}/${id}`)); }
+          catch (err) { showError('Delete failed: ' + (err?.message || err)); }
+        }
+      }
+    });
+
+    /* ---------- Filters ---------- */
+    let filterDebounce = null;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(filterDebounce);
+      filterDebounce = setTimeout(scheduleRender, 200);
+    });
+    document.getElementById('statusFilter').addEventListener('change', scheduleRender);
+    document.getElementById('paymentFilter').addEventListener('change', scheduleRender);
+    document.getElementById('sortFilter').addEventListener('change', scheduleRender);
+
+    /* ---------- Lifecycle ---------- */
+    window.addEventListener('beforeunload', () => {
+      unsubscribers.forEach(u => { try { u(); } catch (_) {} });
+      unsubscribers.length = 0;
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+    });
+
+    authTimeoutHandle = setTimeout(() => {
+      if (!authResolved && !rendered) {
+        showError('Authentication is taking too long. Rendering with available data.');
+        setupListeners();
+      }
+    }, AUTH_TIMEOUT_MS);
+
+    onAuthStateChanged(auth, async (user) => {
+      authResolved = true;
+      if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
+
+      if (user) {
+        let userName = user.email?.split('@')[0] || 'Agent';
+        try {
+          const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('profile timeout')), 3000)
+          );
+          const userSnap = await Promise.race([profilePromise, timeoutPromise]);
+          if (userSnap && userSnap.exists && userSnap.exists()) userName = userSnap.val().name || userName;
+        } catch (err) {
+          console.warn('[Tour Bookings] Profile fetch issue:', err?.message || err);
+        }
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userAvatar').textContent = getInitials(userName);
+        setupListeners();
+      } else {
+        window.location.href = LOGIN_URL;
+      }
+    });
+  </script>
+</body>
+</html>
