@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KazInni Workspaces | Tour Packages</title>
+
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png">
+
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.postimg.cc" crossorigin>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #a78bfa;
+      --primary-bg: #f5f0ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --text-primary: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e9d5ff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+    }
+
+    html, body { width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      gap: 10px;
+    }
+    .error-banner.show { display: flex; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 12px;
+    }
+    .skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
+    .skeleton-package-card {
+      background: white; border-radius: 20px; padding: 1.2rem;
+      border: 1px solid var(--gray-200);
+    }
+    .skeleton-package-img { height: 140px; border-radius: 14px; margin-bottom: 0.8rem; }
+
+    /* Navbar */
+    .navbar {
+      background: white;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-img { height: 38px; width: 38px; border-radius: 12px; object-fit: contain; }
+    .logo-text { font-weight: 800; font-size: 1.2rem; color: var(--gray-800); }
+    .logo-text span { font-weight: 600; font-size: 0.75rem; color: var(--primary); margin-left: 5px; }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none;
+      padding: 0.45rem 1rem; border-radius: 30px; color: var(--gray-600);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--gray-100); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: white; }
+    .nav-btn.back-btn { background: var(--gray-100); color: var(--gray-700); }
+    .nav-btn.back-btn:hover { background: var(--primary); color: white; }
+
+    .user-badge {
+      display: flex; align-items: center; gap: 10px; background: var(--primary-bg);
+      padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 40px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; background: var(--primary);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 0.85rem;
+    }
+    .user-info .user-name { font-weight: 700; font-size: 0.85rem; }
+    .user-info .user-role { font-size: 0.65rem; color: var(--gray-500); }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 1.5rem 2rem 2rem 2rem;
+      flex: 1;
+    }
+
+    .page-header {
+      margin-bottom: 1.5rem; display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 1rem;
+    }
+    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
+    .page-header h1 i { color: var(--primary); font-size: 1.3rem; }
+    .page-header p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    .btn-primary {
+      background: var(--primary); color: white; border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 8px; transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* Toolbar */
+    .toolbar {
+      background: white; border-radius: 16px; padding: 1rem 1.2rem;
+      border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .search-box {
+      flex: 1; min-width: 220px; position: relative;
+    }
+    .search-box i {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--gray-400); font-size: 0.85rem;
+    }
+    .search-box input {
+      width: 100%; padding: 0.6rem 1rem 0.6rem 2.4rem;
+      border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .filter-select {
+      padding: 0.6rem 2rem 0.6rem 1rem; border: 1px solid var(--gray-200);
+      border-radius: 10px; font-size: 0.8rem; font-family: inherit;
+      background: var(--gray-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L2 4h8z'/%3E%3C/svg%3E") no-repeat right 0.8rem center;
+      appearance: none; cursor: pointer; color: var(--gray-600);
+    }
+    .filter-select:focus { outline: none; border-color: var(--primary); background-color: white; }
+
+    /* Packages Grid */
+    .packages-grid {
+      display: grid;
+      gap: 1.2rem;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+
+    .package-card {
+      background: white; border-radius: 20px; overflow: hidden;
+      border: 1px solid var(--gray-200); transition: all 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .package-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.07); border-color: var(--primary-light); }
+
+    .package-img {
+      height: 150px; background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      position: relative; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 2.5rem; overflow: hidden;
+    }
+    .package-img img { width: 100%; height: 100%; object-fit: cover; }
+    .package-img .fallback-icon { opacity: 0.7; }
+
+    .package-status-badge {
+      position: absolute; top: 10px; right: 10px;
+      padding: 0.25rem 0.65rem; border-radius: 20px;
+      font-size: 0.65rem; font-weight: 700; white-space: nowrap;
+      background: rgba(255,255,255,0.95); color: var(--gray-700);
+    }
+    .status-active { background: #d1fae5 !important; color: #065f46 !important; }
+    .status-pending { background: #fef3c7 !important; color: #92400e !important; }
+    .status-planning { background: #fef3c7 !important; color: #92400e !important; }
+    .status-inactive { background: #fee2e2 !important; color: #991b1b !important; }
+    .status-archived { background: #e2e8f0 !important; color: #475569 !important; }
+
+    .package-body { padding: 1rem 1.1rem 1.1rem; flex: 1; display: flex; flex-direction: column; }
+    .package-body h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--gray-800); }
+    .package-destination { font-size: 0.75rem; color: var(--gray-500); display: flex; align-items: center; gap: 5px; margin-bottom: 0.6rem; }
+    .package-destination i { color: var(--primary); font-size: 0.7rem; }
+
+    .package-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0.8rem;
+      font-size: 0.7rem; color: var(--gray-600);
+    }
+    .package-meta span {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--gray-50); padding: 0.25rem 0.6rem; border-radius: 8px;
+    }
+    .package-meta i { color: var(--primary); font-size: 0.65rem; }
+
+    .package-price {
+      font-size: 1.15rem; font-weight: 800; color: var(--primary);
+      margin-bottom: 0.8rem;
+    }
+    .package-price small { font-size: 0.65rem; font-weight: 500; color: var(--gray-500); margin-left: 4px; }
+
+    .package-actions {
+      display: flex; gap: 8px; margin-top: auto; padding-top: 0.8rem;
+      border-top: 1px solid var(--gray-100);
+    }
+    .action-btn {
+      flex: 1; padding: 0.5rem; border-radius: 10px; border: 1px solid var(--gray-200);
+      background: white; color: var(--gray-600); font-size: 0.7rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .action-btn:hover { background: var(--gray-50); border-color: var(--gray-300); }
+    .action-btn.edit-btn:hover { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-light); }
+    .action-btn.delete-btn:hover { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+
+    .empty-state {
+      text-align: center; padding: 3rem 1rem; color: var(--gray-400);
+      background: white; border-radius: 20px; border: 1px dashed var(--gray-300);
+      grid-column: 1 / -1;
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 1rem; color: var(--gray-300); display: block; }
+    .empty-state h3 { font-size: 1rem; font-weight: 700; color: var(--gray-600); margin-bottom: 0.3rem; }
+    .empty-state p { font-size: 0.8rem; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      z-index: 200; align-items: center; justify-content: center; padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: white; border-radius: 20px; width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: white; z-index: 1;
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .modal-header h2 i { color: var(--primary); }
+    .modal-close {
+      background: none; border: none; font-size: 1.2rem; color: var(--gray-400);
+      cursor: pointer; width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .modal-body { padding: 1.2rem 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--gray-600); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 0.6rem 0.8rem; border: 1px solid var(--gray-200); border-radius: 10px;
+      font-size: 0.8rem; font-family: inherit; background: var(--gray-50);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--primary); background: white;
+    }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+
+    .modal-footer {
+      padding: 1rem 1.5rem; border-top: 1px solid var(--gray-200);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: white;
+    }
+    .btn-secondary {
+      background: var(--gray-100); color: var(--gray-700); border: none;
+      padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer; font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--gray-200); }
+
+    .footer { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 0.7rem; border-top: 1px solid var(--gray-200); margin-top: 1.5rem; width: 100%; }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0.8rem 1rem; }
+      .container { padding: 1rem; }
+      .page-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="KazInni" class="logo-img">
+      <span class="logo-text">KazInni <span>Tour Series</span></span>
+    </a>
+    <div class="nav-right">
+      <a href="index.html" class="nav-btn back-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+      <div class="user-badge">
+        <div class="user-avatar" id="userAvatar">KA</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Loading...</div>
+          <div class="user-role">Tour Agent</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="errorBanner" class="error-banner" role="alert">
+      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <span id="errorBannerText">Something went wrong loading data.</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> Tour Packages</h1>
+        <p>Create and manage Yangu Adventures tour packages</p>
+      </div>
+      <button class="btn-primary" id="addPackageBtn">
+        <i class="fas fa-plus" aria-hidden="true"></i> New Package
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="Search packages by name or destination..." aria-label="Search packages">
+      </div>
+      <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="pending">Pending</option>
+        <option value="planning">Planning</option>
+        <option value="inactive">Inactive</option>
+        <option value="archived">Archived</option>
+      </select>
+      <select class="filter-select" id="sortFilter" aria-label="Sort packages">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+        <option value="name">Name A-Z</option>
+      </select>
+    </div>
+
+    <div class="packages-grid" id="packagesGrid">
+      <div class="skeleton-package-card"><div class="skeleton skeleton-package-img"></div><div class="skeleton skeleton-text" style="width:80%;"></div><div class="skeleton skeleton-text" style="width:60%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+      <div class="skeleton-package-card"><div class="skeleton skeleton-package-img"></div><div class="skeleton skeleton-text" style="width:80%;"></div><div class="skeleton skeleton-text" style="width:60%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+      <div class="skeleton-package-card"><div class="skeleton skeleton-package-img"></div><div class="skeleton skeleton-text" style="width:80%;"></div><div class="skeleton skeleton-text" style="width:60%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+      <div class="skeleton-package-card"><div class="skeleton skeleton-package-img"></div><div class="skeleton skeleton-text" style="width:80%;"></div><div class="skeleton skeleton-text" style="width:60%;"></div><div class="skeleton skeleton-text" style="width:40%;"></div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <i class="far fa-copyright" aria-hidden="true"></i> 2026 KazInni Tour Series · <span id="footerStats">Loading...</span>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal-overlay" id="packageModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fas fa-suitcase-rolling" aria-hidden="true"></i> <span id="modalTitle">New Package</span></h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form id="packageForm">
+        <div class="modal-body">
+          <input type="hidden" id="packageId" value="">
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="pkgName">Package Name *</label>
+              <input type="text" id="pkgName" required maxlength="200" placeholder="e.g. Maasai Mara 3-Day Safari">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pkgDestination">Destination *</label>
+              <input type="text" id="pkgDestination" required maxlength="120" placeholder="e.g. Maasai Mara, Kenya">
+            </div>
+            <div class="form-group">
+              <label for="pkgCategory">Category</label>
+              <select id="pkgCategory">
+                <option value="safari">Safari</option>
+                <option value="beach">Beach</option>
+                <option value="mountain">Mountain</option>
+                <option value="city">City Tour</option>
+                <option value="cultural">Cultural</option>
+                <option value="adventure">Adventure</option>
+                <option value="wildlife">Wildlife</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pkgDuration">Duration (days) *</label>
+              <input type="number" id="pkgDuration" required min="1" max="365" value="3">
+            </div>
+            <div class="form-group">
+              <label for="pkgPrice">Price (KSh) *</label>
+              <input type="number" id="pkgPrice" required min="0" step="100" placeholder="e.g. 45000">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pkgCapacity">Max Capacity</label>
+              <input type="number" id="pkgCapacity" min="1" max="500" value="12">
+            </div>
+            <div class="form-group">
+              <label for="pkgStatus">Status</label>
+              <select id="pkgStatus">
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="planning">Planning</option>
+                <option value="inactive">Inactive</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="pkgImageUrl">Image URL (optional)</label>
+              <input type="url" id="pkgImageUrl" maxlength="500" placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label for="pkgDescription">Description</label>
+              <textarea id="pkgDescription" maxlength="2000" placeholder="Brief description of the tour package..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveBtn">
+            <i class="fas fa-save" aria-hidden="true"></i> Save Package
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+        "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+        "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged } from "firebase/auth";
+    import { getDatabase, ref, get, onValue, push, set, update, remove } from "firebase/database";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+      authDomain: "mugera-e51cc.firebaseapp.com",
+      databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mugera-e51cc",
+      storageBucket: "mugera-e51cc.firebasestorage.app",
+      messagingSenderId: "1024868637509",
+      appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+    };
+
+    const LOGIN_URL = 'https://kazinni-staff.vercel.app';
+    const AUTH_TIMEOUT_MS = 6000;
+    const DATA_TIMEOUT_MS = 8000;
+    const NODE = 'yangu_adventures_packages';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let allPackages = {};
+    let rendered = false;
+    let authResolved = false;
+    let dataTimeoutHandle = null;
+    let authTimeoutHandle = null;
+    let unsubscribePackages = null;
+
+    function showError(msg) {
+      const banner = document.getElementById('errorBanner');
+      const text = document.getElementById('errorBannerText');
+      if (banner && text) {
+        text.textContent = msg;
+        banner.classList.add('show');
+      }
+      console.error('[Tour Packages]', msg);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'KA';
+      const cleaned = String(name).trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'KA';
+      return cleaned.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'KA';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        if (m === "'") return '&#39;';
+        return m;
+      });
+    }
+
+    function getStatusClass(status) {
+      const map = {
+        active: 'status-active', pending: 'status-pending', planning: 'status-planning',
+        inactive: 'status-inactive', archived: 'status-archived'
+      };
+      return map[status] || 'status-pending';
+    }
+
+    function formatPrice(n) {
+      const num = Number(n) || 0;
+      return 'KSh ' + num.toLocaleString();
+    }
+
+    function getFilteredPackages() {
+      let list = Object.entries(allPackages).map(([id, p]) => ({ id, ...p }))
+        .filter(p => p && (p.name || p.packageName));
+
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      if (search) {
+        list = list.filter(p => {
+          const name = (p.name || p.packageName || '').toLowerCase();
+          const dest = (p.destination || '').toLowerCase();
+          return name.includes(search) || dest.includes(search);
+        });
+      }
+      if (status) list = list.filter(p => (p.status || 'active') === status);
+
+      switch (sort) {
+        case 'oldest': list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); break;
+        case 'price-low': list.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0)); break;
+        case 'price-high': list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0)); break;
+        case 'name': list.sort((a, b) => (a.name || a.packageName || '').localeCompare(b.name || b.packageName || '')); break;
+        default: list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      return list;
+    }
+
+    function renderPackages() {
+      const grid = document.getElementById('packagesGrid');
+      const list = getFilteredPackages();
+
+      if (!list.length) {
+        const hasAny = Object.keys(allPackages).length > 0;
+        grid.innerHTML = `<div class="empty-state">
+          <i class="fas fa-suitcase-rolling" aria-hidden="true"></i>
+          <h3>${hasAny ? 'No packages match your filters' : 'No packages yet'}</h3>
+          <p>${hasAny ? 'Try adjusting your search or filter.' : 'Click "New Package" to create your first tour package.'}</p>
+        </div>`;
+      } else {
+        grid.innerHTML = list.map(p => {
+          const name = p.name || p.packageName || 'Untitled Package';
+          const status = p.status || 'active';
+          const imgHtml = p.imageUrl
+            ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><i class="fas fa-mountain-sun fallback-icon" style="display:none;" aria-hidden="true"></i>`
+            : `<i class="fas fa-mountain-sun fallback-icon" aria-hidden="true"></i>`;
+          return `
+            <div class="package-card">
+              <div class="package-img">
+                ${imgHtml}
+                <span class="package-status-badge ${getStatusClass(status)}">${escapeHtml(status)}</span>
+              </div>
+              <div class="package-body">
+                <h3>${escapeHtml(name)}</h3>
+                <div class="package-destination"><i class="fas fa-location-dot" aria-hidden="true"></i> ${escapeHtml(p.destination || 'Destination TBD')}</div>
+                <div class="package-meta">
+                  <span><i class="fas fa-clock" aria-hidden="true"></i> ${p.duration || 0} days</span>
+                  <span><i class="fas fa-users" aria-hidden="true"></i> ${p.capacity || 0} pax</span>
+                  <span><i class="fas fa-tag" aria-hidden="true"></i> ${escapeHtml(p.category || 'general')}</span>
+                </div>
+                <div class="package-price">${formatPrice(p.price)} <small>/ person</small></div>
+                <div class="package-actions">
+                  <button class="action-btn edit-btn" data-id="${escapeHtml(p.id)}"><i class="fas fa-pen" aria-hidden="true"></i> Edit</button>
+                  <button class="action-btn delete-btn" data-id="${escapeHtml(p.id)}"><i class="fas fa-trash" aria-hidden="true"></i> Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('footerStats').textContent = `${list.length} package${list.length === 1 ? '' : 's'} shown · ${Object.keys(allPackages).length} total`;
+      rendered = true;
+      if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
+    }
+
+    let renderQueued = false;
+    function scheduleRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(() => {
+        renderQueued = false;
+        try { renderPackages(); }
+        catch (err) { showError('Render failed: ' + (err?.message || err)); }
+      });
+    }
+
+    function armDataTimeout() {
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      dataTimeoutHandle = setTimeout(() => {
+        if (!rendered) {
+          showError('Data is taking longer than expected. Showing what we have.');
+          scheduleRender();
+        }
+      }, DATA_TIMEOUT_MS);
+    }
+
+    function setupListener() {
+      armDataTimeout();
+      try {
+        unsubscribePackages = onValue(
+          ref(db, NODE),
+          (snap) => { allPackages = snap.val() || {}; scheduleRender(); },
+          (err) => { showError(`Could not load packages: ${err?.message || err}`); allPackages = {}; scheduleRender(); }
+        );
+      } catch (err) {
+        showError(`Listener error: ${err?.message || err}`);
+        allPackages = {};
+        scheduleRender();
+      }
+    }
+
+    /* ---------- Modal ---------- */
+    const modal = document.getElementById('packageModal');
+    const form = document.getElementById('packageForm');
+
+    function openModal(pkg) {
+      document.getElementById('modalTitle').textContent = pkg ? 'Edit Package' : 'New Package';
+      document.getElementById('packageId').value = pkg?.id || '';
+      document.getElementById('pkgName').value = pkg?.name || pkg?.packageName || '';
+      document.getElementById('pkgDestination').value = pkg?.destination || '';
+      document.getElementById('pkgCategory').value = pkg?.category || 'safari';
+      document.getElementById('pkgDuration').value = pkg?.duration || 3;
+      document.getElementById('pkgPrice').value = pkg?.price || '';
+      document.getElementById('pkgCapacity').value = pkg?.capacity || 12;
+      document.getElementById('pkgStatus').value = pkg?.status || 'active';
+      document.getElementById('pkgImageUrl').value = pkg?.imageUrl || '';
+      document.getElementById('pkgDescription').value = pkg?.description || '';
+      modal.classList.add('show');
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      form.reset();
+      document.getElementById('packageId').value = '';
+    }
+
+    document.getElementById('addPackageBtn').addEventListener('click', () => openModal(null));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
+
+    /* ---------- Save ---------- */
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      const id = document.getElementById('packageId').value;
+      const name = document.getElementById('pkgName').value.trim();
+      const destination = document.getElementById('pkgDestination').value.trim();
+      const price = Number(document.getElementById('pkgPrice').value);
+
+      if (!name || !destination || !(price >= 0)) {
+        showError('Please fill in all required fields.');
+        return;
+      }
+
+      const payload = {
+        name,
+        packageName: name,
+        destination,
+        category: document.getElementById('pkgCategory').value,
+        duration: Number(document.getElementById('pkgDuration').value) || 1,
+        price,
+        capacity: Number(document.getElementById('pkgCapacity').value) || 1,
+        status: document.getElementById('pkgStatus').value,
+        imageUrl: document.getElementById('pkgImageUrl').value.trim(),
+        description: document.getElementById('pkgDescription').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving...';
+
+      try {
+        if (id) {
+          await update(ref(db, `${NODE}/${id}`), payload);
+        } else {
+          payload.createdAt = Date.now();
+          payload.createdBy = auth.currentUser?.email || 'unknown';
+          const newRef = push(ref(db, NODE));
+          await set(newRef, payload);
+        }
+        closeModal();
+      } catch (err) {
+        showError('Save failed: ' + (err?.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save" aria-hidden="true"></i> Save Package';
+      }
+    });
+
+    /* ---------- Edit / Delete (event delegation) ---------- */
+    document.getElementById('packagesGrid').addEventListener('click', async (e) => {
+      const editBtn = e.target.closest('.edit-btn');
+      const delBtn = e.target.closest('.delete-btn');
+      if (editBtn) {
+        const id = editBtn.dataset.id;
+        const pkg = allPackages[id];
+        if (pkg) openModal({ id, ...pkg });
+      } else if (delBtn) {
+        const id = delBtn.dataset.id;
+        const pkg = allPackages[id];
+        const name = pkg?.name || pkg?.packageName || 'this package';
+        if (confirm(`Delete "${name}"? This cannot be undone.`)) {
+          try {
+            await remove(ref(db, `${NODE}/${id}`));
+          } catch (err) {
+            showError('Delete failed: ' + (err?.message || err));
+          }
+        }
+      }
+    });
+
+    /* ---------- Filters ---------- */
+    let filterDebounce = null;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(filterDebounce);
+      filterDebounce = setTimeout(scheduleRender, 200);
+    });
+    document.getElementById('statusFilter').addEventListener('change', scheduleRender);
+    document.getElementById('sortFilter').addEventListener('change', scheduleRender);
+
+    /* ---------- Lifecycle ---------- */
+    window.addEventListener('beforeunload', () => {
+      if (unsubscribePackages) { try { unsubscribePackages(); } catch (_) {} }
+      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+      if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+    });
+
+    authTimeoutHandle = setTimeout(() => {
+      if (!authResolved && !rendered) {
+        showError('Authentication is taking too long. Rendering with available data.');
+        setupListener();
+      }
+    }, AUTH_TIMEOUT_MS);
+
+    onAuthStateChanged(auth, async (user) => {
+      authResolved = true;
+      if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
+
+      if (user) {
+        let userName = user.email?.split('@')[0] || 'Agent';
+        try {
+          const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('profile timeout')), 3000)
+          );
+          const userSnap = await Promise.race([profilePromise, timeoutPromise]);
+          if (userSnap && userSnap.exists && userSnap.exists()) {
+            userName = userSnap.val().name || userName;
+          }
+        } catch (err) {
+          console.warn('[Tour Packages] Profile fetch issue:', err?.message || err);
+        }
+        document.getElementById('userName').textContent = userName;
+        document.getElementById('userAvatar').textContent = getInitials(userName);
+        setupListener();
+      } else {
+        window.location.href = LOGIN_URL;
+      }
+    });
+  </script>
+</body>
+</html>
