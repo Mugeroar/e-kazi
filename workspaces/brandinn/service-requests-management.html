@@ -210,8 +210,6 @@
     }
     .remove-btn:hover { color: var(--danger); background: var(--danger-soft); }
 
-    .service-unit { font-size: 0.65rem; color: var(--text-muted); margin-top: 1px; }
-
     /* ============ CUSTOM SERVICE ============ */
     .custom-service-row {
       display: grid;
@@ -257,7 +255,7 @@
     .price-display .breakdown span { display: block; }
 
     /* ============ BUTTONS ============ */
-    .btn-primary, .btn-secondary, .btn-dark {
+    .btn-primary, .btn-secondary, .btn-dark, .btn-invoice {
       padding: 0.65rem 1rem; border-radius: var(--radius-sm);
       font-weight: 600; font-size: 0.8rem; cursor: pointer;
       border: none; display: inline-flex; align-items: center; justify-content: center;
@@ -266,8 +264,12 @@
     }
     .btn-primary { background: var(--primary); color: white; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-dark { background: var(--text-strong); color: white; margin-top: 0.5rem; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-dark { background: var(--text-strong); color: white; }
     .btn-dark:hover { background: #020617; }
+    .btn-invoice { background: var(--success); color: white; }
+    .btn-invoice:hover { background: #047857; }
+    .btn-invoice:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-secondary {
       background: var(--surface); color: var(--text-body);
       border: 1px solid var(--border);
@@ -328,12 +330,88 @@
     .status-badge.invoiced { background: var(--success-soft); color: var(--success); }
     .status-badge.saved { background: var(--info-soft); color: var(--info); }
 
+    .row-invoice-btn {
+      background: var(--success-soft); color: var(--success);
+      border: 1px solid var(--success); padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm); font-size: 0.68rem; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .row-invoice-btn:hover { background: var(--success); color: white; }
+
     .empty-state {
       text-align: center; padding: 2.5rem 1.5rem; color: var(--text-muted);
     }
     .empty-state i { font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.4; display: block; }
     .empty-state h3 { color: var(--text-body); font-size: 0.9rem; font-weight: 600; margin-bottom: 0.25rem; }
     .empty-state p { font-size: 0.78rem; }
+
+    /* ============ MODAL ============ */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 3000; padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border-radius: var(--radius-lg);
+      max-width: 520px; width: 100%;
+      padding: 1.5rem; max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      animation: modalIn 0.2s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-box h3 {
+      font-size: 1.05rem; font-weight: 700; margin-bottom: 0.2rem;
+      display: flex; align-items: center; gap: 8px; color: var(--text-strong);
+    }
+    .modal-box h3 i { color: var(--success); font-size: 0.95rem; }
+    .modal-subtitle { color: var(--text-muted); font-size: 0.78rem; margin-bottom: 1rem; }
+
+    .invoice-summary {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.85rem 1rem; margin: 0.8rem 0;
+      font-size: 0.78rem;
+    }
+    .invoice-summary-row {
+      display: flex; justify-content: space-between; padding: 0.35rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .invoice-summary-row:last-child { border-bottom: none; }
+    .invoice-summary-row span:first-child { color: var(--text-muted); }
+    .invoice-summary-row span:last-child {
+      color: var(--text-strong); font-weight: 600;
+      text-align: right; max-width: 60%; word-break: break-word;
+    }
+    .invoice-summary-total {
+      background: var(--success-soft); padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm); margin-top: 0.5rem;
+      display: flex; justify-content: space-between;
+      font-weight: 700; color: var(--success); font-size: 0.9rem;
+    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 1.1rem; }
+    .modal-actions .btn {
+      flex: 1; padding: 0.65rem; border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 0.8rem; cursor: pointer;
+      border: none; display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; transition: background 0.15s; font-family: inherit;
+    }
+    .modal-actions .btn-secondary { background: var(--surface-hover); color: var(--text-body); }
+    .modal-actions .btn-secondary:hover { background: var(--border); }
+    .modal-actions .btn-success { background: var(--success); color: white; }
+    .modal-actions .btn-success:hover { background: #047857; }
+    .modal-actions .btn-success:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .modal-note {
+      background: var(--info-soft); border: 1px solid #bfdbfe;
+      color: var(--info); padding: 0.65rem 0.85rem; border-radius: var(--radius-sm);
+      font-size: 0.72rem; margin-top: 0.8rem; line-height: 1.45;
+    }
 
     /* ============ TOAST ============ */
     .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 4000; }
@@ -419,6 +497,22 @@
         <div class="form-group"><label>Email</label><input type="email" id="email" placeholder="client@email.com"></div>
         <div class="form-group"><label>Business Name</label><input type="text" id="businessName" placeholder="Company name"></div>
       </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Link to Business (for Billing sync)</label>
+          <select id="businessSlug">
+            <option value="">— None / standalone —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Urgency</label>
+          <select id="urgency">
+            <option value="normal">Normal (7–14 days)</option>
+            <option value="urgent">Urgent (3–5 days) +15%</option>
+            <option value="express">Express (1–2 days) +30%</option>
+          </select>
+        </div>
+      </div>
 
       <!-- SERVICES -->
       <div class="services-section">
@@ -437,16 +531,9 @@
         </div>
       </div>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label>Urgency</label>
-          <select id="urgency">
-            <option value="normal">Normal (7–14 days)</option>
-            <option value="urgent">Urgent (3–5 days) +15%</option>
-            <option value="express">Express (1–2 days) +30%</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Extra Fee (KSh)</label><input type="number" id="serviceFee" value="0" min="0"></div>
+      <div class="form-group">
+        <label>Extra Fee (KSh)</label>
+        <input type="number" id="serviceFee" value="0" min="0">
       </div>
 
       <div class="form-group">
@@ -467,6 +554,9 @@
         <button class="btn-dark" id="generatePdfBtn">
           <i class="fas fa-file-pdf"></i> Generate PDF Quote
         </button>
+        <button class="btn-invoice" id="convertCurrentBtn">
+          <i class="fas fa-file-invoice-dollar"></i> Convert to Invoice
+        </button>
       </div>
     </div>
 
@@ -475,7 +565,7 @@
       <div class="recent-header">
         <div>
           <h2><i class="fas fa-history"></i> Recent Quotes</h2>
-          <p>Click a row to load it back into the builder</p>
+          <p>Click a row to load it · click Invoice to convert</p>
         </div>
         <span class="recent-count" id="recentCount">0</span>
       </div>
@@ -485,6 +575,27 @@
           <p>Loading quotes...</p>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CONVERT TO INVOICE MODAL ===================== -->
+<div class="modal-overlay" id="convertModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-file-invoice-dollar"></i> Convert Quote to Invoice</h3>
+    <p class="modal-subtitle">This will create an invoice record and sync it to Billing &amp; Plans.</p>
+
+    <div class="invoice-summary" id="convertSummary"></div>
+
+    <div class="modal-note">
+      <i class="fas fa-info-circle"></i> The invoice is written to <code>brandinn_subscription_payments</code> with a unique invoice number. It will appear immediately on the Billing &amp; Plans page under Payments &amp; Invoices.
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeConvertModal()">Cancel</button>
+      <button class="btn btn-success" id="confirmConvertBtn">
+        <i class="fas fa-check"></i> Create Invoice
+      </button>
     </div>
   </div>
 </div>
@@ -510,29 +621,28 @@
   const auth = firebase.auth();
 
   // ============================================================
-  // SERVICE CATALOG — exact list requested
+  // SERVICE CATALOG
   // ============================================================
-  // unit: 'item' = one-off, 'copy' = per copy, 'book' = per book
-  // minQty: minimum quantity enforced for per-unit services
   const servicesCatalog = [
-    { id: 'brandinn_sites',        name: 'BrandInn Sites',                     price: 8500, unit: 'item', desc: 'Full business website' },
-    { id: 'cards_design',          name: 'Business Cards Design',              price: 1000, unit: 'item', desc: 'Design only' },
-    { id: 'cards_print',           name: 'Business Card Printing',             price: 10,   unit: 'copy', desc: 'Front & back', minQty: 1 },
-    { id: 'receipt_design_print',  name: 'Cash Sale Receipt Design & Printing', price: 600,  unit: 'book', desc: '50 pages per book, min 5 books', minQty: 5 },
-    { id: 'invoice_design_print',  name: 'Invoice / Quotation Design & Printing', price: 600, unit: 'book', desc: '50 pages per book, min 5 books', minQty: 5 },
-    { id: 'tshirt_design',         name: 'T-Shirt Designing',                  price: 500,  unit: 'item', desc: 'Design only' },
-    { id: 'tshirt_print',          name: 'T-Shirt Printing',                   price: 600,  unit: 'copy', desc: 'Per t-shirt', minQty: 1 },
-    { id: 'comm_sticker',          name: 'Communication Sticker',              price: 500,  unit: 'item', desc: 'Design & print' },
-    { id: 'apparel_branding',      name: 'Apparel Branding',                   price: 1000, unit: 'item', desc: 'Custom apparel' },
-    { id: 'brandinn_adverts',      name: 'BrandInn Adverts',                   price: 2500, unit: 'item', desc: 'Advert placement' },
-    { id: 'digital_marketing',     name: 'BrandInn Digital Marketing Setup',   price: 2000, unit: 'item', desc: 'Campaign setup' },
-    { id: 'social_media_mgmt',     name: 'Social Media Management',            price: 3500, unit: 'item', desc: 'Monthly management' }
+    { id: 'brandinn_sites',        name: 'BrandInn Sites',                        price: 8500, unit: 'item', desc: 'Full business website' },
+    { id: 'cards_design',          name: 'Business Cards Design',                 price: 1000, unit: 'item', desc: 'Design only' },
+    { id: 'cards_print',           name: 'Business Card Printing',                price: 10,   unit: 'copy', desc: 'Front & back', minQty: 1 },
+    { id: 'receipt_design_print',  name: 'Cash Sale Receipt Design & Printing',   price: 600,  unit: 'book', desc: '50 pages per book, min 5 books', minQty: 5 },
+    { id: 'invoice_design_print',  name: 'Invoice / Quotation Design & Printing', price: 600,  unit: 'book', desc: '50 pages per book, min 5 books', minQty: 5 },
+    { id: 'tshirt_design',         name: 'T-Shirt Designing',                     price: 500,  unit: 'item', desc: 'Design only' },
+    { id: 'tshirt_print',          name: 'T-Shirt Printing',                      price: 600,  unit: 'copy', desc: 'Per t-shirt', minQty: 1 },
+    { id: 'comm_sticker',          name: 'Communication Sticker',                 price: 500,  unit: 'item', desc: 'Design & print' },
+    { id: 'apparel_branding',      name: 'Apparel Branding',                      price: 1000, unit: 'item', desc: 'Custom apparel' },
+    { id: 'brandinn_adverts',      name: 'BrandInn Adverts',                      price: 2500, unit: 'item', desc: 'Advert placement' },
+    { id: 'digital_marketing',     name: 'BrandInn Digital Marketing Setup',      price: 2000, unit: 'item', desc: 'Campaign setup' },
+    { id: 'social_media_mgmt',     name: 'Social Media Management',               price: 3500, unit: 'item', desc: 'Monthly management' }
   ];
 
-  // Per-quote working state. selectedServices maps id -> { ...catalog, price, quantity }
   let selectedServices = {};
   let allRequests = {};
+  let allBusinesses = [];
   let customServiceCounter = 0;
+  let pendingConvert = null; // { quoteId?, data, source: 'current'|'saved' }
 
   // ============ HELPERS ============
   function showToast(msg, isError = false) {
@@ -600,11 +710,7 @@
     if (selectedServices[id]) {
       delete selectedServices[id];
     } else {
-      selectedServices[id] = {
-        ...svc,
-        price: svc.price,
-        quantity: svc.minQty || 1
-      };
+      selectedServices[id] = { ...svc, price: svc.price, quantity: svc.minQty || 1 };
     }
     renderServiceList();
     calcTotal();
@@ -617,7 +723,6 @@
     if (selectedServices[id]) {
       selectedServices[id].price = price;
     } else {
-      // Auto-select on price edit
       selectedServices[id] = { ...svc, price, quantity: svc.minQty || 1 };
     }
     renderServiceList();
@@ -701,6 +806,7 @@
       phone,
       email: document.getElementById('email').value.trim(),
       businessName: document.getElementById('businessName').value.trim(),
+      businessSlug: document.getElementById('businessSlug').value || '',
       services: Object.values(selectedServices).map(s => ({
         name: s.name, price: s.price, quantity: s.quantity, unit: s.unit || 'item'
       })),
@@ -731,6 +837,7 @@
     document.getElementById('phone').value = '';
     document.getElementById('email').value = '';
     document.getElementById('businessName').value = '';
+    document.getElementById('businessSlug').value = '';
     document.getElementById('instructions').value = '';
     document.getElementById('urgency').value = 'normal';
     document.getElementById('serviceFee').value = '0';
@@ -766,7 +873,7 @@
           <th>Total</th>
           <th>Date</th>
           <th>Status</th>
-          <th></th>
+          <th style="text-align:right;">Action</th>
         </tr>
       </thead>
       <tbody>
@@ -784,8 +891,16 @@
               <td class="amount-cell">${formatKsh(r.total || 0)}</td>
               <td>${formatDate(r.createdAt)}</td>
               <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
-              <td style="text-align:right; color:var(--text-muted);">
-                <i class="fas fa-chevron-right" style="font-size:0.7rem;"></i>
+              <td style="text-align:right; white-space:nowrap;">
+                ${status === 'invoiced'
+                  ? `<span style="color:var(--success);font-size:0.7rem;font-weight:600;">
+                       <i class="fas fa-check-circle"></i> ${escapeHtml(r.invoiceNumber || 'Invoiced')}
+                     </span>`
+                  : `<button class="row-invoice-btn" onclick="event.stopPropagation(); convertSavedQuote('${r.id}')"
+                             title="Convert this quote to an invoice">
+                       <i class="fas fa-file-invoice-dollar"></i> Invoice
+                     </button>`
+                }
               </td>
             </tr>
           `;
@@ -801,6 +916,7 @@
     document.getElementById('phone').value = req.phone || '';
     document.getElementById('email').value = req.email || '';
     document.getElementById('businessName').value = req.businessName || '';
+    document.getElementById('businessSlug').value = req.businessSlug || '';
     document.getElementById('instructions').value = req.instructions || '';
     document.getElementById('urgency').value = req.urgency || 'normal';
     document.getElementById('serviceFee').value = req.serviceFee || 0;
@@ -809,11 +925,7 @@
     (req.services || []).forEach(svc => {
       const cat = servicesCatalog.find(c => c.name === svc.name);
       if (cat) {
-        newSel[cat.id] = {
-          ...cat,
-          price: svc.price,
-          quantity: svc.quantity || cat.minQty || 1
-        };
+        newSel[cat.id] = { ...cat, price: svc.price, quantity: svc.quantity || cat.minQty || 1 };
       } else {
         const id = 'custom_' + (++customServiceCounter);
         newSel[id] = {
@@ -956,66 +1068,166 @@
   };
 
   // ============================================================
-  // CONVERT QUOTE → INVOICE  (syncs to Billing & Plans)
+  // CONVERT TO INVOICE
   // ============================================================
-  // Shows a small confirm dialog explaining what will happen,
-  // then writes a record to brandinn_subscription_payments in the
-  // exact shape the Billing & Plans page expects.
-  window.convertToInvoice = async function(quoteId) {
+  function buildInvoiceRecord(quoteData, quoteId) {
+    const now = Date.now();
+    const paymentId = `pay_${now}_${Math.random().toString(36).substr(2, 6)}`;
+    const invoiceNumber = generateInvoiceNumber();
+    const userLabel = auth.currentUser?.email?.split('@')[0] || 'Staff';
+    const descParts = (quoteData.services || []).map(s => `${s.name} ×${s.quantity}`).join(', ');
+    const description = descParts || 'Service quote';
+
+    return {
+      paymentId,
+      invoiceNumber,
+      record: {
+        subscriptionId: paymentId,
+        invoiceNumber,
+        businessSlug: quoteData.businessSlug || '',
+        businessName: quoteData.businessName || quoteData.clientName || '—',
+        email: quoteData.email || '',
+        phone: quoteData.phone || '',
+        tier: 'custom',
+        amount: Number(quoteData.total) || 0,
+        currency: 'KSh',
+        interval: 'one-time',
+        status: 'paid',
+        source: 'admin',
+        action: 'manual_invoice',
+        isManual: true,
+        mpesaReference: '',
+        paymentMethod: 'Quote',
+        reason: description.length > 180 ? description.slice(0, 177) + '…' : description,
+        changedBy: userLabel,
+        startDate: new Date().toISOString(),
+        currentPeriodEnd: null,
+        createdAt: now,
+        linkedQuoteId: quoteId || null,
+        linkedQuoteNumber: quoteId ? `BRN-${quoteId.slice(-6)}` : null
+      }
+    };
+  }
+
+  // ---- Trigger from the builder (current in-progress quote) ----
+  window.convertCurrentQuote = function() {
+    const name = document.getElementById('clientName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    if (!name || !phone) { showToast('Client name and phone are required', true); return; }
+    if (!Object.keys(selectedServices).length) { showToast('Add at least one service first', true); return; }
+
+    const { total, subtotal, fee } = calcTotal();
+    if (!total || total <= 0) { showToast('Quote total must be greater than zero', true); return; }
+
+    const data = {
+      clientName: name,
+      phone,
+      email: document.getElementById('email').value.trim(),
+      businessName: document.getElementById('businessName').value.trim(),
+      businessSlug: document.getElementById('businessSlug').value || '',
+      services: Object.values(selectedServices).map(s => ({
+        name: s.name, price: s.price, quantity: s.quantity, unit: s.unit || 'item'
+      })),
+      urgency: document.getElementById('urgency').value,
+      serviceFee: fee,
+      subtotal,
+      total,
+      instructions: document.getElementById('instructions').value.trim()
+    };
+
+    pendingConvert = { quoteId: null, data, source: 'current' };
+    openConvertModal(data);
+  };
+
+  // ---- Trigger from a saved row ----
+  window.convertSavedQuote = function(quoteId) {
     const req = allRequests[quoteId];
     if (!req) { showToast('Quote not found', true); return; }
     if (!req.total || req.total <= 0) { showToast('Quote has no total — cannot invoice', true); return; }
+    pendingConvert = { quoteId, data: req, source: 'saved' };
+    openConvertModal(req);
+  };
 
-    const invoiceNumber = generateInvoiceNumber();
-    const now = Date.now();
-    const paymentId = `pay_${now}_${Math.random().toString(36).substr(2, 6)}`;
-    const userLabel = auth.currentUser?.email?.split('@')[0] || 'Staff';
+  function openConvertModal(data) {
+    const { invoiceNumber } = buildInvoiceRecord(data, pendingConvert.quoteId);
+    const services = data.services || [];
+    const summaryRows = [
+      ['Invoice Number', invoiceNumber],
+      ['Client', data.clientName || data.businessName || '—'],
+      ['Business', data.businessName || '—'],
+      ['Email', data.email || '—'],
+      ['Phone', data.phone || '—'],
+      ['Items', services.length + ' service' + (services.length !== 1 ? 's' : '')]
+    ];
+    document.getElementById('convertSummary').innerHTML = `
+      ${summaryRows.map(([label, val]) => `
+        <div class="invoice-summary-row">
+          <span>${escapeHtml(label)}</span>
+          <span>${escapeHtml(val)}</span>
+        </div>
+      `).join('')}
+      <div class="invoice-summary-total">
+        <span>Total to Invoice</span>
+        <span>${formatKsh(data.total)}</span>
+      </div>
+    `;
+    document.getElementById('convertModal').classList.add('open');
+  }
 
-    // Build a description from the services
-    const descParts = (req.services || []).map(s => `${s.name} ×${s.quantity}`).join(', ');
-    const description = descParts || 'Service quote';
+  window.closeConvertModal = function() {
+    document.getElementById('convertModal').classList.remove('open');
+    pendingConvert = null;
+  };
 
-    const record = {
-      subscriptionId: paymentId,
-      invoiceNumber,
-      businessSlug: req.businessSlug || '',
-      businessName: req.businessName || req.clientName || '—',
-      email: req.email || '',
-      phone: req.phone || '',
-      tier: 'custom',
-      amount: req.total,
-      currency: 'KSh',
-      interval: 'one-time',
-      status: 'paid',
-      source: 'admin',
-      action: 'manual_invoice',
-      isManual: true,
-      mpesaReference: '',
-      paymentMethod: 'Quote',
-      reason: description.length > 180 ? description.slice(0, 177) + '…' : description,
-      changedBy: userLabel,
-      startDate: new Date().toISOString(),
-      currentPeriodEnd: null,
-      createdAt: now,
-      linkedQuoteId: quoteId,
-      linkedQuoteNumber: `BRN-${quoteId.slice(-6)}`
-    };
+  document.getElementById('confirmConvertBtn').addEventListener('click', async () => {
+    if (!pendingConvert) return;
+    const btn = document.getElementById('confirmConvertBtn');
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
 
     try {
+      const { paymentId, invoiceNumber, record } = buildInvoiceRecord(pendingConvert.data, pendingConvert.quoteId);
       const updates = {};
       updates[`brandinn_subscription_payments/${paymentId}`] = record;
-      updates[`brandinn_service_requests/${quoteId}/status`] = 'invoiced';
-      updates[`brandinn_service_requests/${quoteId}/invoiceNumber`] = invoiceNumber;
-      updates[`brandinn_service_requests/${quoteId}/invoiceId`] = paymentId;
-      updates[`brandinn_service_requests/${quoteId}/invoicedAt`] = now;
-      await database.ref().update(updates);
 
+      // If the quote was already saved, mark it invoiced
+      if (pendingConvert.quoteId) {
+        updates[`brandinn_service_requests/${pendingConvert.quoteId}/status`] = 'invoiced';
+        updates[`brandinn_service_requests/${pendingConvert.quoteId}/invoiceNumber`] = invoiceNumber;
+        updates[`brandinn_service_requests/${pendingConvert.quoteId}/invoiceId`] = paymentId;
+        updates[`brandinn_service_requests/${pendingConvert.quoteId}/invoicedAt`] = Date.now();
+      } else {
+        // Unsaved quote: save it too, so it appears in Recent Quotes with invoiced status
+        const newQuoteRef = database.ref('brandinn_service_requests').push();
+        const quotePayload = {
+          ...pendingConvert.data,
+          status: 'invoiced',
+          invoiceNumber,
+          invoiceId: paymentId,
+          invoicedAt: Date.now(),
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        };
+        updates[`brandinn_service_requests/${newQuoteRef.key}`] = quotePayload;
+        updates[`brandinn_subscription_payments/${paymentId}/linkedQuoteId`] = newQuoteRef.key;
+        updates[`brandinn_subscription_payments/${paymentId}/linkedQuoteNumber`] = `BRN-${newQuoteRef.key.slice(-6)}`;
+      }
+
+      await database.ref().update(updates);
       showToast(`Invoice ${invoiceNumber} created — synced to Billing & Plans`, false);
+      closeConvertModal();
+      if (pendingConvert?.source === 'current' || true) {
+        // Reset form when converting a current quote
+        if (pendingConvert && pendingConvert.source === 'current') resetForm();
+      }
     } catch (e) {
       console.error(e);
       showToast('Failed to create invoice: ' + e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = original;
     }
-  };
+  });
 
   // ============ MOBILE MENU ============
   const mobileBtn = document.getElementById('mobileMenuBtn');
@@ -1024,7 +1236,23 @@
     mobileBtn.addEventListener('click', () => navLinks.classList.toggle('show'));
   }
 
-  // ============ FIREBASE LISTENER ============
+  // ============ BUSINESS DROPDOWN (for Billing sync) ============
+  function loadBusinesses() {
+    database.ref('brandinn_subdomains').on('value', snap => {
+      const data = snap.val() || {};
+      allBusinesses = Object.entries(data).map(([slug, b]) => ({ slug, ...b }));
+      const sel = document.getElementById('businessSlug');
+      const current = sel.value;
+      sel.innerHTML = '<option value="">— None / standalone —</option>' +
+        allBusinesses.map(b => {
+          const name = b.businessName || b.name || b.slug;
+          return `<option value="${escapeHtml(b.slug)}">${escapeHtml(name)} — ${escapeHtml(b.slug)}</option>`;
+        }).join('');
+      if (current) sel.value = current;
+    });
+  }
+
+  // ============ FIREBASE LISTENERS ============
   database.ref('brandinn_service_requests').on('value', snap => {
     allRequests = snap.val() || {};
     renderRecent();
@@ -1033,6 +1261,7 @@
   // ============ EVENT WIRING ============
   document.getElementById('submitBtn').onclick = saveRequest;
   document.getElementById('generatePdfBtn').onclick = generatePDF;
+  document.getElementById('convertCurrentBtn').onclick = convertCurrentQuote;
   document.getElementById('urgency').onchange = calcTotal;
   document.getElementById('serviceFee').oninput = calcTotal;
 
@@ -1043,6 +1272,7 @@
   // ============ INIT ============
   renderServiceList();
   calcTotal();
+  loadBusinesses();
 </script>
 </body>
 </html>
