@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>KazInni Workspaces | BrandInn Dashboard</title>
 
-  <meta name="theme-color" content="#7c3aed">
+  <meta name="theme-color" content="#4f46e5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
@@ -17,303 +17,661 @@
   <link rel="preconnect" href="https://i.postimg.cc" crossorigin>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --primary: #7c3aed;
-      --primary-dark: #5b21b6;
-      --primary-light: #a78bfa;
-      --primary-bg: #f5f0ff;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --info: #3b82f6;
-      --text-primary: #1e293b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --text-strong: #0f172a;
+      --text-body: #334155;
       --text-muted: #64748b;
-      --border-light: #e9d5ff;
-      --gray-50: #f8fafc;
-      --gray-100: #f1f5f9;
-      --gray-200: #e2e8f0;
-      --gray-300: #cbd5e1;
-      --gray-400: #94a3b8;
-      --gray-500: #64748b;
-      --gray-600: #475569;
-      --gray-700: #334155;
-      --gray-800: #1e293b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --info: #2563eb;
+      --info-soft: #eff6ff;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --sidebar-w: 220px;
+      --topbar-h: 56px;
     }
 
     html, body { width: 100%; overflow-x: hidden; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #f8fafc;
-      color: var(--text-primary);
+      font-size: 14px;
       line-height: 1.5;
+      background: var(--surface-alt);
+      color: var(--text-body);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* ---------- Error banner ---------- */
-    .error-banner {
-      display: none;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      padding: 0.7rem 1rem;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      margin-bottom: 1rem;
-      display: none;
+    /* ============ SHELL ============ */
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      grid-template-rows: var(--topbar-h) 1fr;
+      grid-template-areas:
+        "sidebar topbar"
+        "sidebar main";
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* ============ SIDEBAR ============ */
+    .sidebar {
+      grid-area: sidebar;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .sidebar-brand {
+      display: flex;
       align-items: center;
       gap: 10px;
+      padding: 0 1rem;
+      height: var(--topbar-h);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+    .sidebar-brand img { width: 28px; height: 28px; border-radius: var(--radius-sm); object-fit: contain; }
+    .sidebar-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .sidebar-brand-name { font-weight: 700; font-size: 0.92rem; color: var(--text-strong); letter-spacing: -0.3px; }
+    .sidebar-brand-sub { font-weight: 500; font-size: 0.65rem; color: var(--text-muted); }
+
+    .sidebar-section { padding: 0.9rem 0.65rem 0.4rem; }
+    .sidebar-section-label {
+      font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--text-muted);
+      padding: 0 0.6rem 0.4rem;
+    }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0.5rem 0.65rem; border-radius: var(--radius-sm);
+      color: var(--text-body); text-decoration: none;
+      font-size: 0.8rem; font-weight: 500;
+      margin-bottom: 1px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar-link i {
+      width: 16px; text-align: center; font-size: 0.82rem;
+      color: var(--text-muted); flex-shrink: 0;
+    }
+    .sidebar-link:hover { background: var(--surface-hover); color: var(--text-strong); }
+    .sidebar-link:hover i { color: var(--primary); }
+    .sidebar-link.active {
+      background: var(--primary-soft); color: var(--primary);
+      font-weight: 600;
+    }
+    .sidebar-link.active i { color: var(--primary); }
+    .sidebar-link .badge {
+      margin-left: auto; background: var(--surface-hover); color: var(--text-muted);
+      font-size: 0.62rem; font-weight: 700; padding: 1px 6px;
+      border-radius: 20px; border: 1px solid var(--border);
+    }
+    .sidebar-link.active .badge {
+      background: var(--primary); color: white; border-color: var(--primary);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    /* ============ TOPBAR ============ */
+    .topbar {
+      grid-area: topbar;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      gap: 1rem;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.8rem; color: var(--text-muted);
+      min-width: 0;
+    }
+    .topbar-breadcrumb strong { color: var(--text-strong); font-weight: 600; }
+    .topbar-breadcrumb .sep { font-size: 0.6rem; color: var(--border-strong); }
+    .mobile-menu-btn {
+      display: none; background: transparent; border: none;
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      color: var(--text-body); cursor: pointer; font-size: 0.9rem;
+      align-items: center; justify-content: center;
+    }
+    .mobile-menu-btn:hover { background: var(--surface-hover); }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      background: transparent; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 0.82rem; text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+      position: relative;
+    }
+    .topbar-icon-btn:hover { background: var(--surface-hover); color: var(--text-strong); }
+
+    /* ============ PROFILE DROPDOWN ============ */
+    .profile-wrap { position: relative; }
+    .profile-trigger {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 8px 4px 4px;
+      border-radius: var(--radius-sm);
+      background: transparent; border: 1px solid transparent;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .profile-trigger:hover { background: var(--surface-hover); border-color: var(--border); }
+    .profile-trigger.open { background: var(--surface-hover); border-color: var(--border); }
+
+    .profile-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--primary); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.7rem;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+    }
+    .profile-meta { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+    .profile-name {
+      font-size: 0.78rem; font-weight: 600; color: var(--text-strong);
+      max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .profile-role {
+      font-size: 0.62rem; font-weight: 600; color: var(--primary);
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .profile-trigger .caret {
+      color: var(--text-muted); font-size: 0.6rem;
+      transition: transform 0.15s; margin-left: 2px;
+    }
+    .profile-trigger.open .caret { transform: rotate(180deg); }
+
+    .profile-menu {
+      position: absolute; top: calc(100% + 6px); right: 0;
+      min-width: 230px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 4px;
+      z-index: 200;
+      display: none;
+      animation: menuIn 0.15s ease;
+    }
+    .profile-menu.open { display: block; }
+    @keyframes menuIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .profile-menu-header {
+      padding: 0.65rem 0.75rem 0.55rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .profile-menu-header .name {
+      font-size: 0.82rem; font-weight: 600; color: var(--text-strong);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .profile-menu-header .email {
+      font-size: 0.7rem; color: var(--text-muted);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      margin-top: 1px;
+    }
+    .profile-menu-header .role-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--primary-soft); color: var(--primary);
+      padding: 1px 7px; border-radius: 20px;
+      font-size: 0.6rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.4px;
+      margin-top: 6px;
+    }
+    .profile-menu-item {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: transparent; border: none;
+      color: var(--text-body); text-align: left;
+      font-size: 0.8rem; font-weight: 500; font-family: inherit;
+      cursor: pointer; text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .profile-menu-item i {
+      width: 14px; text-align: center;
+      color: var(--text-muted); font-size: 0.78rem;
+    }
+    .profile-menu-item:hover { background: var(--surface-hover); color: var(--text-strong); }
+    .profile-menu-item:hover i { color: var(--primary); }
+    .profile-menu-item.danger { color: var(--danger); }
+    .profile-menu-item.danger i { color: var(--danger); }
+    .profile-menu-item.danger:hover { background: var(--danger-soft); color: var(--danger); }
+    .profile-menu-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* ============ MAIN ============ */
+    .main {
+      grid-area: main;
+      padding: 1.5rem 1.75rem 2rem;
+      overflow-x: hidden;
+      min-width: 0;
+    }
+
+    .page-header { margin-bottom: 1.25rem; }
+    .page-header h1 {
+      font-size: 1.4rem; font-weight: 700; color: var(--text-strong);
+      display: flex; align-items: center; gap: 8px;
+      letter-spacing: -0.3px;
+    }
+    .page-header h1 > i { color: var(--primary); font-size: 1.1rem; }
+    .page-header p { color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem; }
+    .last-updated {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.68rem; color: var(--success);
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      gap: 8px;
     }
     .error-banner.show { display: flex; }
 
-    /* Skeleton Animation */
+    /* ============ SKELETON ============ */
     @keyframes shimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
-
     .skeleton {
       background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
       background-size: 200% 100%;
       animation: shimmer 1.5s infinite;
-      border-radius: 12px;
+      border-radius: 6px;
     }
     .skeleton-stat-card {
-      background: white; border-radius: 20px; padding: 1.2rem;
-      border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border-radius: var(--radius-md); padding: 0.85rem 1rem;
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;
     }
-    .skeleton-icon { width: 52px; height: 52px; border-radius: 14px; }
-    .skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
-    .skeleton-number { height: 1.8rem; width: 40%; }
+    .skeleton-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); }
+    .skeleton-text { height: 0.7rem; margin-bottom: 0.4rem; }
+    .skeleton-number { height: 1.2rem; width: 40%; }
     .skeleton-action-card {
-      background: white; border-radius: 16px; padding: 1rem;
-      border: 1px solid var(--gray-200);
+      background: var(--surface); border-radius: var(--radius-md); padding: 0.9rem;
+      border: 1px solid var(--border);
     }
-    .skeleton-action-icon { width: 44px; height: 44px; border-radius: 12px; margin-bottom: 0.8rem; }
+    .skeleton-action-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); margin-bottom: 0.6rem; }
 
-    /* ---------- Navbar ---------- */
-    .navbar {
-      background: white;
-      padding: 0.8rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--gray-200);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      flex-wrap: wrap;
-      gap: 12px;
-      width: 100%;
-    }
-
-    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-    .logo-img { height: 38px; width: 38px; border-radius: 12px; object-fit: contain; }
-    .logo-text {
-      font-weight: 800; font-size: 1.2rem;
-      color: var(--gray-800);
-    }
-    .logo-text span { font-weight: 600; font-size: 0.75rem; color: var(--primary); margin-left: 5px; }
-
-    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .nav-btn {
-      background: transparent; border: none;
-      padding: 0.45rem 1rem; border-radius: 30px; color: var(--gray-600);
-      font-weight: 600; font-size: 0.8rem; cursor: pointer; display: inline-flex;
-      align-items: center; gap: 6px; text-decoration: none; transition: all 0.2s;
-    }
-    .nav-btn:hover { background: var(--gray-100); color: var(--primary); }
-    .nav-btn.active { background: var(--primary); color: white; }
-    .nav-btn.map-btn { background: var(--primary); color: white; }
-
-    .user-badge {
-      display: flex; align-items: center; gap: 10px; background: var(--primary-bg);
-      padding: 0.3rem 1rem 0.3rem 0.7rem; border-radius: 40px;
-    }
-    .user-avatar {
-      width: 36px; height: 36px; background: var(--primary);
-      border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      color: white; font-weight: 700; font-size: 0.85rem;
-    }
-    .user-info .user-name { font-weight: 700; font-size: 0.85rem; }
-    .user-info .user-role { font-size: 0.65rem; color: var(--gray-500); }
-
-    /* ---------- Full-width container ---------- */
-    .container {
-      width: 100%;
-      max-width: 100%;
-      margin: 0;
-      padding: 1.5rem 2rem 2rem 2rem;
-      flex: 1;
-    }
-
-    .page-header { margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
-    .page-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--gray-800); display: flex; align-items: center; gap: 10px; }
-    .page-header h1 i { color: var(--primary); font-size: 1.3rem; }
-    .page-header p { color: var(--gray-500); font-size: 0.85rem; margin-top: 0.3rem; }
-    .last-updated { font-size: 0.7rem; color: var(--gray-400); margin-left: 10px; }
-
-    /* ---------- Stats Grid — full width, scales up to 6 per row on ultra-wide ---------- */
+    /* ============ STATS ============ */
     .stats-grid {
       display: grid;
-      gap: 1rem;
-      margin-bottom: 1.8rem;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    @media (min-width: 1600px) { .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-
     .stat-card {
-      background: white; border-radius: 20px; padding: 1.2rem;
-      border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between;
-      transition: all 0.2s;
+      background: var(--surface); border-radius: var(--radius-md); padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow-xs);
     }
-    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: var(--primary-light); }
-    .stat-left h4 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); margin-bottom: 0.3rem; }
-    .stat-number { font-size: 1.8rem; font-weight: 800; color: var(--gray-800); line-height: 1.2; }
-    .stat-trend { font-size: 0.65rem; margin-top: 4px; display: flex; align-items: center; gap: 4px; color: var(--gray-500); }
-    .stat-icon { width: 52px; height: 52px; background: var(--primary-bg); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.3rem; flex-shrink: 0; }
+    .stat-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+    .stat-left h4 {
+      font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 0.3rem;
+    }
+    .stat-number { font-size: 1.35rem; font-weight: 700; color: var(--text-strong); line-height: 1.1; }
+    .stat-trend {
+      font-size: 0.65rem; margin-top: 3px;
+      display: flex; align-items: center; gap: 4px; color: var(--text-muted);
+    }
+    .stat-trend i { font-size: 0.6rem; }
+    .stat-icon {
+      width: 36px; height: 36px; background: var(--primary-soft);
+      border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+      color: var(--primary); font-size: 0.9rem; flex-shrink: 0;
+    }
 
-    /* ---------- Action Grid — 10 cards, fills the screen width ---------- */
+    /* ============ ACTION CARDS ============ */
     .action-grid {
       display: grid;
-      gap: 1rem;
-      margin-bottom: 1.8rem;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    @media (min-width: 1600px) { .action-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-    @media (max-width: 1200px) { .action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    @media (max-width: 900px)  { .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (max-width: 700px)  { .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
     .action-card {
-      background: white; border-radius: 16px; padding: 1rem;
-      border: 1px solid var(--gray-200); transition: all 0.2s;
+      background: var(--surface); border-radius: var(--radius-md); padding: 0.85rem;
+      border: 1px solid var(--border); transition: border-color 0.15s, box-shadow 0.15s;
       text-decoration: none; color: inherit; display: block; cursor: pointer;
+      box-shadow: var(--shadow-xs);
     }
-    .action-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.06); border-color: var(--primary-light); }
+    .action-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
     .action-icon {
-      width: 48px; height: 48px; background: var(--primary-bg);
-      border-radius: 14px; display: flex; align-items: center; justify-content: center;
-      margin-bottom: 0.8rem; color: var(--primary); font-size: 1.3rem;
+      width: 32px; height: 32px; background: var(--primary-soft);
+      border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.65rem; color: var(--primary); font-size: 0.85rem;
     }
-    .action-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
-    .action-card p { color: var(--gray-500); font-size: 0.7rem; margin-bottom: 0.6rem; line-height: 1.4; }
-    .action-link { font-size: 0.7rem; font-weight: 600; color: var(--primary); display: inline-flex; align-items: center; gap: 4px; }
+    .action-card h3 { font-size: 0.82rem; font-weight: 600; margin-bottom: 0.15rem; color: var(--text-strong); }
+    .action-card p { color: var(--text-muted); font-size: 0.68rem; margin-bottom: 0.5rem; line-height: 1.4; }
+    .action-link { font-size: 0.68rem; font-weight: 600; color: var(--primary); display: inline-flex; align-items: center; gap: 3px; }
 
-    .map-card .action-icon { background: #ecfdf5; color: #10b981; }
-    .asset-card .action-icon { background: #fffbeb; color: #d97706; }
-    .project-card .action-icon { background: #eff6ff; color: #3b82f6; }
-    .booking-card .action-icon { background: #f5f0ff; color: #8b5cf6; }
-    .service-card .action-icon { background: #fdf2f8; color: #ec4899; }
-    .subscription-card .action-icon { background: #fef3c7; color: #d97706; }
-    .shop-card .action-icon { background: #dcfce7; color: #16a34a; }
-    .shop-card:hover { border-color: #86efac; }
+    .action-card.subscription-card .action-icon { background: var(--warning-soft); color: var(--warning); }
+    .action-card.asset-card .action-icon { background: var(--warning-soft); color: var(--warning); }
+    .action-card.project-card .action-icon { background: var(--info-soft); color: var(--info); }
+    .action-card.booking-card .action-icon { background: var(--primary-soft); color: var(--primary); }
+    .action-card.service-card .action-icon { background: var(--danger-soft); color: var(--danger); }
+    .action-card.map-card .action-icon { background: var(--success-soft); color: var(--success); }
+    .action-card.marketing-card .action-icon { background: var(--info-soft); color: var(--info); }
+    .action-card.quote-card .action-icon { background: var(--success-soft); color: var(--success); }
 
+    /* ============ QUICK LINKS ============ */
     .quick-section {
-      background: white; border-radius: 20px; padding: 1rem 1.2rem;
-      border: 1px solid var(--gray-200); margin-bottom: 1.5rem;
+      background: var(--surface); border-radius: var(--radius-md); padding: 0.85rem 1rem;
+      border: 1px solid var(--border); margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-xs);
     }
-    .quick-header { display: flex; align-items: center; gap: 8px; margin-bottom: 0.8rem; font-weight: 700; font-size: 0.85rem; }
-    .quick-header i { color: var(--primary); font-size: 0.9rem; }
-    .quick-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .quick-header {
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 0.65rem; font-weight: 600; font-size: 0.78rem;
+      color: var(--text-strong);
+    }
+    .quick-header i { color: var(--primary); font-size: 0.78rem; }
+    .quick-links { display: flex; flex-wrap: wrap; gap: 6px; }
     .quick-btn {
-      background: var(--gray-50); border: 1px solid var(--gray-200); padding: 0.45rem 1rem;
-      border-radius: 30px; color: var(--gray-600); font-weight: 500; font-size: 0.75rem;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem; border-radius: var(--radius-sm);
+      color: var(--text-body); font-weight: 500; font-size: 0.7rem;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
-    .quick-btn i { color: var(--primary); font-size: 0.7rem; }
-    .quick-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
-    .quick-btn:hover i { color: white; }
-    .quick-btn.shop-quick i { color: #16a34a; }
-    .quick-btn.shop-quick:hover { background: #16a34a; border-color: #16a34a; }
-    .quick-btn.shop-quick:hover i { color: white; }
+    .quick-btn i { color: var(--primary); font-size: 0.65rem; }
+    .quick-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 
-    /* ---------- Recent sections laid out in a responsive auto-fit grid so they fill width ---------- */
+    /* ============ RECENT LISTS ============ */
     .recent-grid {
       display: grid;
-      gap: 1.5rem;
-      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-      margin-top: 1.2rem;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      margin-top: 0.5rem;
     }
-    @media (max-width: 500px) { .recent-grid { grid-template-columns: 1fr; } }
-
-    .recent-section { margin-top: 0; }
-    .recent-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
-    .recent-header h3 { font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .recent-list { background: white; border-radius: 16px; border: 1px solid var(--gray-200); overflow: hidden; }
+    .recent-section { min-width: 0; }
+    .recent-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem; padding: 0 2px;
+    }
+    .recent-header h3 {
+      font-size: 0.8rem; font-weight: 600;
+      display: flex; align-items: center; gap: 6px; color: var(--text-strong);
+    }
+    .recent-header h3 i { color: var(--primary); font-size: 0.75rem; }
+    .recent-header a {
+      color: var(--primary); font-size: 0.68rem; font-weight: 600;
+      text-decoration: none;
+    }
+    .recent-header a:hover { text-decoration: underline; }
+    .recent-list {
+      background: var(--surface); border-radius: var(--radius-md);
+      border: 1px solid var(--border); overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
     .recent-item {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0.8rem 1rem; border-bottom: 1px solid var(--gray-100);
-      font-size: 0.8rem; cursor: pointer;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--surface-hover);
+      font-size: 0.78rem; cursor: pointer;
+      gap: 10px;
+      transition: background 0.15s;
     }
     .recent-item:last-child { border-bottom: none; }
-    .recent-item:hover { background: var(--gray-50); }
-    .status-tag {
-      padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.65rem; font-weight: 600;
-      white-space: nowrap;
+    .recent-item:hover { background: var(--surface-alt); }
+    .recent-item > div:first-child { min-width: 0; flex: 1; }
+    .recent-item strong {
+      font-weight: 600; color: var(--text-strong);
+      display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .status-active { background: #d1fae5; color: #065f46; }
-    .status-pending { background: #fef3c7; color: #92400e; }
-    .status-planning { background: #fef3c7; color: #92400e; }
-    .status-in-progress { background: #dbeafe; color: #1e40af; }
-    .status-basic { background: #f5f0ff; color: #6d28d9; }
-    .status-standard { background: #dbeafe; color: #1e40af; }
-    .status-premium { background: #fef3c7; color: #92400e; }
+    .recent-item small {
+      font-size: 0.68rem; color: var(--text-muted);
+      display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
 
-    .empty-state { text-align: center; padding: 2rem; color: var(--gray-400); font-size: 0.8rem; }
+    .status-tag {
+      padding: 0.15rem 0.5rem; border-radius: var(--radius-sm);
+      font-size: 0.62rem; font-weight: 600;
+      white-space: nowrap; flex-shrink: 0;
+      text-transform: capitalize;
+    }
+    .status-active { background: var(--success-soft); color: var(--success); }
+    .status-pending { background: var(--warning-soft); color: var(--warning); }
+    .status-planning { background: var(--warning-soft); color: var(--warning); }
+    .status-in-progress { background: var(--info-soft); color: var(--info); }
+    .status-basic { background: var(--primary-soft); color: var(--primary); }
+    .status-standard { background: var(--info-soft); color: var(--info); }
+    .status-premium { background: var(--warning-soft); color: var(--warning); }
 
-    .footer { text-align: center; padding: 1rem; color: var(--gray-400); font-size: 0.7rem; border-top: 1px solid var(--gray-200); margin-top: 1.5rem; width: 100%; }
+    .empty-state {
+      text-align: center; padding: 1.5rem 1rem; color: var(--text-muted); font-size: 0.75rem;
+    }
+    .empty-state i { font-size: 1.5rem; opacity: 0.35; display: block; margin-bottom: 0.4rem; }
 
-    @media (max-width: 768px) {
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .navbar { padding: 0.8rem 1rem; }
-      .container { padding: 1rem; }
-      .page-header h1 { font-size: 1.2rem; }
+    /* ============ MOBILE ============ */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 45;
+    }
+    .sidebar-backdrop.show { display: block; }
+
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .action-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "topbar"
+          "main";
+      }
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0;
+        width: var(--sidebar-w);
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .main { padding: 1.25rem 1rem 2rem; }
+      .topbar { padding: 0 1rem; }
+      .action-grid { grid-template-columns: repeat(2, 1fr); }
+      .profile-meta { display: none; }
+      .profile-trigger { padding: 4px; }
+      .profile-trigger .caret { display: none; }
+    }
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .action-grid { grid-template-columns: 1fr; }
+      .recent-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <nav class="navbar">
-    <a href="https://kazinni-staff.vercel.app/dashboard" class="logo" rel="noopener">
-      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="BrandInn" class="logo-img">
-      <span class="logo-text">BrandInn <span>Agency</span></span>
+<div class="shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="https://kazinni-staff.vercel.app/dashboard" class="sidebar-brand" rel="noopener">
+      <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="BrandInn">
+      <div class="sidebar-brand-text">
+        <span class="sidebar-brand-name">BrandInn</span>
+        <span class="sidebar-brand-sub">Workspace</span>
+      </div>
     </a>
-    <div class="nav-right">
-      <a href="/workspaces/brandinn/subscriptions.html" class="nav-btn subscription-nav-btn" style="background:#fef3c7; color:#92400e;">
-        <i class="fas fa-crown" aria-hidden="true"></i> Subscriptions
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Overview</div>
+      <a href="/workspaces/brandinn/index.html" class="sidebar-link active">
+        <i class="fas fa-chart-pie"></i> Dashboard
       </a>
-      <a href="/workspaces/brandinn/shop-manager.html" class="nav-btn" style="background:#dcfce7; color:#166534;">
-        <i class="fas fa-cash-register" aria-hidden="true"></i> Shop Manager
+      <a href="/workspaces/brandinn/manage-businesses.html" class="sidebar-link">
+        <i class="fas fa-store"></i> Managed Businesses
       </a>
-      <a href="/workspaces/brandinn/map.html" class="nav-btn map-btn"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Map</a>
-      <div class="user-badge">
-        <div class="user-avatar" id="userAvatar">BI</div>
-        <div class="user-info">
-          <div class="user-name" id="userName">Loading...</div>
-          <div class="user-role">Field Agent</div>
+      <a href="/workspaces/brandinn/map.html" class="sidebar-link">
+        <i class="fas fa-map-location-dot"></i> Business Map
+      </a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Revenue</div>
+      <a href="/workspaces/brandinn/subscriptions.html" class="sidebar-link">
+        <i class="fas fa-crown"></i> Billing &amp; Plans
+      </a>
+      <a href="/workspaces/brandinn/quote-manager.html" class="sidebar-link">
+        <i class="fas fa-file-invoice-dollar"></i> Quotes &amp; Invoices
+      </a>
+      <a href="/workspaces/brandinn/service-requests.html" class="sidebar-link">
+        <i class="fas fa-headset"></i> Inquiries &amp; Quotes
+        <span class="badge" id="navPendingBadge">0</span>
+      </a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Operations</div>
+      <a href="/workspaces/brandinn/projects.html" class="sidebar-link">
+        <i class="fas fa-diagram-project"></i> Projects
+      </a>
+      <a href="/workspaces/brandinn/bookings.html" class="sidebar-link">
+        <i class="fas fa-calendar-check"></i> Client Appointments
+      </a>
+      <a href="/workspaces/brandinn/asset-handover.html" class="sidebar-link">
+        <i class="fas fa-envelope-open-text"></i> Asset Handover
+      </a>
+      <a href="/workspaces/brandinn/marketing.html" class="sidebar-link">
+        <i class="fas fa-bullhorn"></i> BrandInn Ads
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <i class="far fa-copyright"></i> 2026 BrandInn Agency
+    </div>
+  </aside>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- ============ TOPBAR ============ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="topbar-breadcrumb">
+        <span>BrandInn</span>
+        <span class="sep"><i class="fas fa-chevron-right"></i></span>
+        <strong>Dashboard</strong>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <a href="/workspaces/brandinn/subscriptions.html" class="topbar-icon-btn" title="Billing & Plans">
+        <i class="fas fa-crown"></i>
+      </a>
+      <a href="/workspaces/brandinn/quote-manager.html" class="topbar-icon-btn" title="Quotes & Invoices">
+        <i class="fas fa-file-invoice-dollar"></i>
+      </a>
+
+      <div class="profile-wrap">
+        <button class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
+          <div class="profile-avatar" id="profileAvatar">BI</div>
+          <div class="profile-meta">
+            <span class="profile-name" id="profileName">Loading...</span>
+            <span class="profile-role">BrandInn Staff</span>
+          </div>
+          <i class="fas fa-chevron-down caret"></i>
+        </button>
+
+        <div class="profile-menu" id="profileMenu" role="menu">
+          <div class="profile-menu-header">
+            <div class="name" id="menuName">Loading...</div>
+            <div class="email" id="menuEmail">—</div>
+            <span class="role-pill"><i class="fas fa-shield-halved"></i> BrandInn Staff</span>
+          </div>
+          <a href="/workspaces/brandinn/profile.html" class="profile-menu-item" role="menuitem">
+            <i class="fas fa-user"></i> My Profile
+          </a>
+          <a href="/workspaces/brandinn/settings.html" class="profile-menu-item" role="menuitem">
+            <i class="fas fa-gear"></i> Workspace Settings
+          </a>
+          <div class="profile-menu-divider"></div>
+          <button class="profile-menu-item danger" id="logoutBtn" role="menuitem">
+            <i class="fas fa-right-from-bracket"></i> Sign Out
+          </button>
         </div>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <div class="container">
+  <!-- ============ MAIN ============ -->
+  <main class="main">
     <div id="errorBanner" class="error-banner" role="alert">
-      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+      <i class="fas fa-exclamation-triangle"></i>
       <span id="errorBannerText">Something went wrong loading data.</span>
     </div>
 
     <div class="page-header">
       <div>
-        <h1><i class="fas fa-chart-pie" aria-hidden="true"></i> BrandInn Dashboard <span class="last-updated" id="lastUpdated"><i class="fas fa-circle" aria-hidden="true"></i> Live</span></h1>
-        <p>Manage businesses, service requests, projects, client bookings, and shops</p>
+        <h1>
+          <i class="fas fa-chart-pie"></i> Dashboard
+          <span class="last-updated" id="lastUpdated"><i class="fas fa-circle"></i> Live</span>
+        </h1>
+        <p>Overview of businesses, inquiries, projects, appointments, and marketing activity.</p>
       </div>
     </div>
 
@@ -325,14 +683,8 @@
       <div class="skeleton-stat-card"><div><div class="skeleton skeleton-text" style="width:70px;"></div><div class="skeleton skeleton-number"></div></div><div class="skeleton skeleton-icon"></div></div>
     </div>
 
-    <!-- ACTION CARDS SKELETON — 10 cards -->
+    <!-- ACTION CARDS SKELETON -->
     <div class="action-grid" id="actionGrid">
-      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
-      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
-      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
-      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
-      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
-      <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
       <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
       <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
       <div class="skeleton-action-card"><div class="skeleton skeleton-action-icon"></div><div class="skeleton skeleton-text" style="width:70%;"></div><div class="skeleton skeleton-text" style="width:50%;"></div></div>
@@ -341,372 +693,491 @@
 
     <!-- QUICK LINKS SKELETON -->
     <div class="quick-section" id="quickSection">
-      <div class="quick-header"><i class="fas fa-bolt" aria-hidden="true"></i> Quick Actions</div>
+      <div class="quick-header"><i class="fas fa-bolt"></i> Quick Actions</div>
       <div class="quick-links" id="quickLinks">
-        <div class="skeleton skeleton-text" style="width:90px; height:32px; border-radius:30px;"></div>
-        <div class="skeleton skeleton-text" style="width:100px; height:32px; border-radius:30px;"></div>
-        <div class="skeleton skeleton-text" style="width:80px; height:32px; border-radius:30px;"></div>
-        <div class="skeleton skeleton-text" style="width:110px; height:32px; border-radius:30px;"></div>
+        <div class="skeleton skeleton-text" style="width:90px; height:28px; border-radius:6px;"></div>
+        <div class="skeleton skeleton-text" style="width:100px; height:28px; border-radius:6px;"></div>
+        <div class="skeleton skeleton-text" style="width:80px; height:28px; border-radius:6px;"></div>
+        <div class="skeleton skeleton-text" style="width:110px; height:28px; border-radius:6px;"></div>
       </div>
     </div>
 
-    <!-- RECENT LISTS: 2-column responsive grid that fills full width -->
+    <!-- RECENT LISTS -->
     <div class="recent-grid">
       <div class="recent-section">
-        <div class="recent-header"><h3><i class="fas fa-building" aria-hidden="true"></i> Recent Businesses</h3><a href="/workspaces/brandinn/manage-businesses.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
+        <div class="recent-header">
+          <h3><i class="fas fa-building"></i> Recent Businesses</h3>
+          <a href="/workspaces/brandinn/manage-businesses.html">View all</a>
+        </div>
         <div class="recent-list" id="recentBusinesses">
-          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
-          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
-        </div>
-      </div>
-
-      <div class="recent-section">
-        <div class="recent-header"><h3><i class="fas fa-headset" aria-hidden="true"></i> Recent Service Requests</h3><a href="/workspaces/brandinn/service-requests.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
-        <div class="recent-list" id="recentRequests">
-          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
-          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
-        </div>
-      </div>
-
-      <div class="recent-section">
-        <div class="recent-header"><h3><i class="fas fa-project-diagram" aria-hidden="true"></i> Active Projects</h3><a href="/workspaces/brandinn/projects.html" style="color:var(--primary); font-size:0.7rem;">View all</a></div>
-        <div class="recent-list" id="recentProjects">
-          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
-          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:6px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:6px;"></div></div>
         </div>
       </div>
 
       <div class="recent-section">
         <div class="recent-header">
-          <h3><i class="fas fa-crown" aria-hidden="true"></i> Subscription Overview</h3>
-          <a href="/workspaces/brandinn/subscriptions.html" style="color:var(--primary); font-size:0.7rem;">Manage all</a>
+          <h3><i class="fas fa-headset"></i> Recent Inquiries</h3>
+          <a href="/workspaces/brandinn/service-requests.html">View all</a>
+        </div>
+        <div class="recent-list" id="recentRequests">
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:6px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:6px;"></div></div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <div class="recent-header">
+          <h3><i class="fas fa-diagram-project"></i> Active Projects</h3>
+          <a href="/workspaces/brandinn/projects.html">View all</a>
+        </div>
+        <div class="recent-list" id="recentProjects">
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:6px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:6px;"></div></div>
+        </div>
+      </div>
+
+      <div class="recent-section">
+        <div class="recent-header">
+          <h3><i class="fas fa-crown"></i> Subscription Overview</h3>
+          <a href="/workspaces/brandinn/subscriptions.html">Manage all</a>
         </div>
         <div class="recent-list" id="recentSubscriptions">
-          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
-          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:20px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:6px;"></div></div>
+          <div class="recent-item"><div><div class="skeleton skeleton-text" style="width:140px;"></div><div class="skeleton skeleton-text" style="width:100px; margin-top:5px;"></div></div><div class="skeleton skeleton-text" style="width:60px; height:22px; border-radius:6px;"></div></div>
         </div>
       </div>
     </div>
-  </div>
+  </main>
+</div>
 
-  <div class="footer">
-    <i class="far fa-copyright" aria-hidden="true"></i> 2026 BrandInn Agency · <span id="footerStats">Loading...</span>
-  </div>
-
-  <script type="importmap">
-    {
-      "imports": {
-        "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
-        "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
-        "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
-      }
+<script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
     }
-  </script>
+  }
+</script>
 
-  <script type="module">
-    import { initializeApp } from "firebase/app";
-    import { getAuth, onAuthStateChanged } from "firebase/auth";
-    import { getDatabase, ref, get, onValue } from "firebase/database";
+<script type="module">
+  import { initializeApp } from "firebase/app";
+  import { getAuth, onAuthStateChanged, signOut } from "firebase/auth";
+  import { getDatabase, ref, get, onValue } from "firebase/database";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
-      authDomain: "mugera-e51cc.firebaseapp.com",
-      databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "mugera-e51cc",
-      storageBucket: "mugera-e51cc.firebasestorage.app",
-      messagingSenderId: "1024868637509",
-      appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+  const firebaseConfig = {
+    apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+    authDomain: "mugera-e51cc.firebaseapp.com",
+    databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "mugera-e51cc",
+    storageBucket: "mugera-e51cc.firebasestorage.app",
+    messagingSenderId: "1024868637509",
+    appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+  };
+
+  const LOGIN_URL = 'https://kazinni-staff.vercel.app';
+  const AUTH_TIMEOUT_MS = 6000;
+  const DATA_TIMEOUT_MS = 8000;
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  let allBusinesses = {};
+  let allRequests = {};
+  let allProjects = {};
+  let allBookings = {};
+  let allSubdomains = {};
+
+  const activeUnsubscribers = [];
+  let listenersAttached = false;
+  let rendered = false;
+  let authResolved = false;
+  let dataTimeoutHandle = null;
+  let authTimeoutHandle = null;
+
+  function showError(msg) {
+    const banner = document.getElementById('errorBanner');
+    const text = document.getElementById('errorBannerText');
+    if (banner && text) {
+      text.textContent = msg;
+      banner.classList.add('show');
+    }
+    console.error('[BrandInn Dashboard]', msg);
+  }
+
+  function getInitials(name) {
+    if (!name) return 'BI';
+    const cleaned = String(name).trim().replace(/\s+/g, ' ');
+    if (!cleaned) return 'BI';
+    const parts = cleaned.split(' ').filter(Boolean);
+    const initials = parts.map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    return initials || 'BI';
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : m === '>' ? '&gt;' : m);
+  }
+
+  function getStatusClass(status) {
+    const map = { active: 'status-active', pending: 'status-pending', planning: 'status-planning', 'in-progress': 'status-in-progress' };
+    return map[status] || 'status-pending';
+  }
+
+  function getPlanBadgeClass(plan) {
+    const p = (plan || 'basic').toLowerCase();
+    if (p === 'premium') return 'status-premium';
+    if (p === 'standard') return 'status-standard';
+    return 'status-basic';
+  }
+
+  function getPlanLabel(plan) {
+    const p = (plan || 'basic').toLowerCase();
+    if (p === 'premium') return 'Premium';
+    if (p === 'standard') return 'Standard';
+    return 'Basic';
+  }
+
+  function renderDashboard() {
+    const businesses = Object.values(allBusinesses).filter(b => b && b.businessName);
+    const requests = Object.values(allRequests).filter(r => r);
+    const projects = Object.values(allProjects).filter(p => p);
+    const bookings = Object.values(allBookings).filter(b => b);
+    const subdomains = Object.values(allSubdomains).filter(s => s);
+
+    const totalBiz = businesses.length;
+    const activeBiz = businesses.filter(b => b.status === 'active' || !b.status).length;
+    const pendingRequests = requests.filter(r => r.status === 'pending').length;
+    const activeProjects = projects.filter(p => p.status === 'in-progress' || p.status === 'planning').length;
+    const todayBookings = bookings.filter(b => b.date === new Date().toISOString().split('T')[0]).length;
+
+    const totalSubs = subdomains.length;
+    const basicCount = subdomains.filter(s => (s.plan || 'basic').toLowerCase() === 'basic').length;
+    const standardCount = subdomains.filter(s => (s.plan || '').toLowerCase() === 'standard').length;
+    const premiumCount = subdomains.filter(s => (s.plan || '').toLowerCase() === 'premium').length;
+
+    // Update nav badge for pending inquiries
+    const navBadge = document.getElementById('navPendingBadge');
+    if (navBadge) {
+      navBadge.textContent = pendingRequests;
+      navBadge.style.display = pendingRequests > 0 ? '' : 'none';
+    }
+
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card"><div class="stat-left"><h4>Total Businesses</h4><div class="stat-number">${totalBiz}</div><div class="stat-trend"><i class="fas fa-building"></i> Managed</div></div><div class="stat-icon"><i class="fas fa-building"></i></div></div>
+      <div class="stat-card"><div class="stat-left"><h4>Active Listings</h4><div class="stat-number">${activeBiz}</div><div class="stat-trend"><i class="fas fa-check-circle"></i> Live</div></div><div class="stat-icon"><i class="fas fa-check-circle"></i></div></div>
+      <div class="stat-card"><div class="stat-left"><h4>Pending Inquiries</h4><div class="stat-number">${pendingRequests}</div><div class="stat-trend"><i class="fas fa-clock"></i> Need attention</div></div><div class="stat-icon"><i class="fas fa-headset"></i></div></div>
+      <div class="stat-card"><div class="stat-left"><h4>Active Projects</h4><div class="stat-number">${activeProjects}</div><div class="stat-trend"><i class="fas fa-chart-line"></i> In progress</div></div><div class="stat-icon"><i class="fas fa-diagram-project"></i></div></div>
+    `;
+
+    document.getElementById('actionGrid').innerHTML = `
+      <a href="/workspaces/brandinn/manage-businesses.html" class="action-card">
+        <div class="action-icon"><i class="fas fa-store"></i></div>
+        <h3>Managed Businesses</h3>
+        <p>All businesses working with us</p>
+        <span class="action-link">Manage &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/new-business.html" class="action-card">
+        <div class="action-icon"><i class="fas fa-plus-circle"></i></div>
+        <h3>Onboard Business</h3>
+        <p>Register a new client business</p>
+        <span class="action-link">Register &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/service-requests.html" class="action-card service-card">
+        <div class="action-icon"><i class="fas fa-headset"></i></div>
+        <h3>Inquiries &amp; Quotes</h3>
+        <p>Convert client inquiries to quotes</p>
+        <span class="action-link">View &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/quote-manager.html" class="action-card quote-card">
+        <div class="action-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+        <h3>Quotes &amp; Invoices</h3>
+        <p>Build quotes, issue invoices</p>
+        <span class="action-link">Open &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/subscriptions.html" class="action-card subscription-card">
+        <div class="action-icon"><i class="fas fa-crown"></i></div>
+        <h3>Billing &amp; Plans</h3>
+        <p>Subscriptions &amp; payments</p>
+        <span class="action-link">Manage &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/projects.html" class="action-card project-card">
+        <div class="action-icon"><i class="fas fa-diagram-project"></i></div>
+        <h3>Projects</h3>
+        <p>Track project progress</p>
+        <span class="action-link">Projects &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/bookings.html" class="action-card booking-card">
+        <div class="action-icon"><i class="fas fa-calendar-check"></i></div>
+        <h3>Client Appointments</h3>
+        <p>Businesses to visit by appointment</p>
+        <span class="action-link">Bookings &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/marketing.html" class="action-card marketing-card">
+        <div class="action-icon"><i class="fas fa-bullhorn"></i></div>
+        <h3>BrandInn Ads</h3>
+        <p>Digital marketing &amp; campaigns</p>
+        <span class="action-link">Manage &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/map.html" class="action-card map-card">
+        <div class="action-icon"><i class="fas fa-map-location-dot"></i></div>
+        <h3>Business Map</h3>
+        <p>View business locations</p>
+        <span class="action-link">Open &rarr;</span>
+      </a>
+      <a href="/workspaces/brandinn/asset-handover.html" class="action-card asset-card">
+        <div class="action-icon"><i class="fas fa-envelope-open-text"></i></div>
+        <h3>Asset Handover</h3>
+        <p>Client credentials &amp; handover</p>
+        <span class="action-link">Generate &rarr;</span>
+      </a>
+    `;
+
+    document.getElementById('quickLinks').innerHTML = `
+      <a href="/workspaces/brandinn/subscriptions.html" class="quick-btn"><i class="fas fa-crown"></i> Billing (${totalSubs})</a>
+      <a href="/workspaces/brandinn/service-requests.html" class="quick-btn"><i class="fas fa-headset"></i> Inquiries (${pendingRequests})</a>
+      <a href="/workspaces/brandinn/quote-manager.html" class="quick-btn"><i class="fas fa-file-invoice-dollar"></i> Quotes</a>
+      <a href="/workspaces/brandinn/new-business.html" class="quick-btn"><i class="fas fa-plus-circle"></i> New Business</a>
+      <a href="/workspaces/brandinn/marketing.html" class="quick-btn"><i class="fas fa-bullhorn"></i> BrandInn Ads</a>
+      <a href="/workspaces/brandinn/projects.html" class="quick-btn"><i class="fas fa-diagram-project"></i> Projects</a>
+      <a href="/workspaces/brandinn/bookings.html" class="quick-btn"><i class="fas fa-calendar-check"></i> Today (${todayBookings})</a>
+    `;
+
+    const recentBiz = Object.entries(allBusinesses).map(([id, b]) => ({ id, ...b }))
+      .filter(b => b.businessName).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+    document.getElementById('recentBusinesses').innerHTML = recentBiz.length ? recentBiz.map(b => `
+      <div class="recent-item" onclick="window.location.href='/workspaces/brandinn/manage-businesses.html'">
+        <div>
+          <strong>${escapeHtml(b.businessName)}</strong>
+          <small>${escapeHtml(b.industry || 'Business')}</small>
+        </div>
+        <span class="status-tag ${b.status === 'active' ? 'status-active' : 'status-pending'}">${b.status || 'active'}</span>
+      </div>
+    `).join('') : '<div class="empty-state"><i class="fas fa-inbox"></i>No businesses yet</div>';
+
+    const recentReqs = Object.entries(allRequests).map(([id, r]) => ({ id, ...r }))
+      .filter(r => r.clientName).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+    document.getElementById('recentRequests').innerHTML = recentReqs.length ? recentReqs.map(r => `
+      <div class="recent-item" onclick="window.location.href='/workspaces/brandinn/service-requests.html'">
+        <div>
+          <strong>${escapeHtml(r.clientName)}</strong>
+          <small>${(r.services || []).length} services · ${r.urgency || 'normal'}</small>
+        </div>
+        <span class="status-tag ${getStatusClass(r.status)}">${r.status || 'pending'}</span>
+      </div>
+    `).join('') : '<div class="empty-state"><i class="fas fa-inbox"></i>No inquiries yet</div>';
+
+    const recentProj = Object.entries(allProjects).map(([id, p]) => ({ id, ...p }))
+      .filter(p => p.projectName).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+    document.getElementById('recentProjects').innerHTML = recentProj.length ? recentProj.map(p => `
+      <div class="recent-item" onclick="window.location.href='/workspaces/brandinn/projects.html'">
+        <div>
+          <strong>${escapeHtml(p.projectName)}</strong>
+          <small>${escapeHtml(p.businessName)} · ${(p.assignees || []).length} assigned</small>
+        </div>
+        <span class="status-tag ${getStatusClass(p.status)}">${p.status || 'planning'}</span>
+      </div>
+    `).join('') : '<div class="empty-state"><i class="fas fa-inbox"></i>No active projects</div>';
+
+    const recentSubs = Object.entries(allSubdomains).map(([slug, s]) => ({ slug, ...s }))
+      .filter(s => s.businessName || s.name)
+      .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
+      .slice(0, 4);
+    document.getElementById('recentSubscriptions').innerHTML = recentSubs.length ? recentSubs.map(s => {
+      const name = s.businessName || s.name || s.slug;
+      const plan = s.plan || 'basic';
+      const price = s.price || (plan === 'premium' ? 3500 : plan === 'standard' ? 2500 : 1000);
+      return `
+        <div class="recent-item" onclick="window.location.href='/workspaces/brandinn/subscriptions.html'">
+          <div>
+            <strong>${escapeHtml(name)}</strong>
+            <small>KSh ${price.toLocaleString()}/mo · ${escapeHtml(s.email || s.phone || 'No contact')}</small>
+          </div>
+          <span class="status-tag ${getPlanBadgeClass(plan)}">${getPlanLabel(plan)}</span>
+        </div>
+      `;
+    }).join('') : '<div class="empty-state"><i class="fas fa-inbox"></i>No subscriptions yet</div>';
+
+    document.getElementById('lastUpdated').innerHTML = `<i class="fas fa-circle"></i> Live · ${new Date().toLocaleTimeString()}`;
+
+    rendered = true;
+    if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
+  }
+
+  let renderQueued = false;
+  function scheduleRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => {
+      renderQueued = false;
+      try {
+        renderDashboard();
+      } catch (err) {
+        showError('Render failed: ' + (err?.message || err));
+      }
+    });
+  }
+
+  function armDataTimeout() {
+    if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+    dataTimeoutHandle = setTimeout(() => {
+      if (!rendered) {
+        showError('Data is taking longer than expected. Showing what we have.');
+        scheduleRender();
+      }
+    }, DATA_TIMEOUT_MS);
+  }
+
+  function setupListeners() {
+    if (listenersAttached) return;
+    listenersAttached = true;
+    armDataTimeout();
+
+    const safeOnValue = (path, onData) => {
+      try {
+        const unsub = onValue(
+          ref(db, path),
+          (snap) => onData(snap),
+          (err) => {
+            showError(`Could not load "${path}": ${err?.message || err}`);
+            onData({ val: () => null });
+          }
+        );
+        activeUnsubscribers.push(unsub);
+      } catch (err) {
+        showError(`Listener error for "${path}": ${err?.message || err}`);
+        onData({ val: () => null });
+      }
     };
 
-    const LOGIN_URL = 'https://kazinni-staff.vercel.app';
-    const AUTH_TIMEOUT_MS = 6000;   // if auth never resolves, render empty dashboard anyway
-    const DATA_TIMEOUT_MS = 8000;   // if no data arrives, stop showing skeletons
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    let allBusinesses = {};
-    let allRequests = {};
-    let allProjects = {};
-    let allBookings = {};
-    let allSubdomains = {};
-
-    const activeUnsubscribers = [];
-    let listenersAttached = false;
-    let rendered = false;
-    let authResolved = false;
-    let dataTimeoutHandle = null;
-    let authTimeoutHandle = null;
-
-    function showError(msg) {
-      const banner = document.getElementById('errorBanner');
-      const text = document.getElementById('errorBannerText');
-      if (banner && text) {
-        text.textContent = msg;
-        banner.classList.add('show');
-      }
-      console.error('[BrandInn Dashboard]', msg);
-    }
-
-    function getInitials(name) {
-      if (!name) return 'BI';
-      const cleaned = String(name).trim().replace(/\s+/g, ' ');
-      if (!cleaned) return 'BI';
-      const parts = cleaned.split(' ').filter(Boolean);
-      const initials = parts.map(n => n[0]).join('').toUpperCase().substring(0, 2);
-      return initials || 'BI';
-    }
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : m === '>' ? '&gt;' : m);
-    }
-
-    function getStatusClass(status) {
-      const map = { active: 'status-active', pending: 'status-pending', planning: 'status-planning', 'in-progress': 'status-in-progress' };
-      return map[status] || 'status-pending';
-    }
-
-    function getPlanBadgeClass(plan) {
-      const p = (plan || 'basic').toLowerCase();
-      if (p === 'premium') return 'status-premium';
-      if (p === 'standard') return 'status-standard';
-      return 'status-basic';
-    }
-
-    function getPlanLabel(plan) {
-      const p = (plan || 'basic').toLowerCase();
-      if (p === 'premium') return 'Premium';
-      if (p === 'standard') return 'Standard';
-      return 'Basic';
-    }
-
-    function renderDashboard() {
-      const businesses = Object.values(allBusinesses).filter(b => b && b.businessName);
-      const requests = Object.values(allRequests).filter(r => r);
-      const projects = Object.values(allProjects).filter(p => p);
-      const bookings = Object.values(allBookings).filter(b => b);
-      const subdomains = Object.values(allSubdomains).filter(s => s);
-
-      const totalBiz = businesses.length;
-      const activeBiz = businesses.filter(b => b.status === 'active' || !b.status).length;
-      const pendingRequests = requests.filter(r => r.status === 'pending').length;
-      const activeProjects = projects.filter(p => p.status === 'in-progress' || p.status === 'planning').length;
-      const todayBookings = bookings.filter(b => b.date === new Date().toISOString().split('T')[0]).length;
-
-      const totalSubs = subdomains.length;
-      const basicCount = subdomains.filter(s => (s.plan || 'basic').toLowerCase() === 'basic').length;
-      const standardCount = subdomains.filter(s => (s.plan || '').toLowerCase() === 'standard').length;
-      const premiumCount = subdomains.filter(s => (s.plan || '').toLowerCase() === 'premium').length;
-
-      document.getElementById('statsGrid').innerHTML = `
-        <div class="stat-card"><div class="stat-left"><h4>Total Businesses</h4><div class="stat-number">${totalBiz}</div><div class="stat-trend"><i class="fas fa-building" aria-hidden="true"></i> Registered</div></div><div class="stat-icon"><i class="fas fa-building" aria-hidden="true"></i></div></div>
-        <div class="stat-card"><div class="stat-left"><h4>Active Listings</h4><div class="stat-number">${activeBiz}</div><div class="stat-trend"><i class="fas fa-check-circle" aria-hidden="true"></i> Live</div></div><div class="stat-icon"><i class="fas fa-check-circle" aria-hidden="true"></i></div></div>
-        <div class="stat-card"><div class="stat-left"><h4>Pending Requests</h4><div class="stat-number">${pendingRequests}</div><div class="stat-trend"><i class="fas fa-clock" aria-hidden="true"></i> Need attention</div></div><div class="stat-icon"><i class="fas fa-headset" aria-hidden="true"></i></div></div>
-        <div class="stat-card"><div class="stat-left"><h4>Active Projects</h4><div class="stat-number">${activeProjects}</div><div class="stat-trend"><i class="fas fa-chart-line" aria-hidden="true"></i> In progress</div></div><div class="stat-icon"><i class="fas fa-project-diagram" aria-hidden="true"></i></div></div>
-      `;
-
-      document.getElementById('actionGrid').innerHTML = `
-        <a href="/workspaces/brandinn/subscriptions.html" class="action-card subscription-card">
-          <div class="action-icon"><i class="fas fa-crown" aria-hidden="true"></i></div>
-          <h3>Subscriptions</h3>
-          <p>Manage plans & billing</p>
-          <span class="action-link">Manage →</span>
-        </a>
-        <a href="/workspaces/brandinn/shop-manager.html" class="action-card shop-card">
-          <div class="action-icon"><i class="fas fa-cash-register" aria-hidden="true"></i></div>
-          <h3>Shop Manager</h3>
-          <p>Products, orders & settings</p>
-          <span class="action-link">Manage →</span>
-        </a>
-        <a href="/workspaces/brandinn/new-business.html" class="action-card"><div class="action-icon"><i class="fas fa-plus-circle" aria-hidden="true"></i></div><h3>List Business</h3><p>Register new business</p><span class="action-link">Register →</span></a>
-        <a href="/workspaces/brandinn/list-business.html" class="action-card"><div class="action-icon"><i class="fas fa-file-alt" aria-hidden="true"></i></div><h3>Landing Page</h3><p>Create client landing page</p><span class="action-link">Create →</span></a>
-        <a href="/workspaces/brandinn/manage-businesses.html" class="action-card"><div class="action-icon"><i class="fas fa-store" aria-hidden="true"></i></div><h3>Businesses</h3><p>Manage all listings</p><span class="action-link">Manage →</span></a>
-        <a href="/workspaces/brandinn/service-requests.html" class="action-card service-card"><div class="action-icon"><i class="fas fa-headset" aria-hidden="true"></i></div><h3>Service Requests</h3><p>View client inquiries</p><span class="action-link">View →</span></a>
-        <a href="/workspaces/brandinn/projects.html" class="action-card project-card"><div class="action-icon"><i class="fas fa-project-diagram" aria-hidden="true"></i></div><h3>Projects</h3><p>Track project progress</p><span class="action-link">Projects →</span></a>
-        <a href="/workspaces/brandinn/bookings.html" class="action-card booking-card"><div class="action-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></div><h3>Bookings</h3><p>Client appointments</p><span class="action-link">Bookings →</span></a>
-        <a href="/workspaces/brandinn/map.html" class="action-card map-card"><div class="action-icon"><i class="fas fa-map-location-dot" aria-hidden="true"></i></div><h3>Business Map</h3><p>View locations</p><span class="action-link">Open →</span></a>
-        <a href="/workspaces/brandinn/asset-handover.html" class="action-card asset-card"><div class="action-icon"><i class="fas fa-envelope-open-text" aria-hidden="true"></i></div><h3>Asset Handover</h3><p>Client credentials</p><span class="action-link">Generate →</span></a>
-      `;
-
-      document.getElementById('quickLinks').innerHTML = `
-        <a href="/workspaces/brandinn/subscriptions.html" class="quick-btn" aria-label="Subscriptions"><i class="fas fa-crown" aria-hidden="true"></i> Subscriptions (${totalSubs})</a>
-        <a href="/workspaces/brandinn/shop-manager.html" class="quick-btn shop-quick" aria-label="Shop Manager"><i class="fas fa-cash-register" aria-hidden="true"></i> Shop Manager</a>
-        <a href="/workspaces/brandinn/new-business.html" class="quick-btn" aria-label="New Business"><i class="fas fa-plus-circle" aria-hidden="true"></i> New Business</a>
-        <a href="/workspaces/brandinn/list-business.html" class="quick-btn" aria-label="Landing Page"><i class="fas fa-file-alt" aria-hidden="true"></i> Landing Page</a>
-        <a href="/workspaces/brandinn/service-requests.html" class="quick-btn" aria-label="Service Requests"><i class="fas fa-headset" aria-hidden="true"></i> Requests (${pendingRequests})</a>
-        <a href="/workspaces/brandinn/projects.html" class="quick-btn" aria-label="Projects"><i class="fas fa-project-diagram" aria-hidden="true"></i> Projects</a>
-        <a href="/workspaces/brandinn/bookings.html" class="quick-btn" aria-label="Today's Bookings"><i class="fas fa-calendar-check" aria-hidden="true"></i> Today (${todayBookings})</a>
-      `;
-
-      const recentBiz = Object.entries(allBusinesses).map(([id, b]) => ({ id, ...b }))
-        .filter(b => b.businessName).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
-      document.getElementById('recentBusinesses').innerHTML = recentBiz.length ? recentBiz.map(b => `
-        <div class="recent-item" onclick="window.location.href='/workspaces/brandinn/manage-businesses.html'">
-          <div><strong>${escapeHtml(b.businessName)}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${escapeHtml(b.industry || 'Business')}</span></div>
-          <span class="status-tag ${b.status === 'active' ? 'status-active' : 'status-pending'}">${b.status || 'active'}</span>
-        </div>
-      `).join('') : '<div class="empty-state">No businesses yet</div>';
-
-      const recentReqs = Object.entries(allRequests).map(([id, r]) => ({ id, ...r }))
-        .filter(r => r.clientName).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
-      document.getElementById('recentRequests').innerHTML = recentReqs.length ? recentReqs.map(r => `
-        <div class="recent-item" onclick="window.location.href='/workspaces/brandinn/service-requests.html'">
-          <div><strong>${escapeHtml(r.clientName)}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${r.services?.length || 0} services · ${r.urgency || 'normal'}</span></div>
-          <span class="status-tag ${getStatusClass(r.status)}">${r.status || 'pending'}</span>
-        </div>
-      `).join('') : '<div class="empty-state">No service requests</div>';
-
-      const recentProj = Object.entries(allProjects).map(([id, p]) => ({ id, ...p }))
-        .filter(p => p.projectName).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
-      document.getElementById('recentProjects').innerHTML = recentProj.length ? recentProj.map(p => `
-        <div class="recent-item" onclick="window.location.href='/workspaces/brandinn/projects.html'">
-          <div><strong>${escapeHtml(p.projectName)}</strong><br><span style="font-size:0.7rem;color:var(--gray-500);">${escapeHtml(p.businessName)} · ${p.assignees?.length || 0} assigned</span></div>
-          <span class="status-tag ${getStatusClass(p.status)}">${p.status || 'planning'}</span>
-        </div>
-      `).join('') : '<div class="empty-state">No active projects</div>';
-
-      const recentSubs = Object.entries(allSubdomains).map(([slug, s]) => ({ slug, ...s }))
-        .filter(s => s.businessName || s.name)
-        .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
-        .slice(0, 4);
-      document.getElementById('recentSubscriptions').innerHTML = recentSubs.length ? recentSubs.map(s => {
-        const name = s.businessName || s.name || s.slug;
-        const plan = s.plan || 'basic';
-        const price = s.price || (plan === 'premium' ? 3500 : plan === 'standard' ? 2500 : 1000);
-        return `
-          <div class="recent-item" onclick="window.location.href='/workspaces/brandinn/subscriptions.html'">
-            <div>
-              <strong>${escapeHtml(name)}</strong><br>
-              <span style="font-size:0.7rem;color:var(--gray-500);">KSh ${price.toLocaleString()}/mo · ${escapeHtml(s.email || s.phone || 'No contact')}</span>
-            </div>
-            <span class="status-tag ${getPlanBadgeClass(plan)}">${getPlanLabel(plan)}</span>
-          </div>
-        `;
-      }).join('') : '<div class="empty-state">No subscriptions yet</div>';
-
-      document.getElementById('footerStats').textContent = `${totalBiz} businesses · ${pendingRequests} pending · ${activeProjects} active projects · ${totalSubs} subscriptions (${basicCount}B / ${standardCount}S / ${premiumCount}P)`;
-      document.getElementById('lastUpdated').innerHTML = `<i class="fas fa-circle" aria-hidden="true" style="color:#10b981;"></i> Live · ${new Date().toLocaleTimeString()}`;
-
-      rendered = true;
-      if (dataTimeoutHandle) { clearTimeout(dataTimeoutHandle); dataTimeoutHandle = null; }
-    }
-
-    let renderQueued = false;
-    function scheduleRender() {
-      if (renderQueued) return;
-      renderQueued = true;
-      requestAnimationFrame(() => {
-        renderQueued = false;
-        try {
-          renderDashboard();
-        } catch (err) {
-          showError('Render failed: ' + (err?.message || err));
-        }
-      });
-    }
-
-    // Safety net: if for any reason no data arrives, still render skeletons → empty state
-    function armDataTimeout() {
-      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
-      dataTimeoutHandle = setTimeout(() => {
-        if (!rendered) {
-          showError('Data is taking longer than expected. Showing what we have.');
-          scheduleRender();
-        }
-      }, DATA_TIMEOUT_MS);
-    }
-
-    function setupListeners() {
-      if (listenersAttached) return;
-      listenersAttached = true;
-      armDataTimeout();
-
-      const safeOnValue = (path, onData) => {
-        try {
-          const unsub = onValue(
-            ref(db, path),
-            (snap) => onData(snap),
-            (err) => {
-              showError(`Could not load "${path}": ${err?.message || err}`);
-              onData({ val: () => null });
-            }
-          );
-          activeUnsubscribers.push(unsub);
-        } catch (err) {
-          showError(`Listener error for "${path}": ${err?.message || err}`);
-          onData({ val: () => null });
-        }
-      };
-
-      safeOnValue('brandinn_subdomains', (snap) => {
-        const data = snap.val() || {};
-        allBusinesses = data;
-        allSubdomains = data;
-        scheduleRender();
-      });
-      safeOnValue('brandinn_service_requests', (snap) => {
-        allRequests = snap.val() || {};
-        scheduleRender();
-      });
-      safeOnValue('brandinn_projects', (snap) => {
-        allProjects = snap.val() || {};
-        scheduleRender();
-      });
-      safeOnValue('brandinn_bookings', (snap) => {
-        allBookings = snap.val() || {};
-        scheduleRender();
-      });
-    }
-
-    window.addEventListener('beforeunload', () => {
-      activeUnsubscribers.forEach((unsub) => {
-        try { unsub(); } catch (_) { /* noop */ }
-      });
-      activeUnsubscribers.length = 0;
-      if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
-      if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+    safeOnValue('brandinn_subdomains', (snap) => {
+      const data = snap.val() || {};
+      allBusinesses = data;
+      allSubdomains = data;
+      scheduleRender();
     });
-
-    // ---- Auth ----
-    // Safety: if onAuthStateChanged never fires (slow net, blocked SDK, etc.),
-    // render an empty dashboard so the page isn't stuck on skeletons forever.
-    authTimeoutHandle = setTimeout(() => {
-      if (!authResolved && !rendered) {
-        showError('Authentication is taking too long. Rendering dashboard with available data.');
-        setupListeners();
-      }
-    }, AUTH_TIMEOUT_MS);
-
-    onAuthStateChanged(auth, async (user) => {
-      authResolved = true;
-      if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
-
-      if (user) {
-        let userName = user.email?.split('@')[0] || 'Agent';
-        try {
-          // Race the profile fetch against a short timeout so a slow read can't hang the UI
-          const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
-          const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('profile timeout')), 3000)
-          );
-          const userSnap = await Promise.race([profilePromise, timeoutPromise]);
-          if (userSnap && userSnap.exists && userSnap.exists()) {
-            userName = userSnap.val().name || userName;
-          }
-        } catch (err) {
-          // Non-fatal — fall back to email-derived name
-          console.warn('[BrandInn Dashboard] User profile fetch issue:', err?.message || err);
-        }
-        document.getElementById('userName').textContent = userName;
-        document.getElementById('userAvatar').textContent = getInitials(userName);
-        setupListeners();
-      } else {
-        // Not logged in → send to staff portal
-        window.location.href = LOGIN_URL;
-      }
+    safeOnValue('brandinn_service_requests', (snap) => {
+      allRequests = snap.val() || {};
+      scheduleRender();
     });
-  </script>
+    safeOnValue('brandinn_projects', (snap) => {
+      allProjects = snap.val() || {};
+      scheduleRender();
+    });
+    safeOnValue('brandinn_bookings', (snap) => {
+      allBookings = snap.val() || {};
+      scheduleRender();
+    });
+  }
+
+  window.addEventListener('beforeunload', () => {
+    activeUnsubscribers.forEach((unsub) => {
+      try { unsub(); } catch (_) { /* noop */ }
+    });
+    activeUnsubscribers.length = 0;
+    if (dataTimeoutHandle) clearTimeout(dataTimeoutHandle);
+    if (authTimeoutHandle) clearTimeout(authTimeoutHandle);
+  });
+
+  // ============ PROFILE DROPDOWN ============
+  const profileTrigger = document.getElementById('profileTrigger');
+  const profileMenu = document.getElementById('profileMenu');
+
+  function closeProfileMenu() {
+    profileMenu.classList.remove('open');
+    profileTrigger.classList.remove('open');
+    profileTrigger.setAttribute('aria-expanded', 'false');
+  }
+
+  profileTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = profileMenu.classList.contains('open');
+    if (isOpen) {
+      closeProfileMenu();
+    } else {
+      profileMenu.classList.add('open');
+      profileTrigger.classList.add('open');
+      profileTrigger.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!profileMenu.contains(e.target) && !profileTrigger.contains(e.target)) {
+      closeProfileMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeProfileMenu();
+  });
+
+  // ============ LOGOUT ============
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      console.warn('Sign out error:', err);
+    }
+    window.location.href = LOGIN_URL;
+  });
+
+  // ============ MOBILE SIDEBAR ============
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const sidebar = document.getElementById('sidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    sidebarBackdrop.classList.remove('show');
+  }
+
+  mobileMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sidebar.classList.toggle('open');
+    sidebarBackdrop.classList.toggle('show');
+  });
+  sidebarBackdrop.addEventListener('click', closeSidebar);
+
+  // ============ AUTH ============
+  authTimeoutHandle = setTimeout(() => {
+    if (!authResolved && !rendered) {
+      showError('Authentication is taking too long. Rendering dashboard with available data.');
+      setupListeners();
+    }
+  }, AUTH_TIMEOUT_MS);
+
+  onAuthStateChanged(auth, async (user) => {
+    authResolved = true;
+    if (authTimeoutHandle) { clearTimeout(authTimeoutHandle); authTimeoutHandle = null; }
+
+    if (user) {
+      let userName = user.email?.split('@')[0] || 'Staff';
+      try {
+        const profilePromise = get(ref(db, `brandinn_users/${user.uid}`));
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('profile timeout')), 3000)
+        );
+        const userSnap = await Promise.race([profilePromise, timeoutPromise]);
+        if (userSnap && userSnap.exists && userSnap.exists()) {
+          userName = userSnap.val().name || userName;
+        }
+      } catch (err) {
+        console.warn('[BrandInn Dashboard] User profile fetch issue:', err?.message || err);
+      }
+
+      // Display: no personal titles — everyone is "BrandInn Staff"
+      document.getElementById('profileName').textContent = userName;
+      document.getElementById('profileAvatar').textContent = getInitials(userName);
+      document.getElementById('menuName').textContent = userName;
+      document.getElementById('menuEmail').textContent = user.email || '—';
+
+      setupListeners();
+    } else {
+      window.location.href = LOGIN_URL;
+    }
+  });
+</script>
 </body>
 </html>
