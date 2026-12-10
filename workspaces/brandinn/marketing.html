@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KazInni Workspaces | BrandInn Ads</title>
+
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --text-strong: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --surface-hover: #f1f5f9;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --info: #2563eb;
+            --info-soft: #eff6ff;
+            --meta: #1877f2;
+            --meta-soft: #eff6ff;
+            --instagram: #e1306c;
+            --instagram-soft: #fdf2f8;
+            --tiktok: #0f172a;
+            --tiktok-soft: #f1f5f9;
+            --twitter: #0f172a;
+            --linkedin: #0a66c2;
+            --linkedin-soft: #eff6ff;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.18);
+            --sidebar-w: 220px;
+            --topbar-h: 56px;
+        }
+
+        html, body { width: 100%; overflow-x: hidden; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            background: var(--surface-alt);
+            color: var(--text-body);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ============ LOGIN ============ */
+        .login-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2000;
+        }
+        .login-card {
+            background: var(--surface); max-width: 400px; width: 90%;
+            border-radius: var(--radius-lg); padding: 2rem; text-align: center;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+        }
+        .login-icon {
+            width: 56px; height: 56px; background: var(--primary);
+            border-radius: var(--radius-md); display: flex;
+            align-items: center; justify-content: center; margin: 0 auto 1rem;
+        }
+        .login-icon i { font-size: 1.5rem; color: white; }
+        .login-card h2 {
+            font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem;
+            color: var(--text-strong);
+        }
+        .login-card p { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1.25rem; }
+        .login-card input {
+            width: 100%; padding: 0.65rem 0.85rem; margin: 0.5rem 0;
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 0.85rem; font-family: inherit;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            background: var(--surface);
+        }
+        .login-card input:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .login-btn {
+            width: 100%; background: var(--primary); color: white; border: none;
+            padding: 0.7rem; border-radius: var(--radius-sm);
+            font-weight: 600; font-size: 0.85rem; cursor: pointer;
+            margin-top: 0.75rem; transition: background 0.15s; font-family: inherit;
+        }
+        .login-btn:hover { background: var(--primary-hover); }
+        .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .login-error { color: var(--danger); font-size: 0.78rem; margin-top: 0.75rem; }
+
+        #dashboardMain { display: none; }
+
+        /* ============ SHELL ============ */
+        .shell {
+            display: grid;
+            grid-template-columns: var(--sidebar-w) 1fr;
+            grid-template-rows: var(--topbar-h) 1fr;
+            grid-template-areas:
+                "sidebar topbar"
+                "sidebar main";
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* ---------- Sidebar ---------- */
+        .sidebar {
+            grid-area: sidebar;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            position: sticky; top: 0; height: 100vh;
+            z-index: 50; overflow-y: auto;
+        }
+        .sidebar-brand {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0 1rem; height: var(--topbar-h);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0; text-decoration: none;
+        }
+        .sidebar-brand img { width: 28px; height: 28px; border-radius: var(--radius-sm); object-fit: contain; }
+        .sidebar-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+        .sidebar-brand-name { font-weight: 700; font-size: 0.92rem; color: var(--text-strong); letter-spacing: -0.3px; }
+        .sidebar-brand-sub { font-weight: 500; font-size: 0.65rem; color: var(--text-muted); }
+
+        .sidebar-section { padding: 0.9rem 0.65rem 0.4rem; }
+        .sidebar-section-label {
+            font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.6px; color: var(--text-muted);
+            padding: 0 0.6rem 0.4rem;
+        }
+        .sidebar-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0.5rem 0.65rem; border-radius: var(--radius-sm);
+            color: var(--text-body); text-decoration: none;
+            font-size: 0.8rem; font-weight: 500; margin-bottom: 1px;
+            transition: background 0.15s, color 0.15s;
+        }
+        .sidebar-link i {
+            width: 16px; text-align: center; font-size: 0.82rem;
+            color: var(--text-muted); flex-shrink: 0;
+        }
+        .sidebar-link:hover { background: var(--surface-hover); color: var(--text-strong); }
+        .sidebar-link:hover i { color: var(--primary); }
+        .sidebar-link.active {
+            background: var(--primary-soft); color: var(--primary); font-weight: 600;
+        }
+        .sidebar-link.active i { color: var(--primary); }
+
+        .sidebar-footer {
+            margin-top: auto; padding: 0.75rem 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.65rem; color: var(--text-muted);
+            line-height: 1.4; flex-shrink: 0;
+        }
+
+        /* ---------- Topbar ---------- */
+        .topbar {
+            grid-area: topbar;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 1.5rem;
+            position: sticky; top: 0; z-index: 40;
+            gap: 1rem;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .topbar-breadcrumb {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.8rem; color: var(--text-muted); min-width: 0;
+        }
+        .topbar-breadcrumb strong { color: var(--text-strong); font-weight: 600; }
+        .topbar-breadcrumb .sep { font-size: 0.6rem; color: var(--border-strong); }
+        .mobile-menu-btn {
+            display: none; background: transparent; border: none;
+            width: 32px; height: 32px; border-radius: var(--radius-sm);
+            color: var(--text-body); cursor: pointer; font-size: 0.9rem;
+            align-items: center; justify-content: center;
+        }
+        .mobile-menu-btn:hover { background: var(--surface-hover); }
+
+        .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+        /* ---------- Profile dropdown ---------- */
+        .profile-wrap { position: relative; }
+        .profile-trigger {
+            display: flex; align-items: center; gap: 8px;
+            padding: 4px 8px 4px 4px;
+            border-radius: var(--radius-sm);
+            background: transparent; border: 1px solid transparent;
+            cursor: pointer; font-family: inherit;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .profile-trigger:hover { background: var(--surface-hover); border-color: var(--border); }
+        .profile-trigger.open { background: var(--surface-hover); border-color: var(--border); }
+        .profile-avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.7rem;
+            flex-shrink: 0; letter-spacing: 0.5px;
+        }
+        .profile-meta { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+        .profile-name {
+            font-size: 0.78rem; font-weight: 600; color: var(--text-strong);
+            max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .profile-role {
+            font-size: 0.62rem; font-weight: 600; color: var(--primary);
+            text-transform: uppercase; letter-spacing: 0.4px;
+        }
+        .profile-trigger .caret {
+            color: var(--text-muted); font-size: 0.6rem;
+            transition: transform 0.15s; margin-left: 2px;
+        }
+        .profile-trigger.open .caret { transform: rotate(180deg); }
+
+        .profile-menu {
+            position: absolute; top: calc(100% + 6px); right: 0;
+            min-width: 230px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            padding: 4px; z-index: 200;
+            display: none; animation: menuIn 0.15s ease;
+        }
+        .profile-menu.open { display: block; }
+        @keyframes menuIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .profile-menu-header {
+            padding: 0.65rem 0.75rem 0.55rem;
+            border-bottom: 1px solid var(--border); margin-bottom: 4px;
+        }
+        .profile-menu-header .name {
+            font-size: 0.82rem; font-weight: 600; color: var(--text-strong);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .profile-menu-header .email {
+            font-size: 0.7rem; color: var(--text-muted);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            margin-top: 1px;
+        }
+        .profile-menu-header .role-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: var(--primary-soft); color: var(--primary);
+            padding: 1px 7px; border-radius: 20px;
+            font-size: 0.6rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.4px; margin-top: 6px;
+        }
+        .profile-menu-item {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-sm);
+            background: transparent; border: none;
+            color: var(--text-body); text-align: left;
+            font-size: 0.8rem; font-weight: 500; font-family: inherit;
+            cursor: pointer; text-decoration: none;
+            transition: background 0.15s, color 0.15s;
+        }
+        .profile-menu-item i {
+            width: 14px; text-align: center; color: var(--text-muted); font-size: 0.78rem;
+        }
+        .profile-menu-item:hover { background: var(--surface-hover); color: var(--text-strong); }
+        .profile-menu-item:hover i { color: var(--primary); }
+        .profile-menu-item.danger { color: var(--danger); }
+        .profile-menu-item.danger i { color: var(--danger); }
+        .profile-menu-item.danger:hover { background: var(--danger-soft); color: var(--danger); }
+        .profile-menu-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+        /* ---------- Main ---------- */
+        .main {
+            grid-area: main;
+            padding: 1.5rem 1.75rem 2rem;
+            overflow-x: hidden;
+            min-width: 0;
+        }
+
+        .page-header { margin-bottom: 1.25rem; }
+        .page-header h1 {
+            font-size: 1.4rem; font-weight: 700; color: var(--text-strong);
+            display: flex; align-items: center; gap: 8px;
+            letter-spacing: -0.3px;
+        }
+        .page-header h1 > i { color: var(--primary); font-size: 1.1rem; }
+        .page-header p { color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem; }
+
+        /* ============ TABS ============ */
+        .page-tabs {
+            display: inline-flex; gap: 2px; margin-bottom: 1.25rem;
+            background: var(--surface); padding: 3px; border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+        .page-tab {
+            background: transparent; border: none;
+            padding: 0.5rem 1rem; border-radius: 7px;
+            font-size: 0.78rem; font-weight: 500; color: var(--text-muted);
+            cursor: pointer; transition: all 0.15s;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: inherit; white-space: nowrap;
+        }
+        .page-tab:hover { color: var(--text-strong); }
+        .page-tab.active { background: var(--primary); color: white; font-weight: 600; }
+        .page-tab.active:hover { background: var(--primary); }
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+
+        /* ============ STATS ============ */
+        .stats-grid {
+            display: grid; gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .stat-card {
+            background: var(--surface); border-radius: var(--radius-md); padding: 0.85rem 1rem;
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            box-shadow: var(--shadow-xs);
+        }
+        .stat-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+        .stat-left h4 {
+            font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 0.3rem;
+        }
+        .stat-number { font-size: 1.35rem; font-weight: 700; color: var(--text-strong); line-height: 1.1; }
+        .stat-trend {
+            font-size: 0.65rem; margin-top: 3px;
+            display: flex; align-items: center; gap: 4px; color: var(--text-muted);
+        }
+        .stat-trend i { font-size: 0.6rem; }
+        .stat-icon {
+            width: 36px; height: 36px; background: var(--primary-soft);
+            border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+            color: var(--primary); font-size: 0.9rem; flex-shrink: 0;
+        }
+        .stat-icon.meta { background: var(--meta-soft); color: var(--meta); }
+        .stat-icon.instagram { background: var(--instagram-soft); color: var(--instagram); }
+        .stat-icon.success { background: var(--success-soft); color: var(--success); }
+        .stat-icon.warning { background: var(--warning-soft); color: var(--warning); }
+        .stat-icon.info { background: var(--info-soft); color: var(--info); }
+
+        /* ============ TOOLBAR ============ */
+        .toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 1rem; flex-wrap: wrap;
+        }
+        .filter-group {
+            display: inline-flex;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-md); padding: 3px; gap: 2px;
+            flex-wrap: wrap;
+        }
+        .filter-pill {
+            background: transparent; border: none;
+            padding: 0.4rem 0.75rem; border-radius: 7px;
+            font-size: 0.78rem; font-weight: 500; color: var(--text-muted);
+            cursor: pointer; transition: all 0.15s;
+            display: inline-flex; align-items: center; gap: 5px;
+            font-family: inherit; white-space: nowrap;
+        }
+        .filter-pill:hover { color: var(--text-strong); background: var(--surface-hover); }
+        .filter-pill.active { background: var(--primary); color: white; font-weight: 600; }
+        .filter-pill.active:hover { background: var(--primary); }
+        .filter-pill .count {
+            background: rgba(15, 23, 42, 0.06); padding: 0.05rem 0.45rem;
+            border-radius: 20px; font-size: 0.65rem; font-weight: 600;
+        }
+        .filter-pill.active .count { background: rgba(255, 255, 255, 0.22); }
+
+        .search-box {
+            display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px;
+            max-width: 420px;
+        }
+        .search-input-wrapper { flex: 1; position: relative; }
+        .search-input-wrapper i {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); font-size: 0.78rem;
+        }
+        .search-input {
+            width: 100%; padding: 0.5rem 0.75rem 0.5rem 32px;
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 0.82rem; background: var(--surface);
+            transition: border-color 0.15s, box-shadow 0.15s;
+            font-family: inherit;
+        }
+        .search-input:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .reset-btn {
+            background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+            padding: 0.5rem 0.85rem; border-radius: var(--radius-sm);
+            font-weight: 500; font-size: 0.78rem; cursor: pointer;
+            white-space: nowrap; font-family: inherit;
+            transition: all 0.15s;
+        }
+        .reset-btn:hover { background: var(--surface-hover); color: var(--text-body); }
+
+        .primary-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 0.5rem 0.85rem; border-radius: var(--radius-sm);
+            font-weight: 600; font-size: 0.78rem; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: background 0.15s; font-family: inherit;
+            white-space: nowrap;
+        }
+        .primary-btn:hover { background: var(--primary-hover); }
+
+        /* ============ ACCOUNT CARDS ============ */
+        .accounts-grid {
+            display: grid;
+            gap: 0.75rem;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            margin-bottom: 1.5rem;
+        }
+        .account-card {
+            background: var(--surface); border-radius: var(--radius-md);
+            border: 1px solid var(--border); padding: 1rem;
+            box-shadow: var(--shadow-xs);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .account-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+        .account-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; margin-bottom: 0.75rem;
+        }
+        .account-avatar {
+            width: 38px; height: 38px; border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; flex-shrink: 0;
+            color: white;
+        }
+        .account-avatar.meta { background: var(--meta); }
+        .account-avatar.instagram { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); }
+        .account-avatar.tiktok { background: var(--tiktok); }
+        .account-avatar.twitter { background: var(--twitter); }
+        .account-avatar.linkedin { background: var(--linkedin); }
+        .account-avatar.other { background: var(--primary); }
+        .account-info { flex: 1; min-width: 0; }
+        .account-name {
+            font-weight: 600; color: var(--text-strong); font-size: 0.85rem;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .account-handle {
+            font-size: 0.7rem; color: var(--text-muted);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            margin-top: 1px;
+        }
+        .account-platform-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 0.15rem 0.5rem; border-radius: var(--radius-sm);
+            font-size: 0.6rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.3px;
+            flex-shrink: 0;
+        }
+        .platform-meta { background: var(--meta-soft); color: var(--meta); }
+        .platform-instagram { background: var(--instagram-soft); color: var(--instagram); }
+        .platform-tiktok { background: var(--tiktok-soft); color: var(--tiktok); }
+        .platform-twitter { background: var(--surface-hover); color: var(--twitter); }
+        .platform-linkedin { background: var(--linkedin-soft); color: var(--linkedin); }
+        .platform-other { background: var(--primary-soft); color: var(--primary); }
+
+        .account-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            margin-bottom: 0.75rem;
+            padding: 0.65rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+        .account-stat { text-align: center; }
+        .account-stat-value {
+            font-size: 0.92rem; font-weight: 700; color: var(--text-strong);
+            line-height: 1.1;
+        }
+        .account-stat-label {
+            font-size: 0.6rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.3px;
+            margin-top: 2px; font-weight: 600;
+        }
+        .account-stat-trend {
+            font-size: 0.6rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 2px;
+            margin-top: 2px;
+        }
+        .account-stat-trend.up { color: var(--success); }
+        .account-stat-trend.down { color: var(--danger); }
+        .account-stat-trend.flat { color: var(--text-muted); }
+
+        .account-meta-row {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.7rem; color: var(--text-muted); gap: 8px; flex-wrap: wrap;
+        }
+        .account-meta-row i { font-size: 0.65rem; margin-right: 3px; }
+        .account-actions {
+            display: flex; gap: 4px; margin-top: 0.75rem;
+        }
+        .mini-btn {
+            flex: 1; padding: 0.4rem 0.5rem; border-radius: var(--radius-sm);
+            font-size: 0.7rem; font-weight: 600; cursor: pointer;
+            border: 1px solid var(--border); background: var(--surface);
+            color: var(--text-body); font-family: inherit;
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            transition: all 0.15s;
+        }
+        .mini-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+        .mini-btn.primary { background: var(--primary); color: white; border-color: var(--primary); }
+        .mini-btn.primary:hover { background: var(--primary-hover); }
+
+        /* ============ TABLE (campaigns, posts) ============ */
+        .table-container {
+            background: var(--surface); border-radius: var(--radius-md); border: 1px solid var(--border);
+            overflow-x: auto; box-shadow: var(--shadow-xs);
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
+        th {
+            text-align: left; padding: 0.65rem 1rem;
+            font-weight: 600; font-size: 0.68rem;
+            color: var(--text-muted); text-transform: uppercase;
+            letter-spacing: 0.4px; border-bottom: 1px solid var(--border);
+            background: var(--surface-alt); white-space: nowrap;
+        }
+        td { padding: 0.7rem 1rem; border-bottom: 1px solid var(--surface-hover); font-size: 0.8rem; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: var(--surface-alt); }
+
+        .cell-avatar { display: flex; align-items: center; gap: 10px; }
+        .cell-avatar-avatar {
+            width: 28px; height: 28px; border-radius: var(--radius-sm);
+            background: var(--primary-soft); color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.65rem; flex-shrink: 0;
+        }
+        .cell-avatar-info { min-width: 0; }
+        .cell-avatar-name {
+            font-weight: 600; color: var(--text-strong); font-size: 0.8rem;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .cell-avatar-sub {
+            font-size: 0.68rem; color: var(--text-muted);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+
+        .amount-cell { font-weight: 600; color: var(--text-strong); }
+
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 0.18rem 0.55rem; border-radius: var(--radius-sm);
+            font-size: 0.65rem; font-weight: 600; text-transform: capitalize;
+        }
+        .status-active { background: var(--success-soft); color: var(--success); }
+        .status-paused { background: var(--warning-soft); color: var(--warning); }
+        .status-draft { background: var(--surface-hover); color: var(--text-muted); }
+        .status-completed { background: var(--info-soft); color: var(--info); }
+        .status-archived { background: var(--surface-hover); color: var(--text-muted); }
+
+        .action-group { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+        .icon-btn {
+            width: 28px; height: 28px; border-radius: var(--radius-sm);
+            border: 1px solid var(--border); background: var(--surface);
+            color: var(--text-muted); cursor: pointer; font-size: 0.7rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.15s; font-family: inherit;
+        }
+        .icon-btn:hover { background: var(--surface-hover); color: var(--text-strong); border-color: var(--border-strong); }
+        .icon-btn.primary { color: var(--primary); border-color: var(--primary-soft); background: var(--primary-soft); }
+        .icon-btn.primary:hover { background: var(--primary); color: white; }
+        .icon-btn.danger { color: var(--danger); border-color: var(--danger-soft); background: var(--danger-soft); }
+        .icon-btn.danger:hover { background: var(--danger); color: white; }
+
+        .empty-state { text-align: center; padding: 2.5rem 1.5rem; color: var(--text-muted); font-size: 0.8rem; }
+        .empty-state i { font-size: 2rem; opacity: 0.4; display: block; margin-bottom: 0.5rem; }
+        .empty-state h3 { color: var(--text-body); font-size: 0.95rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .empty-state p { font-size: 0.78rem; max-width: 380px; margin: 0 auto; line-height: 1.5; }
+
+        /* ============ MODAL ============ */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center;
+            z-index: 3000; padding: 1rem;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: var(--surface); border-radius: var(--radius-lg);
+            max-width: 560px; width: 100%; max-height: 92vh; overflow-y: auto;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.2s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1rem; padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-header h3 {
+            font-size: 1rem; font-weight: 700; color: var(--text-strong);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .modal-header h3 i { color: var(--primary); font-size: 0.9rem; }
+        .modal-close {
+            background: none; border: none; font-size: 1.1rem;
+            cursor: pointer; color: var(--text-muted); padding: 4px 8px;
+            border-radius: var(--radius-sm); transition: background 0.15s;
+        }
+        .modal-close:hover { background: var(--surface-hover); color: var(--text-strong); }
+
+        .form-group { margin-bottom: 0.8rem; }
+        .form-group label {
+            display: block; font-weight: 600; margin-bottom: 0.3rem;
+            color: var(--text-body); font-size: 0.75rem;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 0.55rem 0.75rem;
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 0.82rem; background: var(--surface);
+            font-family: inherit; color: var(--text-body);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .modal-actions {
+            display: flex; gap: 8px; margin-top: 1.1rem;
+            padding-top: 0.75rem; border-top: 1px solid var(--border);
+            justify-content: flex-end;
+        }
+        .modal-actions .btn {
+            padding: 0.6rem 1rem; border-radius: var(--radius-sm);
+            font-weight: 600; font-size: 0.78rem; cursor: pointer;
+            border: none; font-family: inherit;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            transition: background 0.15s;
+        }
+        .btn-secondary { background: var(--surface-hover); color: var(--text-body); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* ============ TOAST ============ */
+        .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 4000; }
+        .toast {
+            background: var(--success); color: white; padding: 0.75rem 1.1rem;
+            border-radius: var(--radius-md); margin-top: 0.5rem;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            animation: slideIn 0.25s ease; max-width: 340px; font-size: 0.8rem;
+        }
+        .toast.error { background: var(--danger); }
+        .toast.info { background: var(--text-strong); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+
+        /* ============ LOADING ============ */
+        .loading-spinner { text-align: center; padding: 2.5rem; }
+        .spinner {
+            width: 32px; height: 32px; border: 3px solid var(--border);
+            border-top-color: var(--primary); border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin: 0 auto 0.5rem;
+        }
+        .loading-spinner p { font-size: 0.8rem; color: var(--text-muted); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ============ MOBILE ============ */
+        .sidebar-backdrop {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.5); z-index: 45;
+        }
+        .sidebar-backdrop.show { display: block; }
+
+        @media (max-width: 1100px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 900px) {
+            .shell {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "topbar"
+                    "main";
+            }
+            .sidebar {
+                position: fixed; top: 0; left: 0;
+                width: var(--sidebar-w);
+                transform: translateX(-100%);
+                transition: transform 0.2s ease;
+                box-shadow: var(--shadow-md);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .mobile-menu-btn { display: inline-flex; }
+            .main { padding: 1.25rem 1rem 2rem; }
+            .topbar { padding: 0 1rem; }
+            .profile-meta { display: none; }
+            .profile-trigger { padding: 4px; }
+            .profile-trigger .caret { display: none; }
+            .form-row { grid-template-columns: 1fr; }
+            .page-tabs { width: 100%; overflow-x: auto; }
+        }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .accounts-grid { grid-template-columns: 1fr; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .search-box { max-width: 100%; }
+            .filter-group { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginOverlay" class="login-overlay">
+    <div class="login-card">
+        <div class="login-icon"><i class="fas fa-bullhorn"></i></div>
+        <h2>BrandInn Ads</h2>
+        <p>BrandInn Staff access required</p>
+        <input type="email" id="loginEmail" placeholder="Email address">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button class="login-btn" id="loginBtn">
+            <i class="fas fa-arrow-right-to-bracket"></i> Sign In
+        </button>
+        <div id="loginError" class="login-error"></div>
+    </div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="dashboardMain">
+    <div class="shell">
+
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar" id="sidebar">
+            <a href="https://kazinni-staff.vercel.app/dashboard" class="sidebar-brand" rel="noopener">
+                <img src="https://i.postimg.cc/rFfXDj3L/kazinni-removebg-preview(1).png" alt="BrandInn">
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-name">BrandInn</span>
+                    <span class="sidebar-brand-sub">Workspace</span>
+                </div>
+            </a>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Overview</div>
+                <a href="index.html" class="sidebar-link">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="manage-businesses.html" class="sidebar-link">
+                    <i class="fas fa-store"></i> Managed Businesses
+                </a>
+                <a href="map.html" class="sidebar-link">
+                    <i class="fas fa-map-location-dot"></i> Business Map
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Revenue</div>
+                <a href="subscriptions.html" class="sidebar-link">
+                    <i class="fas fa-crown"></i> Billing &amp; Plans
+                </a>
+                <a href="quote-manager.html" class="sidebar-link">
+                    <i class="fas fa-file-invoice-dollar"></i> Quotes &amp; Invoices
+                </a>
+                <a href="service-requests.html" class="sidebar-link">
+                    <i class="fas fa-headset"></i> Inquiries &amp; Quotes
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Operations</div>
+                <a href="projects.html" class="sidebar-link">
+                    <i class="fas fa-diagram-project"></i> Projects
+                </a>
+                <a href="bookings.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i> Client Appointments
+                </a>
+                <a href="asset-handover.html" class="sidebar-link">
+                    <i class="fas fa-envelope-open-text"></i> Asset Handover
+                </a>
+                <a href="marketing.html" class="sidebar-link active">
+                    <i class="fas fa-bullhorn"></i> BrandInn Ads
+                </a>
+            </div>
+
+            <div class="sidebar-footer">
+                <i class="far fa-copyright"></i> 2026 BrandInn Agency
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- ============ TOPBAR ============ -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="topbar-breadcrumb">
+                    <span>BrandInn</span>
+                    <span class="sep"><i class="fas fa-chevron-right"></i></span>
+                    <span>Operations</span>
+                    <span class="sep"><i class="fas fa-chevron-right"></i></span>
+                    <strong>BrandInn Ads</strong>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="profile-wrap">
+                    <button class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
+                        <div class="profile-avatar" id="profileAvatar">BI</div>
+                        <div class="profile-meta">
+                            <span class="profile-name" id="profileName">Loading...</span>
+                            <span class="profile-role">BrandInn Staff</span>
+                        </div>
+                        <i class="fas fa-chevron-down caret"></i>
+                    </button>
+
+                    <div class="profile-menu" id="profileMenu" role="menu">
+                        <div class="profile-menu-header">
+                            <div class="name" id="menuName">Loading...</div>
+                            <div class="email" id="menuEmail">—</div>
+                            <span class="role-pill"><i class="fas fa-shield-halved"></i> BrandInn Staff</span>
+                        </div>
+                        <a href="profile.html" class="profile-menu-item" role="menuitem">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="settings.html" class="profile-menu-item" role="menuitem">
+                            <i class="fas fa-gear"></i> Workspace Settings
+                        </a>
+                        <div class="profile-menu-divider"></div>
+                        <button class="profile-menu-item danger" id="logoutBtn" role="menuitem">
+                            <i class="fas fa-right-from-bracket"></i> Sign Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ============ MAIN ============ -->
+        <main class="main">
+            <div class="page-header">
+                <h1><i class="fas fa-bullhorn"></i> BrandInn Ads</h1>
+                <p>Manage client social media accounts and monitor ad campaign performance.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="page-tabs">
+                <button class="page-tab active" data-page-tab="overview">
+                    <i class="fas fa-chart-line"></i> Overview
+                </button>
+                <button class="page-tab" data-page-tab="accounts">
+                    <i class="fas fa-user-circle"></i> Social Accounts
+                </button>
+                <button class="page-tab" data-page-tab="campaigns">
+                    <i class="fas fa-rectangle-ad"></i> Ad Campaigns
+                </button>
+                <button class="page-tab" data-page-tab="posts">
+                    <i class="fas fa-images"></i> Posts &amp; Content
+                </button>
+            </div>
+
+            <!-- ===================== OVERVIEW ===================== -->
+            <section class="page-section active" id="section-overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-left">
+                            <h4>Connected Accounts</h4>
+                            <div class="stat-number" id="statAccounts">—</div>
+                            <div class="stat-trend"><i class="fas fa-user-circle"></i> Across all clients</div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-user-circle"></i></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-left">
+                            <h4>Active Campaigns</h4>
+                            <div class="stat-number" id="statActiveCampaigns">—</div>
+                            <div class="stat-trend"><i class="fas fa-rectangle-ad"></i> Running now</div>
+                        </div>
+                        <div class="stat-icon meta"><i class="fas fa-rectangle-ad"></i></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-left">
+                            <h4>Total Ad Spend</h4>
+                            <div class="stat-number" id="statAdSpend">—</div>
+                            <div class="stat-trend"><i class="fas fa-coins"></i> This month</div>
+                        </div>
+                        <div class="stat-icon success"><i class="fas fa-coins"></i></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-left">
+                            <h4>Total Reach</h4>
+                            <div class="stat-number" id="statReach">—</div>
+                            <div class="stat-trend"><i class="fas fa-eye"></i> Impressions</div>
+                        </div>
+                        <div class="stat-icon instagram"><i class="fas fa-eye"></i></div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <h3 style="font-size:0.9rem;font-weight:600;color:var(--text-strong);display:flex;align-items:center;gap:8px;">
+                        <i class="fas fa-clock" style="color:var(--primary);font-size:0.8rem;"></i> Recent Campaign Activity
+                    </h3>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Campaign</th>
+                                <th>Client</th>
+                                <th>Platform</th>
+                                <th>Spend</th>
+                                <th>Reach</th>
+                                <th>Status</th>
+                                <th>Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentCampaignsBody">
+                            <tr><td colspan="7"><div class="loading-spinner"><div class="spinner"></div><p>Loading...</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===================== ACCOUNTS ===================== -->
+            <section class="page-section" id="section-accounts">
+                <div class="toolbar">
+                    <div class="filter-group" id="accountFilter">
+                        <button class="filter-pill active" data-account-filter="all">All <span class="count" id="accCountAll">0</span></button>
+                        <button class="filter-pill" data-account-filter="facebook">Facebook <span class="count" id="accCountFacebook">0</span></button>
+                        <button class="filter-pill" data-account-filter="instagram">Instagram <span class="count" id="accCountInstagram">0</span></button>
+                        <button class="filter-pill" data-account-filter="tiktok">TikTok <span class="count" id="accCountTiktok">0</span></button>
+                        <button class="filter-pill" data-account-filter="twitter">Twitter/X <span class="count" id="accCountTwitter">0</span></button>
+                        <button class="filter-pill" data-account-filter="linkedin">LinkedIn <span class="count" id="accCountLinkedin">0</span></button>
+                    </div>
+                    <div class="search-box">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="search-input" id="accountSearch" placeholder="Search client or handle...">
+                        </div>
+                        <button class="primary-btn" id="addAccountBtn"><i class="fas fa-plus"></i> Add Account</button>
+                    </div>
+                </div>
+
+                <div class="accounts-grid" id="accountsGrid">
+                    <div class="loading-spinner"><div class="spinner"></div><p>Loading accounts...</p></div>
+                </div>
+            </section>
+
+            <!-- ===================== CAMPAIGNS ===================== -->
+            <section class="page-section" id="section-campaigns">
+                <div class="toolbar">
+                    <div class="filter-group" id="campaignFilter">
+                        <button class="filter-pill active" data-campaign-filter="all">All <span class="count" id="campCountAll">0</span></button>
+                        <button class="filter-pill" data-campaign-filter="active">Active <span class="count" id="campCountActive">0</span></button>
+                        <button class="filter-pill" data-campaign-filter="paused">Paused <span class="count" id="campCountPaused">0</span></button>
+                        <button class="filter-pill" data-campaign-filter="draft">Draft <span class="count" id="campCountDraft">0</span></button>
+                        <button class="filter-pill" data-campaign-filter="completed">Completed <span class="count" id="campCountCompleted">0</span></button>
+                    </div>
+                    <div class="search-box">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="search-input" id="campaignSearch" placeholder="Search campaign or client...">
+                        </div>
+                        <button class="primary-btn" id="addCampaignBtn"><i class="fas fa-plus"></i> New Campaign</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Campaign</th>
+                                <th>Client / Account</th>
+                                <th>Platform</th>
+                                <th>Budget</th>
+                                <th>Spent</th>
+                                <th>Reach</th>
+                                <th>Clicks</th>
+                                <th>Status</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="campaignsBody">
+                            <tr><td colspan="9"><div class="loading-spinner"><div class="spinner"></div><p>Loading campaigns...</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===================== POSTS ===================== -->
+            <section class="page-section" id="section-posts">
+                <div class="toolbar">
+                    <div class="filter-group" id="postFilter">
+                        <button class="filter-pill active" data-post-filter="all">All <span class="count" id="postCountAll">0</span></button>
+                        <button class="filter-pill" data-post-filter="published">Published <span class="count" id="postCountPublished">0</span></button>
+                        <button class="filter-pill" data-post-filter="scheduled">Scheduled <span class="count" id="postCountScheduled">0</span></button>
+                        <button class="filter-pill" data-post-filter="draft">Draft <span class="count" id="postCountDraft">0</span></button>
+                    </div>
+                    <div class="search-box">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="search-input" id="postSearch" placeholder="Search post content or client...">
+                        </div>
+                        <button class="primary-btn" id="addPostBtn"><i class="fas fa-plus"></i> New Post</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Post</th>
+                                <th>Client</th>
+                                <th>Platform</th>
+                                <th>Likes</th>
+                                <th>Comments</th>
+                                <th>Shares</th>
+                                <th>Status</th>
+                                <th>Scheduled</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="postsBody">
+                            <tr><td colspan="9"><div class="loading-spinner"><div class="spinner"></div><p>Loading posts...</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- ============ ACCOUNT MODAL ============ -->
+<div class="modal-overlay" id="accountModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-circle"></i> <span id="accountModalTitle">Add Social Account</span></h3>
+            <button class="modal-close" onclick="closeAccountModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Client Business</label>
+                <select id="accBusiness">
+                    <option value="">— Select a business —</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Platform *</label>
+                <select id="accPlatform">
+                    <option value="facebook">Facebook</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="twitter">Twitter/X</option>
+                    <option value="linkedin">LinkedIn</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Account Name *</label>
+                <input type="text" id="accName" placeholder="e.g. Kilimani Coffee House">
+            </div>
+            <div class="form-group">
+                <label>Handle / Username *</label>
+                <input type="text" id="accHandle" placeholder="e.g. @kilimanicoffee">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Followers</label>
+                <input type="number" id="accFollowers" min="0" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Engagement Rate (%)</label>
+                <input type="number" id="accEngagement" min="0" step="0.1" placeholder="0.0">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Monthly Reach</label>
+                <input type="number" id="accReach" min="0" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="accStatus">
+                    <option value="active">Active</option>
+                    <option value="paused">Paused</option>
+                    <option value="disconnected">Disconnected</option>
+                </select>
+            </div>
+        </div>
+        <input type="hidden" id="accEditId">
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeAccountModal()">Cancel</button>
+            <button class="btn btn-primary" id="saveAccountBtn"><i class="fas fa-check"></i> Save Account</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============ CAMPAIGN MODAL ============ -->
+<div class="modal-overlay" id="campaignModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fas fa-rectangle-ad"></i> <span id="campaignModalTitle">New Campaign</span></h3>
+            <button class="modal-close" onclick="closeCampaignModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="form-group">
+            <label>Campaign Name *</label>
+            <input type="text" id="campName" placeholder="e.g. December Holiday Promo">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Client Business</label>
+                <select id="campBusiness">
+                    <option value="">— Select a business —</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Platform</label>
+                <select id="campPlatform">
+                    <option value="facebook">Facebook</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="twitter">Twitter/X</option>
+                    <option value="linkedin">LinkedIn</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Budget (KSh) *</label>
+                <input type="number" id="campBudget" min="0" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Amount Spent (KSh)</label>
+                <input type="number" id="campSpent" min="0" placeholder="0">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Reach</label>
+                <input type="number" id="campReach" min="0" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Clicks</label>
+                <input type="number" id="campClicks" min="0" placeholder="0">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Start Date</label>
+                <input type="date" id="campStart">
+            </div>
+            <div class="form-group">
+                <label>End Date</label>
+                <input type="date" id="campEnd">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select id="campStatus">
+                <option value="draft">Draft</option>
+                <option value="active">Active</option>
+                <option value="paused">Paused</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+        <input type="hidden" id="campEditId">
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeCampaignModal()">Cancel</button>
+            <button class="btn btn-primary" id="saveCampaignBtn"><i class="fas fa-check"></i> Save Campaign</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============ POST MODAL ============ -->
+<div class="modal-overlay" id="postModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fas fa-images"></i> <span id="postModalTitle">New Post</span></h3>
+            <button class="modal-close" onclick="closePostModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="form-group">
+            <label>Post Caption / Content *</label>
+            <textarea id="postCaption" rows="3" placeholder="What's the post about?"></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Client Business</label>
+                <select id="postBusiness">
+                    <option value="">— Select a business —</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Platform</label>
+                <select id="postPlatform">
+                    <option value="facebook">Facebook</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="twitter">Twitter/X</option>
+                    <option value="linkedin">LinkedIn</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Likes</label>
+                <input type="number" id="postLikes" min="0" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Comments</label>
+                <input type="number" id="postComments" min="0" placeholder="0">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Shares</label>
+                <input type="number" id="postShares" min="0" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="postStatus">
+                    <option value="draft">Draft</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="published">Published</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Scheduled Date</label>
+            <input type="datetime-local" id="postScheduled">
+        </div>
+        <input type="hidden" id="postEditId">
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closePostModal()">Cancel</button>
+            <button class="btn btn-primary" id="savePostBtn"><i class="fas fa-check"></i> Save Post</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+            "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+            "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+        }
+    }
+</script>
+
+<script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getDatabase, ref, onValue, get, set, update, remove, push } from "firebase/database";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
+        authDomain: "mugera-e51cc.firebaseapp.com",
+        databaseURL: "https://mugera-e51cc-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "mugera-e51cc",
+        storageBucket: "mugera-e51cc.firebasestorage.app",
+        messagingSenderId: "1024868637509",
+        appId: "1:1024868637509:web:321faecddce8f11d9cfc2c"
+    };
+
+    const LOGIN_URL = 'https://kazinni.vercel.app';
+    const PLATFORM_LABELS = {
+        facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok',
+        twitter: 'Twitter/X', linkedin: 'LinkedIn', other: 'Other'
+    };
+    const PLATFORM_ICONS = {
+        facebook: 'fa-facebook-f', instagram: 'fa-instagram', tiktok: 'fa-tiktok',
+        twitter: 'fa-x-twitter', linkedin: 'fa-linkedin-in', other: 'fa-globe'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    // State
+    let allAccounts = {};
+    let allCampaigns = {};
+    let allPosts = {};
+    let allBusinesses = [];
+    let activeAccountFilter = 'all';
+    let activeCampaignFilter = 'all';
+    let activePostFilter = 'all';
+    let accountSearch = '';
+    let campaignSearch = '';
+    let postSearch = '';
+
+    // DOM refs
+    const loginOverlay = document.getElementById('loginOverlay');
+    const dashboardMain = document.getElementById('dashboardMain');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginError = document.getElementById('loginError');
+    const toastContainer = document.getElementById('toastContainer');
+
+    // ============ HELPERS ============
+    function showToast(message, type = 'info') {
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        const icon = type === 'error' ? 'exclamation-circle' : type === 'success' ? 'check-circle' : 'info-circle';
+        t.innerHTML = `<i class="fas fa-${icon}"></i><span>${message}</span>`;
+        toastContainer.appendChild(t);
+        setTimeout(() => t.remove(), 3500);
+    }
+    function getInitials(name) {
+        if (!name) return 'BI';
+        return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    }
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+    }
+    function formatKsh(n) {
+        const num = Number(n) || 0;
+        if (num >= 1000000) return 'KSh ' + (num / 1000000).toFixed(1) + 'M';
+        if (num >= 1000) return 'KSh ' + (num / 1000).toFixed(1) + 'K';
+        return 'KSh ' + num.toLocaleString();
+    }
+    function formatNum(n) {
+        const num = Number(n) || 0;
+        if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+        if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+        return num.toLocaleString();
+    }
+    function formatDate(ts) {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return '—';
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    function formatDateTime(ts) {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return '—';
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ' · ' +
+               d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    }
+    function platformBadgeClass(platform) {
+        return `platform-${platform || 'other'}`;
+    }
+    function platformIcon(platform) {
+        return PLATFORM_ICONS[platform] || 'fa-globe';
+    }
+    function platformLabel(platform) {
+        return PLATFORM_LABELS[platform] || 'Other';
+    }
+    function accountAvatarClass(platform) {
+        const map = { facebook: 'meta', instagram: 'instagram', tiktok: 'tiktok', twitter: 'twitter', linkedin: 'linkedin' };
+        return map[platform] || 'other';
+    }
+
+    // ============ TABS ============
+    document.querySelectorAll('[data-page-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('[data-page-tab]').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(`section-${tab.dataset.pageTab}`).classList.add('active');
+        });
+    });
+
+    // ============ BUSINESSES (for selects) ============
+    function loadBusinesses() {
+        onValue(ref(db, 'brandinn_subdomains'), (snap) => {
+            const data = snap.val() || {};
+            allBusinesses = Object.entries(data).map(([slug, b]) => ({ slug, ...b }));
+            allBusinesses.sort((a, b) => (a.businessName || '').localeCompare(b.businessName || ''));
+            const opts = '<option value="">— Select a business —</option>' +
+                allBusinesses.map(b => `<option value="${escapeHtml(b.slug)}">${escapeHtml(b.businessName || b.slug)}</option>`).join('');
+            ['accBusiness', 'campBusiness', 'postBusiness'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = opts;
+            });
+        });
+    }
+
+    // ============ ACCOUNTS ============
+    function renderAccounts() {
+        const container = document.getElementById('accountsGrid');
+        let accounts = Object.entries(allAccounts).map(([id, a]) => ({ id, ...a }));
+
+        // Counts
+        const counts = { all: accounts.length, facebook: 0, instagram: 0, tiktok: 0, twitter: 0, linkedin: 0 };
+        accounts.forEach(a => { if (counts[a.platform] !== undefined) counts[a.platform]++; });
+        document.getElementById('accCountAll').textContent = counts.all;
+        document.getElementById('accCountFacebook').textContent = counts.facebook;
+        document.getElementById('accCountInstagram').textContent = counts.instagram;
+        document.getElementById('accCountTiktok').textContent = counts.tiktok;
+        document.getElementById('accCountTwitter').textContent = counts.twitter;
+        document.getElementById('accCountLinkedin').textContent = counts.linkedin;
+
+        // Filter + search
+        if (activeAccountFilter !== 'all') accounts = accounts.filter(a => a.platform === activeAccountFilter);
+        if (accountSearch) {
+            const q = accountSearch.toLowerCase();
+            accounts = accounts.filter(a =>
+                (a.name || '').toLowerCase().includes(q) ||
+                (a.handle || '').toLowerCase().includes(q) ||
+                (a.businessName || '').toLowerCase().includes(q)
+            );
+        }
+        accounts.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+
+        if (!accounts.length) {
+            container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+                <i class="fas fa-user-circle"></i>
+                <h3>No social accounts yet</h3>
+                <p>Connect your first client social account to start tracking performance.</p>
+            </div>`;
+            return;
+        }
+
+        container.innerHTML = accounts.map(a => {
+            const platform = a.platform || 'other';
+            const followers = Number(a.followers) || 0;
+            const engagement = Number(a.engagement) || 0;
+            const reach = Number(a.reach) || 0;
+            const engagementTrend = engagement >= 3 ? 'up' : engagement >= 1 ? 'flat' : 'down';
+            const engagementArrow = engagementTrend === 'up' ? 'arrow-up' : engagementTrend === 'down' ? 'arrow-down' : 'minus';
+            const status = a.status || 'active';
+            return `
+                <div class="account-card">
+                    <div class="account-card-header">
+                        <div class="account-avatar ${accountAvatarClass(platform)}">
+                            <i class="fab ${platformIcon(platform)}"></i>
+                        </div>
+                        <div class="account-info">
+                            <div class="account-name">${escapeHtml(a.name || 'Unnamed Account')}</div>
+                            <div class="account-handle">${escapeHtml(a.handle || '—')}</div>
+                        </div>
+                        <span class="account-platform-badge ${platformBadgeClass(platform)}">${platformLabel(platform)}</span>
+                    </div>
+                    <div class="account-stats">
+                        <div class="account-stat">
+                            <div class="account-stat-value">${formatNum(followers)}</div>
+                            <div class="account-stat-label">Followers</div>
+                        </div>
+                        <div class="account-stat">
+                            <div class="account-stat-value">${engagement.toFixed(1)}%</div>
+                            <div class="account-stat-label">Engagement</div>
+                            <div class="account-stat-trend ${engagementTrend}">
+                                <i class="fas fa-${engagementArrow}"></i>
+                                ${engagementTrend === 'up' ? 'Good' : engagementTrend === 'down' ? 'Low' : 'Avg'}
+                            </div>
+                        </div>
+                        <div class="account-stat">
+                            <div class="account-stat-value">${formatNum(reach)}</div>
+                            <div class="account-stat-label">Monthly Reach</div>
+                        </div>
+                    </div>
+                    <div class="account-meta-row">
+                        <span><i class="fas fa-store"></i> ${escapeHtml(a.businessName || a.businessSlug || '—')}</span>
+                        <span class="status-badge ${status === 'active' ? 'status-active' : status === 'paused' ? 'status-paused' : 'status-draft'}">${status}</span>
+                    </div>
+                    <div class="account-actions">
+                        <button class="mini-btn" onclick="editAccount('${a.id}')"><i class="fas fa-pen"></i> Edit</button>
+                        <button class="mini-btn" onclick="refreshAccountStats('${a.id}')"><i class="fas fa-rotate"></i> Sync</button>
+                        <button class="mini-btn" onclick="deleteAccount('${a.id}')" style="color:var(--danger);border-color:var(--danger-soft);"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Account filter pills
+    document.querySelectorAll('[data-account-filter]').forEach(pill => {
+        pill.addEventListener('click', () => {
+            document.querySelectorAll('[data-account-filter]').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            activeAccountFilter = pill.dataset.accountFilter;
+            renderAccounts();
+        });
+    });
+    document.getElementById('accountSearch').addEventListener('input', e => {
+        accountSearch = e.target.value;
+        renderAccounts();
+    });
+
+    // ============ CAMPAIGNS ============
+    function renderCampaigns() {
+        const tbody = document.getElementById('campaignsBody');
+        let campaigns = Object.entries(allCampaigns).map(([id, c]) => ({ id, ...c }));
+
+        // Counts
+        const counts = { all: campaigns.length, active: 0, paused: 0, draft: 0, completed: 0 };
+        campaigns.forEach(c => { if (counts[c.status] !== undefined) counts[c.status]++; });
+        document.getElementById('campCountAll').textContent = counts.all;
+        document.getElementById('campCountActive').textContent = counts.active;
+        document.getElementById('campCountPaused').textContent = counts.paused;
+        document.getElementById('campCountDraft').textContent = counts.draft;
+        document.getElementById('campCountCompleted').textContent = counts.completed;
+
+        // Filter + search
+        if (activeCampaignFilter !== 'all') campaigns = campaigns.filter(c => c.status === activeCampaignFilter);
+        if (campaignSearch) {
+            const q = campaignSearch.toLowerCase();
+            campaigns = campaigns.filter(c =>
+                (c.name || '').toLowerCase().includes(q) ||
+                (c.businessName || '').toLowerCase().includes(q)
+            );
+        }
+        campaigns.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+
+        if (!campaigns.length) {
+            tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state">
+                <i class="fas fa-rectangle-ad"></i>
+                <h3>No campaigns found</h3>
+                <p>Create your first ad campaign to start tracking performance.</p>
+            </div></td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = campaigns.map(c => {
+            const platform = c.platform || 'facebook';
+            const status = c.status || 'draft';
+            const budget = Number(c.budget) || 0;
+            const spent = Number(c.spent) || 0;
+            return `
+                <tr>
+                    <td>
+                        <div class="cell-avatar">
+                            <div class="cell-avatar-avatar"><i class="fas fa-rectangle-ad"></i></div>
+                            <div class="cell-avatar-info">
+                                <div class="cell-avatar-name">${escapeHtml(c.name || 'Untitled Campaign')}</div>
+                                <div class="cell-avatar-sub">${formatDate(c.startDate)} → ${formatDate(c.endDate)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${escapeHtml(c.businessName || '—')}</td>
+                    <td><span class="account-platform-badge ${platformBadgeClass(platform)}"><i class="fab ${platformIcon(platform)}" style="font-size:0.6rem;"></i> ${platformLabel(platform)}</span></td>
+                    <td class="amount-cell">${formatKsh(budget)}</td>
+                    <td class="amount-cell">${formatKsh(spent)}</td>
+                    <td>${formatNum(c.reach || 0)}</td>
+                    <td>${formatNum(c.clicks || 0)}</td>
+                    <td><span class="status-badge status-${status}">${status}</span></td>
+                    <td style="text-align:right;">
+                        <div class="action-group">
+                            <button class="icon-btn primary" onclick="editCampaign('${c.id}')" title="Edit"><i class="fas fa-pen"></i></button>
+                            ${status === 'active'
+                                ? `<button class="icon-btn" onclick="setCampaignStatus('${c.id}', 'paused')" title="Pause"><i class="fas fa-pause"></i></button>`
+                                : status === 'paused'
+                                    ? `<button class="icon-btn primary" onclick="setCampaignStatus('${c.id}', 'active')" title="Resume"><i class="fas fa-play"></i></button>`
+                                    : status === 'draft'
+                                        ? `<button class="icon-btn primary" onclick="setCampaignStatus('${c.id}', 'active')" title="Launch"><i class="fas fa-rocket"></i></button>`
+                                        : ''}
+                            <button class="icon-btn danger" onclick="deleteCampaign('${c.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Campaign filter pills
+    document.querySelectorAll('[data-campaign-filter]').forEach(pill => {
+        pill.addEventListener('click', () => {
+            document.querySelectorAll('[data-campaign-filter]').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            activeCampaignFilter = pill.dataset.campaignFilter;
+            renderCampaigns();
+        });
+    });
+    document.getElementById('campaignSearch').addEventListener('input', e => {
+        campaignSearch = e.target.value;
+        renderCampaigns();
+    });
+
+    // ============ POSTS ============
+    function renderPosts() {
+        const tbody = document.getElementById('postsBody');
+        let posts = Object.entries(allPosts).map(([id, p]) => ({ id, ...p }));
+
+        // Counts
+        const counts = { all: posts.length, published: 0, scheduled: 0, draft: 0 };
+        posts.forEach(p => { if (counts[p.status] !== undefined) counts[p.status]++; });
+        document.getElementById('postCountAll').textContent = counts.all;
+        document.getElementById('postCountPublished').textContent = counts.published;
+        document.getElementById('postCountScheduled').textContent = counts.scheduled;
+        document.getElementById('postCountDraft').textContent = counts.draft;
+
+        // Filter + search
+        if (activePostFilter !== 'all') posts = posts.filter(p => p.status === activePostFilter);
+        if (postSearch) {
+            const q = postSearch.toLowerCase();
+            posts = posts.filter(p =>
+                (p.caption || '').toLowerCase().includes(q) ||
+                (p.businessName || '').toLowerCase().includes(q)
+            );
+        }
+        posts.sort((a, b) => {
+            const aT = a.scheduledAt || a.createdAt || 0;
+            const bT = b.scheduledAt || b.createdAt || 0;
+            return bT - aT;
+        });
+
+        if (!posts.length) {
+            tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state">
+                <i class="fas fa-images"></i>
+                <h3>No posts yet</h3>
+                <p>Schedule your first social media post to start tracking engagement.</p>
+            </div></td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = posts.map(p => {
+            const platform = p.platform || 'facebook';
+            const status = p.status || 'draft';
+            const caption = p.caption || 'Untitled Post';
+            return `
+                <tr>
+                    <td>
+                        <div class="cell-avatar">
+                            <div class="cell-avatar-avatar"><i class="fas fa-image"></i></div>
+                            <div class="cell-avatar-info">
+                                <div class="cell-avatar-name">${escapeHtml(caption.length > 40 ? caption.substring(0, 40) + '…' : caption)}</div>
+                                <div class="cell-avatar-sub">${escapeHtml(p.businessName || '—')}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${escapeHtml(p.businessName || '—')}</td>
+                    <td><span class="account-platform-badge ${platformBadgeClass(platform)}"><i class="fab ${platformIcon(platform)}" style="font-size:0.6rem;"></i> ${platformLabel(platform)}</span></td>
+                    <td>${formatNum(p.likes || 0)}</td>
+                    <td>${formatNum(p.comments || 0)}</td>
+                    <td>${formatNum(p.shares || 0)}</td>
+                    <td><span class="status-badge status-${status}">${status}</span></td>
+                    <td>${formatDateTime(p.scheduledAt)}</td>
+                    <td style="text-align:right;">
+                        <div class="action-group">
+                            <button class="icon-btn primary" onclick="editPost('${p.id}')" title="Edit"><i class="fas fa-pen"></i></button>
+                            ${status !== 'published'
+                                ? `<button class="icon-btn" onclick="publishPost('${p.id}')" title="Publish now"><i class="fas fa-paper-plane"></i></button>`
+                                : ''}
+                            <button class="icon-btn danger" onclick="deletePost('${p.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Post filter pills
+    document.querySelectorAll('[data-post-filter]').forEach(pill => {
+        pill.addEventListener('click', () => {
+            document.querySelectorAll('[data-post-filter]').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            activePostFilter = pill.dataset.postFilter;
+            renderPosts();
+        });
+    });
+    document.getElementById('postSearch').addEventListener('input', e => {
+        postSearch = e.target.value;
+        renderPosts();
+    });
+
+    // ============ OVERVIEW ============
+    function renderOverview() {
+        const accounts = Object.values(allAccounts);
+        const campaigns = Object.values(allCampaigns);
+        const activeCampaigns = campaigns.filter(c => c.status === 'active');
+        const now = new Date();
+        const thisMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        let totalSpend = 0;
+        campaigns.forEach(c => {
+            const ts = c.updatedAt || c.createdAt;
+            if (!ts) { totalSpend += Number(c.spent) || 0; return; }
+            const d = new Date(ts);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            if (key === thisMonthKey) totalSpend += Number(c.spent) || 0;
+        });
+        // fallback: total spend if no month data
+        if (totalSpend === 0) totalSpend = campaigns.reduce((s, c) => s + (Number(c.spent) || 0), 0);
+
+        const totalReach = campaigns.reduce((s, c) => s + (Number(c.reach) || 0), 0)
+                         + accounts.reduce((s, a) => s + (Number(a.reach) || 0), 0);
+
+        document.getElementById('statAccounts').textContent = accounts.length;
+        document.getElementById('statActiveCampaigns').textContent = activeCampaigns.length;
+        document.getElementById('statAdSpend').textContent = formatKsh(totalSpend);
+        document.getElementById('statReach').textContent = formatNum(totalReach);
+
+        // Recent campaigns
+        const recentBody = document.getElementById('recentCampaignsBody');
+        const recent = campaigns
+            .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
+            .slice(0, 6);
+        if (!recent.length) {
+            recentBody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+                <i class="fas fa-rectangle-ad"></i>
+                <h3>No campaign activity yet</h3>
+                <p>Create a campaign to see recent activity here.</p>
+            </div></td></tr>`;
+            return;
+        }
+        recentBody.innerHTML = recent.map(c => {
+            const platform = c.platform || 'facebook';
+            const status = c.status || 'draft';
+            return `
+                <tr>
+                    <td class="cell-avatar-name">${escapeHtml(c.name || 'Untitled')}</td>
+                    <td>${escapeHtml(c.businessName || '—')}</td>
+                    <td><span class="account-platform-badge ${platformBadgeClass(platform)}"><i class="fab ${platformIcon(platform)}" style="font-size:0.6rem;"></i> ${platformLabel(platform)}</span></td>
+                    <td class="amount-cell">${formatKsh(c.spent || 0)}</td>
+                    <td>${formatNum(c.reach || 0)}</td>
+                    <td><span class="status-badge status-${status}">${status}</span></td>
+                    <td>${formatDateTime(c.updatedAt || c.createdAt)}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // ============ ACCOUNT MODAL ============
+    const accountModal = document.getElementById('accountModal');
+    const campaignModal = document.getElementById('campaignModal');
+    const postModal = document.getElementById('postModal');
+
+    function openAccountModal(account = null) {
+        document.getElementById('accountModalTitle').textContent = account ? 'Edit Account' : 'Add Social Account';
+        document.getElementById('accEditId').value = account?.id || '';
+        document.getElementById('accBusiness').value = account?.businessSlug || '';
+        document.getElementById('accPlatform').value = account?.platform || 'facebook';
+        document.getElementById('accName').value = account?.name || '';
+        document.getElementById('accHandle').value = account?.handle || '';
+        document.getElementById('accFollowers').value = account?.followers || 0;
+        document.getElementById('accEngagement').value = account?.engagement || 0;
+        document.getElementById('accReach').value = account?.reach || 0;
+        document.getElementById('accStatus').value = account?.status || 'active';
+        accountModal.classList.add('open');
+    }
+    window.openAccountModal = openAccountModal;
+    window.closeAccountModal = () => accountModal.classList.remove('open');
+    window.editAccount = (id) => {
+        const a = allAccounts[id];
+        if (!a) return;
+        openAccountModal({ id, ...a });
+    };
+    window.deleteAccount = async (id) => {
+        if (!confirm('Delete this social account?')) return;
+        try {
+            await remove(ref(db, `brandinn_marketing_accounts/${id}`));
+            showToast('Account deleted', 'success');
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    };
+    window.refreshAccountStats = async (id) => {
+        const a = allAccounts[id];
+        if (!a) return;
+        try {
+            await update(ref(db, `brandinn_marketing_accounts/${id}`), {
+                lastSyncedAt: Date.now(),
+                updatedAt: Date.now()
+            });
+            showToast('Account data refreshed', 'success');
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    };
+
+    document.getElementById('saveAccountBtn').addEventListener('click', async () => {
+        const id = document.getElementById('accEditId').value;
+        const businessSlug = document.getElementById('accBusiness').value;
+        const platform = document.getElementById('accPlatform').value;
+        const name = document.getElementById('accName').value.trim();
+        const handle = document.getElementById('accHandle').value.trim();
+        if (!name || !handle) { showToast('Name and handle are required', 'error'); return; }
+
+        const biz = allBusinesses.find(b => b.slug === businessSlug);
+        const data = {
+            businessSlug,
+            businessName: biz ? (biz.businessName || biz.slug) : '',
+            platform,
+            name,
+            handle,
+            followers: Number(document.getElementById('accFollowers').value) || 0,
+            engagement: Number(document.getElementById('accEngagement').value) || 0,
+            reach: Number(document.getElementById('accReach').value) || 0,
+            status: document.getElementById('accStatus').value,
+            updatedAt: Date.now()
+        };
+        try {
+            if (id) {
+                await update(ref(db, `brandinn_marketing_accounts/${id}`), data);
+                showToast('Account updated', 'success');
+            } else {
+                const newRef = push(ref(db, 'brandinn_marketing_accounts'));
+                data.createdAt = Date.now();
+                await set(newRef, data);
+                showToast('Account added', 'success');
+            }
+            closeAccountModal();
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    });
+    document.getElementById('addAccountBtn').addEventListener('click', () => openAccountModal());
+
+    // ============ CAMPAIGN MODAL ============
+    function openCampaignModal(campaign = null) {
+        document.getElementById('campaignModalTitle').textContent = campaign ? 'Edit Campaign' : 'New Campaign';
+        document.getElementById('campEditId').value = campaign?.id || '';
+        document.getElementById('campName').value = campaign?.name || '';
+        document.getElementById('campBusiness').value = campaign?.businessSlug || '';
+        document.getElementById('campPlatform').value = campaign?.platform || 'facebook';
+        document.getElementById('campBudget').value = campaign?.budget || 0;
+        document.getElementById('campSpent').value = campaign?.spent || 0;
+        document.getElementById('campReach').value = campaign?.reach || 0;
+        document.getElementById('campClicks').value = campaign?.clicks || 0;
+        document.getElementById('campStart').value = campaign?.startDate || '';
+        document.getElementById('campEnd').value = campaign?.endDate || '';
+        document.getElementById('campStatus').value = campaign?.status || 'draft';
+        campaignModal.classList.add('open');
+    }
+    window.openCampaignModal = openCampaignModal;
+    window.closeCampaignModal = () => campaignModal.classList.remove('open');
+    window.editCampaign = (id) => {
+        const c = allCampaigns[id];
+        if (!c) return;
+        openCampaignModal({ id, ...c });
+    };
+    window.deleteCampaign = async (id) => {
+        if (!confirm('Delete this campaign?')) return;
+        try {
+            await remove(ref(db, `brandinn_marketing_campaigns/${id}`));
+            showToast('Campaign deleted', 'success');
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    };
+    window.setCampaignStatus = async (id, status) => {
+        try {
+            await update(ref(db, `brandinn_marketing_campaigns/${id}`), { status, updatedAt: Date.now() });
+            showToast(`Campaign ${status}`, 'success');
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    };
+
+    document.getElementById('saveCampaignBtn').addEventListener('click', async () => {
+        const id = document.getElementById('campEditId').value;
+        const name = document.getElementById('campName').value.trim();
+        const businessSlug = document.getElementById('campBusiness').value;
+        if (!name) { showToast('Campaign name is required', 'error'); return; }
+
+        const biz = allBusinesses.find(b => b.slug === businessSlug);
+        const data = {
+            name,
+            businessSlug,
+            businessName: biz ? (biz.businessName || biz.slug) : '',
+            platform: document.getElementById('campPlatform').value,
+            budget: Number(document.getElementById('campBudget').value) || 0,
+            spent: Number(document.getElementById('campSpent').value) || 0,
+            reach: Number(document.getElementById('campReach').value) || 0,
+            clicks: Number(document.getElementById('campClicks').value) || 0,
+            startDate: document.getElementById('campStart').value || null,
+            endDate: document.getElementById('campEnd').value || null,
+            status: document.getElementById('campStatus').value,
+            updatedAt: Date.now()
+        };
+        try {
+            if (id) {
+                await update(ref(db, `brandinn_marketing_campaigns/${id}`), data);
+                showToast('Campaign updated', 'success');
+            } else {
+                const newRef = push(ref(db, 'brandinn_marketing_campaigns'));
+                data.createdAt = Date.now();
+                await set(newRef, data);
+                showToast('Campaign created', 'success');
+            }
+            closeCampaignModal();
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    });
+    document.getElementById('addCampaignBtn').addEventListener('click', () => openCampaignModal());
+
+    // ============ POST MODAL ============
+    function openPostModal(post = null) {
+        document.getElementById('postModalTitle').textContent = post ? 'Edit Post' : 'New Post';
+        document.getElementById('postEditId').value = post?.id || '';
+        document.getElementById('postCaption').value = post?.caption || '';
+        document.getElementById('postBusiness').value = post?.businessSlug || '';
+        document.getElementById('postPlatform').value = post?.platform || 'instagram';
+        document.getElementById('postLikes').value = post?.likes || 0;
+        document.getElementById('postComments').value = post?.comments || 0;
+        document.getElementById('postShares').value = post?.shares || 0;
+        document.getElementById('postStatus').value = post?.status || 'draft';
+        document.getElementById('postScheduled').value = post?.scheduledAt
+            ? new Date(post.scheduledAt).toISOString().slice(0, 16)
+            : '';
+        postModal.classList.add('open');
+    }
+    window.openPostModal = openPostModal;
+    window.closePostModal = () => postModal.classList.remove('open');
+    window.editPost = (id) => {
+        const p = allPosts[id];
+        if (!p) return;
+        openPostModal({ id, ...p });
+    };
+    window.deletePost = async (id) => {
+        if (!confirm('Delete this post?')) return;
+        try {
+            await remove(ref(db, `brandinn_marketing_posts/${id}`));
+            showToast('Post deleted', 'success');
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    };
+    window.publishPost = async (id) => {
+        try {
+            await update(ref(db, `brandinn_marketing_posts/${id}`), {
+                status: 'published',
+                publishedAt: Date.now(),
+                updatedAt: Date.now()
+            });
+            showToast('Post published', 'success');
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    };
+
+    document.getElementById('savePostBtn').addEventListener('click', async () => {
+        const id = document.getElementById('postEditId').value;
+        const caption = document.getElementById('postCaption').value.trim();
+        const businessSlug = document.getElementById('postBusiness').value;
+        if (!caption) { showToast('Post caption is required', 'error'); return; }
+
+        const biz = allBusinesses.find(b => b.slug === businessSlug);
+        const scheduledVal = document.getElementById('postScheduled').value;
+        const data = {
+            caption,
+            businessSlug,
+            businessName: biz ? (biz.businessName || biz.slug) : '',
+            platform: document.getElementById('postPlatform').value,
+            likes: Number(document.getElementById('postLikes').value) || 0,
+            comments: Number(document.getElementById('postComments').value) || 0,
+            shares: Number(document.getElementById('postShares').value) || 0,
+            status: document.getElementById('postStatus').value,
+            scheduledAt: scheduledVal ? new Date(scheduledVal).getTime() : null,
+            updatedAt: Date.now()
+        };
+        try {
+            if (id) {
+                await update(ref(db, `brandinn_marketing_posts/${id}`), data);
+                showToast('Post updated', 'success');
+            } else {
+                const newRef = push(ref(db, 'brandinn_marketing_posts'));
+                data.createdAt = Date.now();
+                await set(newRef, data);
+                showToast('Post created', 'success');
+            }
+            closePostModal();
+        } catch (e) { showToast('Error: ' + e.message, 'error'); }
+    });
+    document.getElementById('addPostBtn').addEventListener('click', () => openPostModal());
+
+    // ============ DATA LISTENERS ============
+    function loadMarketingData() {
+        onValue(ref(db, 'brandinn_marketing_accounts'), (snap) => {
+            allAccounts = snap.val() || {};
+            renderAccounts();
+            renderOverview();
+        });
+        onValue(ref(db, 'brandinn_marketing_campaigns'), (snap) => {
+            allCampaigns = snap.val() || {};
+            renderCampaigns();
+            renderOverview();
+        });
+        onValue(ref(db, 'brandinn_marketing_posts'), (snap) => {
+            allPosts = snap.val() || {};
+            renderPosts();
+        });
+    }
+
+    // ============ PROFILE DROPDOWN ============
+    const profileTrigger = document.getElementById('profileTrigger');
+    const profileMenu = document.getElementById('profileMenu');
+    function closeProfileMenu() {
+        profileMenu.classList.remove('open');
+        profileTrigger.classList.remove('open');
+        profileTrigger.setAttribute('aria-expanded', 'false');
+    }
+    profileTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (profileMenu.classList.contains('open')) closeProfileMenu();
+        else {
+            profileMenu.classList.add('open');
+            profileTrigger.classList.add('open');
+            profileTrigger.setAttribute('aria-expanded', 'true');
+        }
+    });
+    document.addEventListener('click', (e) => {
+        if (!profileMenu.contains(e.target) && !profileTrigger.contains(e.target)) closeProfileMenu();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProfileMenu(); });
+
+    // ============ MOBILE SIDEBAR ============
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    mobileMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sidebar.classList.toggle('open');
+        sidebarBackdrop.classList.toggle('show');
+    });
+    sidebarBackdrop.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        sidebarBackdrop.classList.remove('show');
+    });
+
+    // ============ MODAL BACKDROP CLOSE ============
+    [accountModal, campaignModal, postModal].forEach(m => {
+        m.addEventListener('click', (e) => {
+            if (e.target === m) m.classList.remove('open');
+        });
+    });
+
+    // ============ AUTH ============
+    loginBtn.addEventListener('click', async () => {
+        const email = loginEmail.value.trim();
+        const password = loginPassword.value;
+        if (!email || !password) { loginError.textContent = 'Please enter email and password'; return; }
+        loginError.textContent = '';
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+        } catch (error) {
+            loginError.textContent = error.message || 'Invalid email or password';
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = '<i class="fas fa-arrow-right-to-bracket"></i> Sign In';
+        }
+    });
+    loginPassword.addEventListener('keypress', (e) => { if (e.key === 'Enter') loginBtn.click(); });
+    loginEmail.addEventListener('keypress', (e) => { if (e.key === 'Enter') loginBtn.click(); });
+
+    logoutBtn.addEventListener('click', async () => {
+        try { await signOut(auth); } catch (e) { console.error(e); }
+        window.location.href = LOGIN_URL;
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) { window.location.href = LOGIN_URL; return; }
+        let userName = user.email?.split('@')[0] || 'Staff';
+        try {
+            const userSnap = await get(ref(db, `brandinn_users/${user.uid}`));
+            if (userSnap.exists()) userName = userSnap.val().name || userName;
+        } catch (e) { /* ignore */ }
+
+        document.getElementById('profileName').textContent = userName;
+        document.getElementById('profileAvatar').textContent = getInitials(userName);
+        document.getElementById('menuName').textContent = userName;
+        document.getElementById('menuEmail').textContent = user.email || '—';
+
+        loginOverlay.style.display = 'none';
+        dashboardMain.style.display = 'block';
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i class="fas fa-arrow-right-to-bracket"></i> Sign In';
+
+        loadBusinesses();
+        loadMarketingData();
+    });
+</script>
+</body>
+</html>
