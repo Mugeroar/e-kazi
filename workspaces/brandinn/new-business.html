@@ -310,8 +310,9 @@
       display: flex;
       gap: 6px;
       align-items: stretch;
+      flex-wrap: wrap;
     }
-    .zone-selector-row select { flex: 1; }
+    .zone-selector-row select { flex: 1; min-width: 120px; }
     .add-zone-btn {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -331,6 +332,15 @@
     .add-zone-btn:hover {
       background: var(--primary-soft);
       border-color: var(--primary);
+    }
+    .add-zone-btn.manage {
+      color: var(--text-body);
+      border-color: var(--border);
+    }
+    .add-zone-btn.manage:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--primary);
     }
 
     .road-buttons {
@@ -426,7 +436,7 @@
     .btn-secondary { background: var(--surface); color: var(--text-body); border: 1px solid var(--border); }
     .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-strong); }
 
-    /* ============ MODAL ============ */
+    /* ============ MODALS ============ */
     .modal-overlay {
       position: fixed; inset: 0;
       background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px);
@@ -439,7 +449,9 @@
       max-width: 440px; width: 100%; padding: 1.5rem;
       box-shadow: var(--shadow-lg);
       animation: modalIn 0.2s ease;
+      max-height: 92vh; overflow-y: auto;
     }
+    .modal-box.wide { max-width: 560px; }
     @keyframes modalIn {
       from { opacity: 0; transform: translateY(12px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -467,6 +479,214 @@
       justify-content: flex-end;
     }
     .modal-actions .btn { padding: 0.6rem 1rem; font-size: 0.78rem; }
+
+    /* ============ MANAGE ZONES PANEL ============ */
+    .zone-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 55vh;
+      overflow-y: auto;
+      margin-bottom: 0.75rem;
+    }
+    .zone-manage-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .zone-manage-header {
+      padding: 0.65rem 0.85rem;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .zone-manage-header:hover { background: var(--surface-hover); }
+    .zone-manage-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--text-strong);
+      flex: 1;
+      min-width: 0;
+    }
+    .zone-manage-title i { color: var(--primary); font-size: 0.8rem; }
+    .zone-manage-title span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .zone-manage-count {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1px 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .zone-manage-chevron {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .zone-manage-card.open .zone-manage-chevron { transform: rotate(180deg); }
+    .zone-manage-body {
+      display: none;
+      padding: 0.75rem 0.85rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .zone-manage-card.open .zone-manage-body { display: block; }
+
+    .road-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 0.6rem;
+    }
+    .road-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0.4rem 0.65rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      color: var(--text-body);
+    }
+    .road-item-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .road-item-name i { color: var(--text-muted); font-size: 0.7rem; flex-shrink: 0; }
+    .road-item-name span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .road-delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 0.7rem;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .road-delete-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .road-empty {
+      padding: 0.5rem 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 0.5rem;
+    }
+
+    .add-road-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .add-road-row input {
+      flex: 1;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text-body);
+    }
+    .add-road-row input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+    }
+    .add-road-row button {
+      padding: 0 0.75rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .add-road-row button:hover { background: var(--primary-hover); }
+    .add-road-row button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .zone-manage-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .zone-action-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-body);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .zone-action-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .zone-action-btn.danger {
+      color: var(--danger);
+      border-color: var(--danger-soft);
+    }
+    .zone-action-btn.danger:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .zones-empty {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+    .zones-empty i {
+      display: block;
+      font-size: 1.5rem;
+      opacity: 0.4;
+      margin-bottom: 0.4rem;
+    }
 
     /* ============ TOAST ============ */
     .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 4000; }
@@ -715,6 +935,9 @@
               <button type="button" class="add-zone-btn" id="addZoneBtn">
                 <i class="fas fa-plus"></i> New Zone
               </button>
+              <button type="button" class="add-zone-btn manage" id="manageZonesBtn">
+                <i class="fas fa-sliders"></i> Manage
+              </button>
             </div>
           </div>
 
@@ -800,12 +1023,37 @@
     <div class="form-group">
       <label>Roads / Streets in this zone</label>
       <textarea id="newZoneRoads" rows="3" placeholder="One road per line, e.g.&#10;Waiyaki Way&#10;Ring Road&#10;Museum Hill Road"></textarea>
-      <span class="help">Optional. You can add roads later when editing a business.</span>
+      <span class="help">Optional. You can add more roads later via Manage.</span>
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" id="cancelZoneBtn">Cancel</button>
       <button class="btn btn-primary" id="saveZoneBtn">
         <i class="fas fa-check"></i> Add Zone
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MANAGE ZONES MODAL ============ -->
+<div class="modal-overlay" id="manageZonesModal">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <h3><i class="fas fa-sliders"></i> Manage Zones</h3>
+      <button class="modal-close" id="closeManageZonesModal">&times;</button>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.85rem;">
+      Click any zone to add or remove roads. Changes save instantly and appear in the dropdown immediately.
+    </p>
+    <div class="zone-manage-list" id="zoneManageList">
+      <div class="zones-empty">
+        <i class="fas fa-map"></i>
+        Loading zones...
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="closeManageZonesBtn">Close</button>
+      <button class="btn btn-primary" id="openAddZoneFromManageBtn">
+        <i class="fas fa-plus"></i> New Zone
       </button>
     </div>
   </div>
@@ -826,7 +1074,7 @@
 <script type="module">
   import { initializeApp } from "firebase/app";
   import { getAuth, onAuthStateChanged, signOut } from "firebase/auth";
-  import { getDatabase, ref, onValue, push, set, get, update } from "firebase/database";
+  import { getDatabase, ref, onValue, push, set, get, update, remove } from "firebase/database";
 
   const firebaseConfig = {
     apiKey: "AIzaSyC7kppUyHUaPzeLBV62NEZWuHiuz1Kz0mA",
@@ -844,9 +1092,6 @@
   const auth = getAuth(app);
   const db = getDatabase(app);
 
-  // ============================================================
-  // SERVICE CATALOG — Add-ons only
-  // ============================================================
   const ecosystemServices = [
     { id: 'web_landing', name: 'Landing Page', price: 800, category: 'Web', icon: 'fa-globe', oneTime: true },
     { id: 'web_business', name: 'Business Website', price: 8000, category: 'Web', icon: 'fa-store', oneTime: true },
@@ -861,16 +1106,16 @@
     { id: 'print_tshirt', name: 'T-Shirt Printing', price: 600, category: 'Print', icon: 'fa-shirt', oneTime: true }
   ];
 
-  // Default seeded zones — used if brandinn_zones is empty on first load
   const DEFAULT_ZONES = [
     { id: 'zone_a', name: 'Zone A', label: 'Zone A (Ngong Road Corridor)', roads: ['Ngong Road', 'Naivasha Road', 'Gitanga Road', 'James Gichuru Road', 'Kikuyu Road'] }
   ];
 
-  let allZones = [];           // [{ id, name, label, roads }]
+  let allZones = [];
   let selectedServiceIds = [];
   let currentZoneObj = null;
   let currentRoad = '';
   let slugTouched = false;
+  let openZoneIds = new Set();
 
   // ============ HELPERS ============
   function showToast(msg, isError = false) {
@@ -894,7 +1139,7 @@
     return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   }
 
-  // ============ ZONES: LOAD + RENDER ============
+  // ============ ZONES: LOAD ============
   function loadZones() {
     onValue(ref(db, 'brandinn_zones'), (snap) => {
       const data = snap.val() || {};
@@ -902,17 +1147,16 @@
         id,
         name: z.name || id,
         label: z.label || z.name || id,
-        roads: Array.isArray(z.roads) ? z.roads : []
+        roads: Array.isArray(z.roads) ? z.roads.slice() : []
       }));
       allZones.sort((a, b) => a.name.localeCompare(b.name));
 
-      // First-time seed: if no zones exist, offer the defaults in the dropdown
-      // (doesn't write to DB — just so the form is usable immediately)
       if (allZones.length === 0) {
-        allZones = DEFAULT_ZONES.map(z => ({ ...z }));
+        allZones = DEFAULT_ZONES.map(z => ({ ...z, roads: z.roads.slice() }));
       }
 
       renderZoneDropdown();
+      renderZoneManageList();
     });
   }
 
@@ -921,15 +1165,192 @@
     const currentVal = select.value;
     select.innerHTML = '<option value="">-- Select Zone --</option>' +
       allZones.map(z => `<option value="${escapeHtml(z.id)}">${escapeHtml(z.label)}</option>`).join('');
-
-    // Restore previous selection if it still exists
     if (currentVal && allZones.some(z => z.id === currentVal)) {
       select.value = currentVal;
     }
   }
 
-  // ============ ZONES: ADD NEW ============
+  // ============ ZONES: RENDER MANAGE LIST ============
+  function renderZoneManageList() {
+    const list = document.getElementById('zoneManageList');
+    if (!allZones.length) {
+      list.innerHTML = `
+        <div class="zones-empty">
+          <i class="fas fa-map"></i>
+          No zones yet. Add your first zone to get started.
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = allZones.map(z => {
+      const isOpen = openZoneIds.has(z.id);
+      const roads = z.roads || [];
+      const roadsHtml = roads.length
+        ? roads.map(r => `
+            <div class="road-item">
+              <div class="road-item-name">
+                <i class="fas fa-road"></i>
+                <span>${escapeHtml(r)}</span>
+              </div>
+              <button class="road-delete-btn" onclick="removeRoad('${escapeHtml(z.id)}', '${escapeHtml(r)}')" title="Remove road">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          `).join('')
+        : `<div class="road-empty">No roads added yet. Add one below.</div>`;
+
+      return `
+        <div class="zone-manage-card ${isOpen ? 'open' : ''}" data-zone-id="${escapeHtml(z.id)}">
+          <div class="zone-manage-header" onclick="toggleZoneCard('${escapeHtml(z.id)}')">
+            <div class="zone-manage-title">
+              <i class="fas fa-map-location-dot"></i>
+              <span>${escapeHtml(z.label)}</span>
+            </div>
+            <span class="zone-manage-count">${roads.length} road${roads.length !== 1 ? 's' : ''}</span>
+            <i class="fas fa-chevron-down zone-manage-chevron"></i>
+          </div>
+          <div class="zone-manage-body">
+            <div class="road-list">${roadsHtml}</div>
+            <div class="add-road-row">
+              <input type="text" id="newRoad-${escapeHtml(z.id)}" placeholder="Add a road or landmark..."
+                     onkeydown="if(event.key==='Enter'){event.preventDefault();addRoad('${escapeHtml(z.id)}');}">
+              <button onclick="addRoad('${escapeHtml(z.id)}')">
+                <i class="fas fa-plus"></i> Add
+              </button>
+            </div>
+            <div class="zone-manage-actions">
+              <button class="zone-action-btn" onclick="renameZone('${escapeHtml(z.id)}')">
+                <i class="fas fa-pen"></i> Rename Zone
+              </button>
+              <button class="zone-action-btn danger" onclick="deleteZone('${escapeHtml(z.id)}')">
+                <i class="fas fa-trash"></i> Delete Zone
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.toggleZoneCard = function(zoneId) {
+    if (openZoneIds.has(zoneId)) openZoneIds.delete(zoneId);
+    else openZoneIds.add(zoneId);
+    renderZoneManageList();
+  };
+
+  // ============ ZONES: ADD ROAD ============
+  window.addRoad = async function(zoneId) {
+    const input = document.getElementById(`newRoad-${zoneId}`);
+    if (!input) return;
+    const roadName = input.value.trim();
+    if (!roadName) { showToast('Enter a road or landmark name', true); return; }
+
+    const zone = allZones.find(z => z.id === zoneId);
+    if (!zone) { showToast('Zone not found', true); return; }
+
+    if (zone.roads.some(r => r.toLowerCase() === roadName.toLowerCase())) {
+      showToast('This road already exists in the zone', true);
+      return;
+    }
+
+    const updatedRoads = [...zone.roads, roadName];
+    try {
+      await update(ref(db, `brandinn_zones/${zoneId}`), {
+        roads: updatedRoads,
+        updatedAt: Date.now()
+      });
+      showToast(`"${roadName}" added to ${zone.name}`, false);
+      // Clear input; list will re-render via listener
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to add road: ' + e.message, true);
+    }
+  };
+
+  // ============ ZONES: REMOVE ROAD ============
+  window.removeRoad = async function(zoneId, roadName) {
+    const zone = allZones.find(z => z.id === zoneId);
+    if (!zone) return;
+
+    if (!confirm(`Remove "${roadName}" from ${zone.name}?`)) return;
+
+    const updatedRoads = zone.roads.filter(r => r !== roadName);
+    try {
+      await update(ref(db, `brandinn_zones/${zoneId}`), {
+        roads: updatedRoads,
+        updatedAt: Date.now()
+      });
+      showToast(`"${roadName}" removed`, false);
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to remove road: ' + e.message, true);
+    }
+  };
+
+  // ============ ZONES: RENAME ============
+  window.renameZone = async function(zoneId) {
+    const zone = allZones.find(z => z.id === zoneId);
+    if (!zone) return;
+
+    const newName = prompt(`Rename zone\n\nCurrent: ${zone.label}\n\nEnter new name:`, zone.label);
+    if (newName === null) return;
+    const trimmed = newName.trim();
+    if (!trimmed) { showToast('Zone name cannot be empty', true); return; }
+    if (trimmed === zone.label) return;
+
+    try {
+      await update(ref(db, `brandinn_zones/${zoneId}`), {
+        name: trimmed,
+        label: trimmed,
+        updatedAt: Date.now()
+      });
+      showToast(`Zone renamed to "${trimmed}"`, false);
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to rename zone: ' + e.message, true);
+    }
+  };
+
+  // ============ ZONES: DELETE ============
+  window.deleteZone = async function(zoneId) {
+    const zone = allZones.find(z => z.id === zoneId);
+    if (!zone) return;
+
+    // Check if any businesses are assigned to this zone
+    try {
+      const bizSnap = await get(ref(db, 'brandinn_subdomains'));
+      const bizData = bizSnap.val() || {};
+      const businessesInZone = Object.values(bizData).filter(b =>
+        b.zoneId === zoneId || b.zone === zone.name
+      );
+
+      if (businessesInZone.length > 0) {
+        showToast(
+          `Cannot delete: ${businessesInZone.length} business${businessesInZone.length !== 1 ? 'es are' : ' is'} still assigned to this zone.`,
+          true
+        );
+        return;
+      }
+    } catch (e) {
+      console.warn('Zone-in-use check failed:', e);
+      if (!confirm(`Could not verify if any businesses use ${zone.name}. Delete anyway?`)) return;
+    }
+
+    if (!confirm(`Delete "${zone.label}" and all its roads? This cannot be undone.`)) return;
+
+    try {
+      await remove(ref(db, `brandinn_zones/${zoneId}`));
+      openZoneIds.delete(zoneId);
+      showToast(`Zone "${zone.name}" deleted`, false);
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to delete zone: ' + e.message, true);
+    }
+  };
+
+  // ============ ADD ZONE MODAL ============
   const zoneModal = document.getElementById('zoneModal');
+  const manageZonesModal = document.getElementById('manageZonesModal');
 
   function openZoneModal() {
     document.getElementById('newZoneName').value = '';
@@ -937,52 +1358,29 @@
     zoneModal.classList.add('open');
     setTimeout(() => document.getElementById('newZoneName').focus(), 100);
   }
-  function closeZoneModal() {
-    zoneModal.classList.remove('open');
-  }
+  function closeZoneModal() { zoneModal.classList.remove('open'); }
 
   document.getElementById('addZoneBtn').addEventListener('click', openZoneModal);
   document.getElementById('closeZoneModal').addEventListener('click', closeZoneModal);
   document.getElementById('cancelZoneBtn').addEventListener('click', closeZoneModal);
-  zoneModal.addEventListener('click', (e) => {
-    if (e.target === zoneModal) closeZoneModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && zoneModal.classList.contains('open')) closeZoneModal();
-  });
+  zoneModal.addEventListener('click', (e) => { if (e.target === zoneModal) closeZoneModal(); });
 
   document.getElementById('saveZoneBtn').addEventListener('click', async () => {
     const name = document.getElementById('newZoneName').value.trim();
     const roadsRaw = document.getElementById('newZoneRoads').value;
 
-    if (!name) {
-      showToast('Enter a zone name', true);
-      return;
-    }
+    if (!name) { showToast('Enter a zone name', true); return; }
 
-    // Build a slug-ish id from the name so it's readable in DB
     let zoneId = slugify(name);
     if (!zoneId) zoneId = 'zone_' + Date.now();
 
-    // Check for duplicates by name
     if (allZones.some(z => z.name.toLowerCase() === name.toLowerCase())) {
       showToast('A zone with this name already exists', true);
       return;
     }
 
-    const roads = roadsRaw
-      .split('\n')
-      .map(r => r.trim())
-      .filter(Boolean);
-
+    const roads = roadsRaw.split('\n').map(r => r.trim()).filter(Boolean);
     const userLabel = document.getElementById('profileName').textContent || 'BrandInn Staff';
-    const payload = {
-      name,
-      label: name,
-      roads,
-      createdAt: Date.now(),
-      createdBy: userLabel
-    };
 
     const btn = document.getElementById('saveZoneBtn');
     const original = btn.innerHTML;
@@ -990,11 +1388,15 @@
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
 
     try {
-      await set(ref(db, `brandinn_zones/${zoneId}`), payload);
+      await set(ref(db, `brandinn_zones/${zoneId}`), {
+        name,
+        label: name,
+        roads,
+        createdAt: Date.now(),
+        createdBy: userLabel
+      });
       showToast(`Zone "${name}" added`, false);
       closeZoneModal();
-
-      // Auto-select the new zone after the listener refreshes the dropdown
       setTimeout(() => {
         const select = document.getElementById('zone');
         select.value = zoneId;
@@ -1006,6 +1408,36 @@
     } finally {
       btn.disabled = false;
       btn.innerHTML = original;
+    }
+  });
+
+  // ============ MANAGE ZONES MODAL ============
+  function openManageZonesModal() {
+    // Auto-expand the currently selected zone if any
+    const selectedZoneId = document.getElementById('zone').value;
+    if (selectedZoneId) openZoneIds.add(selectedZoneId);
+    renderZoneManageList();
+    manageZonesModal.classList.add('open');
+  }
+  function closeManageZonesModal() {
+    manageZonesModal.classList.remove('open');
+  }
+
+  document.getElementById('manageZonesBtn').addEventListener('click', openManageZonesModal);
+  document.getElementById('closeManageZonesModal').addEventListener('click', closeManageZonesModal);
+  document.getElementById('closeManageZonesBtn').addEventListener('click', closeManageZonesModal);
+  document.getElementById('openAddZoneFromManageBtn').addEventListener('click', () => {
+    closeManageZonesModal();
+    setTimeout(openZoneModal, 150);
+  });
+  manageZonesModal.addEventListener('click', (e) => {
+    if (e.target === manageZonesModal) closeManageZonesModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (zoneModal.classList.contains('open')) closeZoneModal();
+      if (manageZonesModal.classList.contains('open')) closeManageZonesModal();
     }
   });
 
@@ -1115,7 +1547,6 @@
     }
     if (!area) { showToast('Enter specific area / landmark', true); return; }
 
-    // Uniqueness check on subdomain
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking subdomain...';
@@ -1140,34 +1571,23 @@
     const now = Date.now();
 
     const businessData = {
-      // identity
       businessName,
       subdomain,
       ownerName: document.getElementById('ownerName').value.trim(),
       industry: document.getElementById('industry').value || 'other',
       description: document.getElementById('description').value.trim(),
-
-      // contact
       phone,
       altPhone: document.getElementById('altPhone').value.trim(),
       email: document.getElementById('email').value.trim(),
-
-      // location
       zone: zoneObj.name,
       zoneId: zoneObj.id,
       road: currentRoad || null,
       area,
       fullAddress: document.getElementById('fullAddress').value.trim(),
-
-      // assignment
       assignedStaff: document.getElementById('assignedStaff').value.trim(),
       notes: document.getElementById('notes').value.trim(),
-
-      // NO plan is set here — plan gets assigned later via Billing
       plan: null,
       price: 0,
-
-      // add-ons (informational — used to draft quotes later)
       selectedServices: selected.map(s => ({
         id: s.id,
         name: s.name,
@@ -1176,8 +1596,6 @@
       })),
       addonMonthlyTotal: monthlyAddons,
       addonOneTimeTotal: oneTimeAddons,
-
-      // status & audit
       status: 'active',
       createdAt: now,
       createdBy: userLabel,
